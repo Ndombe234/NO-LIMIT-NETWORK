@@ -10,7 +10,7 @@ export const NAV_GROUPS = [
   {
     id: "discovery", label: "Discovery Intelligence", icon: "compass",
     items: [
-      { path: "/discovery/trend-radar", label: "Trend Radar" },
+      { path: "/discovery/trend-radar", label: "Trend Radar", description: "Registre local de signaux observés, datés et associés à leurs sources." },
       { path: "/discovery/topic-explorer", label: "Topic Explorer" },
       { path: "/discovery/source-research", label: "Source Research" },
       { path: "/discovery/channel-watchlist", label: "Competitor / Channel Watchlist" },
