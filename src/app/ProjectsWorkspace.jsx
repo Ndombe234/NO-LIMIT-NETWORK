@@ -1,32 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Archive, FolderKanban, Pencil, Plus, Search, X } from "lucide-react";
-
-const STORAGE_KEY = "nlmn.projects.v1";
-const TYPES = ["Vidéo", "Short / Reel", "Musique", "Podcast", "Campagne", "Autre"];
-const STATUSES = [
-  { value: "idea", label: "Idée" },
-  { value: "planned", label: "Planifié" },
-  { value: "production", label: "En production" },
-  { value: "ready", label: "Prêt à publier" }
-];
-
-function readProjects() {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(value) ? value.filter((item) => item && typeof item.id === "string" && typeof item.name === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function makeId() {
-  return globalThis.crypto?.randomUUID?.() || `project-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-const blankForm = { name: "", type: "Vidéo", status: "idea", description: "" };
+import { PROJECT_STATUSES as STATUSES, PROJECT_TYPES as TYPES, readProjects, persistProjects, createProject, updateProject, setProjectArchived, filterProjects } from "./projects-model.js";
 
 export default function ProjectsWorkspace() {
-  const [projects, setProjects] = useState(readProjects);
+  const [projects, setProjects] = useState(() => readProjects());
   const [filter, setFilter] = useState("active");
   const [query, setQuery] = useState("");
   const [form, setForm] = useState(blankForm);
@@ -35,20 +12,12 @@ export default function ProjectsWorkspace() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+    persistProjects(projects);
   }, [projects]);
 
-  const visibleProjects = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase();
-    return projects.filter((project) => {
-      if (filter === "active" && project.archived) return false;
-      if (filter === "archived" && !project.archived) return false;
-      if (normalized && !`${project.name} ${project.type} ${project.description}`.toLocaleLowerCase().includes(normalized)) return false;
-      return true;
-    }).sort((a, b) => b.updatedAt - a.updatedAt);
-  }, [projects, filter, query]);
+  const visibleProjects = useMemo(() => filterProjects(projects, filter, query), [projects, filter, query]);
 
-  function openCreate() {
+    function openCreate() {
     setEditingId(null);
     setForm(blankForm);
     setFormOpen(true);
@@ -64,34 +33,25 @@ export default function ProjectsWorkspace() {
 
   function saveProject(event) {
     event.preventDefault();
-    const name = form.name.trim();
-    if (!name) {
-      setMessage("Ajoute un nom avant d'enregistrer.");
-      return;
+    try {
+      setProjects((current) => editingId
+        ? updateProject(current, editingId, form)
+        : createProject(current, form));
+      setMessage(editingId ? "Projet mis à jour." : "Projet créé et enregistré sur cet appareil.");
+      setFormOpen(false);
+      setEditingId(null);
+      setForm({ name: "", type: "Vidéo", status: "idea", description: "" });
+    } catch (error) {
+      setMessage(error.message);
     }
-    const now = Date.now();
-    if (editingId) {
-      setProjects((current) => current.map((project) => project.id === editingId
-        ? { ...project, ...form, name, updatedAt: now }
-        : project));
-      setMessage("Projet mis à jour.");
-    } else {
-      setProjects((current) => [{ id: makeId(), ...form, name, archived: false, createdAt: now, updatedAt: now }, ...current]);
-      setMessage("Projet créé et enregistré sur cet appareil.");
-    }
-    setFormOpen(false);
-    setEditingId(null);
-    setForm(blankForm);
   }
 
-  function toggleArchive(project) {
-    setProjects((current) => current.map((item) => item.id === project.id
-      ? { ...item, archived: !item.archived, updatedAt: Date.now() }
-      : item));
+    function toggleArchive(project) {
+    setProjects((current) => setProjectArchived(current, project.id, !project.archived));
     setMessage(project.archived ? "Projet réactivé." : "Projet archivé. Il reste récupérable dans les archives.");
   }
 
-  const activeCount = projects.filter((project) => !project.archived).length;
+    const activeCount = projects.filter((project) => !project.archived).length;
   const archivedCount = projects.length - activeCount;
 
   return (
