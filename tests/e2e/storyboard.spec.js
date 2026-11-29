@@ -21,7 +21,7 @@ test("creates a storyboard from a saved Script Studio document",async({page})=>{
  await page.getByLabel("Conclusion / appel à l'action").fill("Fin du message.");
  await page.getByRole("button",{name:"Enregistrer"}).click();
  await page.getByRole("button",{name:"Créer un storyboard"}).click();
- await expect(page).toHaveURL(/factory\\/storyboard/);
+ await expect(page).toHaveURL(url => url.pathname.includes("/factory/storyboard"));
  await expect(page.getByRole("heading",{name:"Script source E2E — Storyboard"})).toBeVisible();
  await expect(page.getByText("Une accroche de test.")).toBeVisible();
  await expect(page.getByText("Première partie.")).toBeVisible();
