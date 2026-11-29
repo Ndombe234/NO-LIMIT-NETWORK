@@ -439,3 +439,31 @@ Cette section prévaut sur les descriptions de statut antérieures qui n'auraien
 - Aucun moteur de recherche, fact-checking IA, vérification de citation ou accès web automatique n'est intégré.
 - Le test utilisateur sur une URL publique/de préproduction réelle reste **BLOQUÉ / NON EXÉCUTÉ**: aucune URL de preview déployée n'a été confirmée. Les E2E ci-dessus utilisent le serveur local de test CI et ne remplacent pas le test sur environnement déployé.
 - Branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production et aucune modification des Workers préexistants.
+
+
+## 18. M02 / Discovery Intelligence — Trend Radar — implémentation en validation
+
+### Fonctionnalités implémentées
+- Route `/discovery/trend-radar`, intégrée à l'App Shell et à la navigation.
+- Registre manuel des observations: sujet, plateforme, date, signal déclaré, titre/URL de source, éléments observés et notes.
+- États de signal déclaratifs: émergent, en hausse, stable, en baisse.
+- Recherche textuelle et filtres par plateforme et signal.
+- Création, modification, suppression, persistance locale sous `nlmn.trend-radar.v1` et export TXT.
+- Validation des URL: HTTP/HTTPS uniquement.
+- Article du Centre d'aide et choix de route par défaut ajoutés.
+
+### Fichiers
+- `src/app/trend-radar-model.js`
+- `src/app/TrendRadarWorkspace.jsx`
+- `src/app/trend-radar.css`
+- `tests/trend-radar-model.test.mjs`
+- `tests/e2e/trend-radar.spec.js`
+- Intégration dans `src/app/navigation.js`, `src/app/AppShell.jsx`, `package.json` et `.github/workflows/cloudflare-preview.yml`.
+
+### Limites et état de validation
+- Il s'agit d'un registre manuel, pas d'un moteur de veille automatisé: aucune donnée de tendance n'est collectée en direct, aucun score de popularité ni classement n'est calculé.
+- Les sources ne sont pas ouvertes ni évaluées automatiquement.
+- Le modèle de données et la validation de navigation ont réussi dans le workflow `46316324823`.
+- Le premier passage E2E a échoué sur un sélecteur de titre ambigu (deux titres accessibles nommés Trend Radar); le sélecteur a été corrigé dans le commit `db6b9a9e426a96a35a5e6df01bd0a4c60abce09c`.
+- La nouvelle validation complète après correction est en attente; aucun statut final de réussite n'est revendiqué ici.
+- Aucun merge vers `main`, déploiement de production ou modification des Workers existants.
