@@ -9,7 +9,7 @@ for (const route of ROUTES) {
   assert.ok(route.path.startsWith("/"), "Every route must be an absolute local path");
   assert.ok(route.label && route.groupLabel, "Every route must have a label and group");
 }
-for (const required of ["/dashboard", "/projects", "/discovery/trend-radar", "/scripts/editor", "/video/timeline", "/audio/transcription", "/exports/publication-packs"]) {
+for (const required of ["/dashboard", "/projects", "/discovery/trend-radar", "/scripts/editor", "/video/timeline", "/audio/transcription", "/exports/publication-packs", "/publishing/calendar"]) {
   assert.ok(paths.includes(required), "Missing required route: " + required);
 }
 console.log("PASS: " + NAV_GROUPS.length + " navigation groups registered.");
