@@ -362,3 +362,41 @@ Cette section prévaut sur les descriptions de statut antérieures qui n'auraien
 - Le brief organise le travail, mais ne génère pas automatiquement les médias, ne lance pas de tâches externes et ne publie aucun contenu.
 - Aucune intégration de métriques sociales ou de revenus.
 - Gouvernance inchangée: branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production et aucune modification des Workers préexistants.
+
+
+## 16. M04 — Campaign Factory — livraison locale validée (29 novembre 2026)
+
+### Fonctionnalités livrées
+- Route: `/factory/campaign-factory`; accès ajouté à la navigation et au choix de route par défaut.
+- Création, modification et suppression de campagnes.
+- Champs campagne: titre, objectif, audience, message clé, plateformes, statut, dates et notes.
+- Validation: titre obligatoire; date de fin égale ou postérieure à la date de début.
+- Plan de contenu par campagne: titre, plateforme, format, statut, échéance et référence textuelle facultative.
+- Statuts de campagne: planification, active, en pause, terminée.
+- Statuts des contenus: idée, planifié, en production, prêt, publié manuellement.
+- Calcul local du pourcentage de contenus prêts ou indiqués comme publiés manuellement.
+- Export TXT du plan de campagne.
+- Persistance locale sous `nlmn.campaigns.v1`.
+- Article Campaign Factory ajouté au Centre d'aide; l'inspecteur et les préférences de navigation signalent le stockage local.
+- Tests: `tests/campaign-factory-model.test.mjs` et `tests/e2e/campaign-factory.spec.js`.
+
+### Validation CI
+- Dernier commit du module: `8655ade42025665216630e6cbda8f45cb841ee86`.
+- Workflow complet `Phase 1 — Build validation`, run `46315290549`: **SUCCESS**.
+- Playwright/Chromium: **25/25 tests E2E réussis**. Les deux nouveaux scénarios Campaign Factory couvrent création, ajout de contenu, sauvegarde, rechargement, modification, export et rejet d'une période invalide.
+- Tests de modèles: Projects, Media Library, Content Calendar, Script Studio, Storyboard, Production Brief, Campaign Factory, Inbox et Notifications: réussis.
+- Build Vite: réussi (1600 modules transformés).
+- `npx wrangler deploy --dry-run`: réussi; Wrangler indique `--dry-run: exiting now`; aucun déploiement n'a été effectué.
+- Workflows complémentaires sur le même commit: App Shell Build run `46315290536` SUCCESS; Design Tokens run `46315290586` SUCCESS.
+- Rapport Playwright téléversé dans les artefacts du run `46315290549` (conservation GitHub Actions 7 jours).
+
+### Limites et transparence
+- Données conservées dans le stockage local du navigateur/appareil; pas de synchronisation distante ou inter-appareils.
+- Les références aux scripts, storyboards et briefs sont du texte libre: aucune liaison par identifiant, intégration ou synchronisation automatique entre modules.
+- Le statut « publié manuellement » est une indication saisie par l'utilisateur, pas une vérification d'une publication sur un réseau social.
+- Aucun média n'est généré, aucun contenu n'est publié et aucune métrique sociale ou de revenus n'est récupérée.
+- Export TXT uniquement.
+- Gouvernance: branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production, aucune modification des Workers préexistants.
+
+### Validation complémentaire Production Brief
+- Les ajustements de navigation, préférences de route, Centre d'aide et état de l'inspecteur introduits après la première livraison Production Brief ont été validés par le workflow complet run `46314478971`: **SUCCESS**, commit `1b4632ac88790334f8aba636dfc55dcb54fee19d`.
