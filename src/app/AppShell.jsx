@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity, AudioLines, Bell, BookOpen, ChartNoAxesCombined, Check, ChevronDown,
+  Activity, AudioLines, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, Check, ChevronDown,
   ChevronLeft, ChevronRight, CircleHelp, Clock3, Compass, Download, FileText,
   FlaskConical, FolderKanban, Globe2, Home, Image, Layers3, Library, ListTodo,
   Menu, MessageSquare, PanelRight, Repeat2, Search, Settings2, Sparkles, Target,
@@ -9,6 +9,7 @@ import {
 import { NAV_GROUPS, ROUTES } from "./navigation.js";
 import ProjectsWorkspace from "./ProjectsWorkspace.jsx";
 import MediaLibraryWorkspace from "./MediaLibraryWorkspace.jsx";
+import ContentCalendarWorkspace from "./ContentCalendarWorkspace.jsx";
 import "./media-library.css";
 import "./projects.css";
 
@@ -16,7 +17,7 @@ const ICONS = {
   home: Home, compass: Compass, target: Target, file: FileText, layers: Layers3,
   image: Image, video: Video, audio: AudioLines, repeat: Repeat2, globe: Globe2,
   message: MessageSquare, flask: FlaskConical, chart: ChartNoAxesCombined,
-  library: Library, download: Download
+  library: Library, download: Download, calendar: CalendarDays
 };
 
 function currentPath() {
