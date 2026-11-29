@@ -52,6 +52,9 @@ jobs:
       - name: Test Inbox task data model
         run: npm run test:inbox
 
+      - name: Test notifications data model
+        run: npm run test:notifications
+
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
 
