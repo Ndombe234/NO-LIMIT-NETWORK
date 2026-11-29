@@ -34,6 +34,9 @@ jobs:
       - name: Validate navigation
         run: npm run test:navigation
 
+      - name: Test project data model
+        run: npm run test:projects
+
       - name: Build application
         run: npm run build
 
