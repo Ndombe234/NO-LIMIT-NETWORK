@@ -332,3 +332,33 @@ Cette section prévaut sur les descriptions de statut antérieures qui n'auraien
 - Limites: conversion déterministe, scènes créées à partir des paragraphes, visuels à définir manuellement; pas de génération IA, d'édition vidéo, de rendu, de synchronisation distante ou de publication sociale.
 - Gouvernance inchangée: branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production, aucun changement sur les Workers préexistants.
 
+
+
+## 15. M04 — Production Brief — livraison validée (29 novembre 2026)
+
+### Fonctionnalités
+- Espace accessible sur la route `/factory/production-brief`.
+- Création, modification et suppression des briefs.
+- Champs: titre, plateforme, format, statut, objectif, public cible, message clé, livrables, ressources, calendrier et risques/points de contrôle.
+- Statuts: Brouillon, Prêt, En production, Terminé.
+- Liste des briefs triée par dernière modification.
+- Export local du brief en fichier TXT.
+- Persistance dans `localStorage` sous la clé `nlmn.production-briefs.v1`.
+- Tests modèle: création/validation, mise à jour/suppression, persistance/lecture.
+- Test E2E: création, enregistrement, rechargement, modification et vérification de la disponibilité de l'export.
+
+### Validation CI
+- Commit de livraison: `6f7486ce857d83d9a956622e650c5de9af7606ec`.
+- Workflow complet `Phase 1 — Build validation`, run `46314128529`: **SUCCESS**.
+- Playwright/Chromium: **23/23 tests E2E réussis**, dont le nouveau parcours Production Brief.
+- Tests de modèles: Projects, Media Library, Content Calendar, Script Studio, Storyboard, Production Brief, Inbox et Notifications: réussis.
+- Build Vite: réussi.
+- `npx wrangler deploy --dry-run`: réussi; aucun déploiement effectué.
+- Workflows complémentaires: App Shell Build run `46314128563` SUCCESS; Design Tokens run `46314128534` SUCCESS.
+
+### Limites
+- Données locales au navigateur/appareil; aucune synchronisation distante.
+- Export TXT uniquement; aucun export PDF/Word actuellement.
+- Le brief organise le travail, mais ne génère pas automatiquement les médias, ne lance pas de tâches externes et ne publie aucun contenu.
+- Aucune intégration de métriques sociales ou de revenus.
+- Gouvernance inchangée: branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production et aucune modification des Workers préexistants.
