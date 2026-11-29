@@ -246,7 +246,7 @@ export default function AppShell() {
               <ScriptStudioWorkspace onNavigate={navigate} />
              ) : path === "/scripts/claims-sources" ? (
               <ClaimsSourcesWorkspace />
-            ) : path === "/factory/production-brief" ? (
+            ) : path === "/discovery/trend-radar" ? (\n              <TrendRadarWorkspace />\n            ) : path === "/factory/production-brief" ? (
               <ProductionBriefWorkspace />
             ) : path === "/factory/campaign-factory" ? (
               <CampaignFactoryWorkspace />
