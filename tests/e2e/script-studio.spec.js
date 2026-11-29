@@ -27,6 +27,8 @@ test("searches, updates and deletes a script", async ({ page }) => {
   await page.getByRole("button", { name: /Document à modifier/ }).click();
   await page.getByLabel("Titre").fill("Document modifié");
   await page.getByRole("button", { name: "Enregistrer" }).click();
+  // The search term is the old title; clear it so the renamed script remains visible.
+  await page.getByLabel("Rechercher un script").fill("");
   await expect(page.getByRole("button", { name: /Document modifié/ })).toBeVisible();
   page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Supprimer le script" }).click();
