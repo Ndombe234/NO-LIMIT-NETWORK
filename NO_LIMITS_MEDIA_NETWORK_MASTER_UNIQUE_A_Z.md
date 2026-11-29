@@ -192,7 +192,7 @@ Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas valid
 | Media Library | IMPLÉMENTÉ LOCAL | docs et tests du modèle |
 | Content Calendar | IMPLÉMENTÉ LOCAL | docs et tests du modèle |
 | Script Studio | IMPLÉMENTÉ LOCAL | docs et tests du modèle + E2E |
-| Inbox / tâches | À FAIRE | route placeholder |
+| Inbox / tâches | IMPLÉMENTÉ LOCAL — VALIDATION CI EN ATTENTE | modèle, interface, route, tests unitaires et E2E; stockage local uniquement |
 | Research & Trends | À FAIRE | routes placeholder |
 | Strategy & Ideas | À FAIRE | routes placeholder |
 | AI Studio | À FAIRE | routes placeholder |
@@ -209,3 +209,4 @@ Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas valid
 - 2026-11-29: correction du test E2E Script Studio; commit `359b1c546d94c3ef06ab5be4edb2225bf2cdf611`.
 - 2026-11-29: workflow « Phase 1 — Build validation » run 98: succès sur validation tokens, navigation, modèles Projects/Media/Calendar/Scripts, Playwright Chromium, build Vite et dry-run Wrangler.
 - 2026-11-29: création du présent document maître sur la branche isolée.
+- 2026-11-29: implémentation Inbox / tâches (CRUD, recherche, filtres, échéance, priorité, statut, persistance localStorage, tests modèle et E2E); validation CI dédiée en attente.
