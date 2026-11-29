@@ -262,3 +262,30 @@ Cette section prévaut sur les descriptions de statut antérieures qui n'auraien
 - Branche isolée: `phase-1/module-1-1-clean-start`.
 - Aucun merge vers `main`; aucun déploiement de production.
 - Le dry-run Wrangler ne déploie rien et ne valide pas une URL publique.
+
+
+## 12. M04 — Storyboard & Shot List — première livraison fonctionnelle (29 novembre 2026)
+
+### Exigences suivies
+| ID | Résultat attendu | Critère d'acceptation | Preuve / test | État |
+|---|---|---|---|---|
+| M04-SB-01 | Créer un projet storyboard avec titre et plateforme | Refuser un titre vide; projet conservé localement | `storyboard-model.test.mjs`, `storyboard.spec.js` | À valider CI |
+| M04-SB-02 | Ajouter et modifier des plans | Champs plan, type, visuel, narration, durée et notes validés | Tests modèle et E2E | À valider CI |
+| M04-SB-03 | Ordonner les plans et calculer la durée | Déplacement haut/bas et total en secondes cohérent | Composant `StoryboardWorkspace.jsx` | À valider CI |
+| M04-SB-04 | Supprimer un plan ou un storyboard | Suppression limitée à l'élément sélectionné | Tests modèle et E2E | À valider CI |
+| M04-SB-05 | Préserver la transparence des capacités | Mention stockage local; aucune génération ni rendu simulé | Interface et E2E | À valider CI |
+
+### Fichiers
+- `src/app/storyboard-model.js`: modèle local, validation, CRUD de projets/plans et calcul de durée.
+- `src/app/StoryboardWorkspace.jsx` et `src/app/storyboard.css`: interface responsive utilisée par les routes `/factory/storyboard` et `/factory/shot-list`.
+- `tests/storyboard-model.test.mjs` et `tests/e2e/storyboard.spec.js`.
+- `package.json` et workflow Cloudflare Preview: ajout du test unitaire storyboard.
+- `src/app/AppShell.jsx`: routage des deux espaces.
+
+### Limites explicites
+- Données dans `localStorage` de ce navigateur; aucune synchronisation multi-appareils.
+- Les plans décrivent le tournage ou la création; aucun fichier média n'est généré, aucun montage ni rendu n'est réalisé.
+- L'ordre des plans est modifiable par commandes haut/bas; aucune timeline visuelle ni prévisualisation vidéo.
+- Les durées sont des estimations saisies par l'utilisateur.
+- Aucune publication sociale n'est automatisée.
+- Le lot ne sera déclaré terminé qu'après CI complète verte, y compris E2E Chromium, build Vite et dry-run Wrangler.
