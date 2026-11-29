@@ -1,0 +1,41 @@
+import { test, expect } from "@playwright/test";
+
+test("dashboard aggregates real local workspace records without inventing platform analytics", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.evaluate(() => {
+    localStorage.setItem("nlmn.workspace-settings.v1", JSON.stringify({ language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: false }));
+    localStorage.setItem("nlmn.projects.v1", JSON.stringify([
+      { id: "p1", name: "Projet actif", type: "Vidéo", status: "production", description: "", archived: false, createdAt: 1, updatedAt: 2 },
+      { id: "p2", name: "Projet archivé", type: "Musique", status: "idea", description: "", archived: true, createdAt: 1, updatedAt: 1 }
+    ]));
+    localStorage.setItem("nlmn.inbox.v1", JSON.stringify([
+      { id: "t1", title: "À faire", status: "todo", updatedAt: 2 },
+      { id: "t2", title: "Terminée", status: "done", updatedAt: 1 }
+    ]));
+    localStorage.setItem("nlmn.scripts.v1", JSON.stringify([
+      { id: "s1", title: "Script test", status: "draft", updatedAt: 2 }
+    ]));
+    localStorage.setItem("nlmn.content-calendar.v1", JSON.stringify([
+      { id: "c1", title: "Post prévu", date: "2026-12-01", status: "scheduled" },
+      { id: "c2", title: "Post publié", date: "2026-11-28", status: "published" }
+    ]));
+    localStorage.setItem("nlmn.notifications.v1", JSON.stringify([
+      { id: "n1", title: "Tâche créée", createdAt: 2, read: false },
+      { id: "n2", title: "Ancienne alerte", createdAt: 1, read: true }
+    ]));
+  });
+  await page.reload();
+  await expect(page.getByTestId("dashboard-workspace")).toBeVisible();
+  await expect(page.locator(".nlmn-dashboard-metric").nth(0)).toContainText("1");
+  await expect(page.locator(".nlmn-dashboard-metric").nth(0)).toContainText("1 archivés");
+  await expect(page.locator(".nlmn-dashboard-metric").nth(1)).toContainText("1");
+  await expect(page.locator(".nlmn-dashboard-metric").nth(1)).toContainText("1 terminées");
+  await expect(page.locator(".nlmn-dashboard-metric").nth(2)).toContainText("1");
+  await expect(page.locator(".nlmn-dashboard-metric").nth(3)).toContainText("1");
+  await expect(page.locator(".nlmn-dashboard-metric").nth(4)).toContainText("0");
+  await expect(page.locator(".nlmn-dashboard-metric").nth(5)).toContainText("1");
+  await expect(page.getByText(/Données locales de cet appareil/)).toBeVisible();
+  await expect(page.getByText(/Les vues, abonnés, revenus et performances sociales ne sont pas disponibles/)).toBeVisible();
+  await page.locator(".nlmn-dashboard-metric").nth(0).click();
+  await expect(page).toHaveURL(/\/projects$/);
+});
