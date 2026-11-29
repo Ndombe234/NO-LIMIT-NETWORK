@@ -239,7 +239,7 @@ export default function AppShell() {
             ) : path === "/publishing/calendar" ? (
               <ContentCalendarWorkspace />
             ) : path === "/scripts/editor" ? (
-              <ScriptStudioWorkspace />
+              <ScriptStudioWorkspace onNavigate={navigate} />
             ) : path === "/factory/storyboard" || path === "/factory/shot-list" ? (
               <StoryboardWorkspace mode={path === "/factory/shot-list" ? "shots" : "storyboard"} />
             ) : (
