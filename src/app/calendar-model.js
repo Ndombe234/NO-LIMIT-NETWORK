@@ -31,7 +31,9 @@ export function createCalendarItem(items, input, id = makeId()) {
   if (!title) throw new Error("Le titre du contenu est obligatoire.");
   if (title.length > 120) throw new Error("Le titre ne peut pas dépasser 120 caractères.");
   const date = String(input.date || "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date + "T12:00:00"))) {
+  const parts = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const validDate = parts && new Date(Date.UTC(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]))).toISOString().slice(0, 10) === date;
+  if (!validDate) {
     throw new Error("Choisis une date de publication valide.");
   }
   const platform = CALENDAR_PLATFORMS.includes(input.platform) ? input.platform : "Autre";
