@@ -1,0 +1,30 @@
+name: Phase 1 — App shell build
+on:
+  push:
+    branches:
+      - "phase-1/**"
+    paths:
+      - "src/**"
+      - "package.json"
+      - "scripts/validate-navigation.mjs"
+      - ".github/workflows/phase-1-build.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "package.json"
+      - "scripts/validate-navigation.mjs"
+      - ".github/workflows/phase-1-build.yml"
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run test:tokens
+      - run: npm run test:navigation
+      - run: npm run build
