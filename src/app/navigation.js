@@ -44,7 +44,6 @@ export const NAV_GROUPS = [
       { path: "/factory/shot-list", label: "Shot List" },
       { path: "/factory/production-brief", label: "Production Brief", description: "Préparation structurée des objectifs, livrables, ressources et contrôles de production." },
       { path: "/factory/campaign-factory", label: "Campaign Factory", description: "Planification locale des campagnes, plateformes, échéances et contenus à produire." },
-      { path: "/factory/campaign-factory", label: "Campaign Factory" },
       { path: "/factory/content-universe", label: "Content Universe" }
     ]
   },
