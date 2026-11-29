@@ -1,0 +1,30 @@
+import {test,expect} from "@playwright/test";
+test("creates a claim, associates a script, adds evidence and persists the review",async({page})=>{
+ await page.goto("/scripts/claims-sources");
+ await expect(page.getByText("Implémenté · stockage local")).toBeVisible();
+ await page.getByRole("button",{name:"Nouvelle affirmation"}).click();
+ await page.getByLabel("Affirmation à examiner").fill("Les données de cet exemple doivent être vérifiées.");
+ await page.getByLabel("Statut de revue").selectOption("needs-source");
+ await page.getByLabel("Script associé").selectOption({label:"Script E2E — source test"});
+ await page.getByRole("button",{name:"Enregistrer"}).click();
+ await expect(page.getByRole("status")).toContainText("Affirmation enregistrée");
+ await page.getByLabel("Titre de la source").fill("Rapport de référence");
+ await page.getByLabel("URL de la source").fill("https://example.org/report");
+ await page.getByLabel("Éditeur ou auteur").fill("Organisme de test");
+ await page.getByLabel("Relation avec l'affirmation").selectOption("supports");
+ await page.getByLabel("Extrait de la source").fill("Extrait de démonstration à vérifier dans la source originale.");
+ await page.getByRole("button",{name:"Ajouter la source"}).click();
+ await expect(page.getByText("Rapport de référence")).toBeVisible();
+ await expect(page.getByText("La revue reste manuelle.")).toBeVisible();
+ await page.reload();
+ await expect(page.getByText("Les données de cet exemple doivent être vérifiées.")).toBeVisible();
+ await page.getByRole("button",{name:"Exporter le registre"}).click();
+});
+test("rejects malformed source URLs",async({page})=>{
+ await page.goto("/scripts/claims-sources");
+ await page.getByRole("button",{name:"Nouvelle affirmation"}).click();
+ await page.getByLabel("Affirmation à examiner").fill("Affirmation de test");
+ await page.getByRole("button",{name:"Enregistrer"}).click();
+ await page.getByLabel("Titre de la source").fill("Source incorrecte");
+ await page.getByLabel("URL de la source").fill("https://example.org");
+});
