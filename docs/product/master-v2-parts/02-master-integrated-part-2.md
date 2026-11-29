@@ -997,7 +997,8 @@ Chaque erreur doit montrer : ce qui a échoué, la ressource touchée, si le tra
 ## 66. Reprise après échec
 
 - recherche : garder les résultats déjà obtenus et relancer seulement les fournisseurs échoués ;
-- génération IA : conserver le prompt et les résultats valides déjà reçus ;- upload : reprendre si le protocole le permet, sinon demander un nouvel upload ;
+- génération IA : conserver le prompt et les résultats valides déjà reçus ;
+- upload : reprendre si le protocole le permet, sinon demander un nouvel upload ;
 - rendu : conserver le job, le log et les réglages ; ne pas présenter un fichier partiel comme final ;
 - export ZIP : reconstruire à partir des références stockées ;
 - quota : attendre le reset documenté ou demander un autre fournisseur déjà actif.
@@ -1996,7 +1997,8 @@ Avant chaque génération, l'application affiche : fournisseur, modèle/version,
 ### Mécanisme de secours (fallback)
 
 1. Vérifier la santé de l'API et les limites.
-2. Si indisponible, proposer un autre fournisseur de la même catégorie.3. Comparer les différences de qualité, durée, ratio et droits.
+2. Si indisponible, proposer un autre fournisseur de la même catégorie.
+3. Comparer les différences de qualité, durée, ratio et droits.
 4. Ne jamais envoyer automatiquement une requête payante à un autre fournisseur sans consentement budgétaire.
 5. Enregistrer fournisseur, version, paramètres, coût réel, temps, statut et identifiant de tâche.
 
@@ -2996,6 +2998,7 @@ MASTER FUNCTIONAL & TECHNICAL BLUEPRINT — VERSION 4.0
 0. PORTÉE, VÉRITÉ ET RÈGLES DE CONSTRUCTION
 
 0.1 Ce que ce document garantit — et ne garantit pas
+
 Ce document définit le comportement attendu du logiciel, les écrans, les champs, les actions, les données, les appels internes, les intégrations candidates, les règles de sécurité, les parcours complets et les tests. Il ne signifie pas que le logiciel est déjà développé, que les comptes fournisseurs sont créés, que les clés API sont disponibles, que les quotas sont accordés, ni que les services ont été connectés.
 
 Une intégration ne devient **ACTIVE** que lorsque quatre preuves existent :
@@ -3995,6 +3998,7 @@ Contenu d'un pack
 master export vidéo/image/audio ;
 
 variantes spécifiques aux plateformes ;
+
 thumbnail ;
 
 titre ;
@@ -4994,6 +4998,7 @@ Format d'erreur :
 | `PATCH /projects/:id` | modification | champs modifiables + expectedVersion | projet mis à jour |
 
 | `POST /projects/:id/archive` | archivage | aucune | statut archivé |
+
 | `GET /projects/:id/activity` | historique | pagination | activité |
 
 | `POST /research/search` | recherche multi-sources | query, region, language, timeRange, sources | job de recherche |
@@ -5993,6 +5998,7 @@ avertissement : ambre `#E5A642` ;
 erreur : rouge `#E05D63`.
 
 Le cyan et le violet servent à hiérarchiser des actions ou des visualisations, pas à éclairer tous les éléments.
+
 Prévoir un thème clair professionnel dans une phase ultérieure, mais les tokens doivent le permettre dès le début.
 
 4.4 Typographie
