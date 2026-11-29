@@ -1,0 +1,211 @@
+# NO_LIMITS_MEDIA_NETWORK_MASTER_UNIQUE_A_Z.md
+# NO LIMITS MEDIA NETWORK — DOCUMENT MAÎTRE UNIQUE A → Z
+
+Version: 1.0  
+Branche de référence: `phase-1/module-1-1-clean-start`  
+Langues: français et anglais  
+Hébergement cible: Cloudflare Workers/Assets (nouveau Worker dédié uniquement)  
+Publication sociale: manuelle, jamais automatique dans le périmètre initial  
+Règles: lire aussi `CHATGPT_EXECUTION_PROTOCOL.md` avant toute intervention.
+
+## 1. Vision et périmètre produit
+NO LIMITS MEDIA NETWORK est un environnement modulaire de recherche, planification, création, édition, adaptation, export et analyse de contenus multimédias multi-plateformes. Il doit rester utilisable progressivement, avec des modules réellement fonctionnels, des données honnêtement qualifiées et des intégrations gratuites/open-source privilégiées. Les services payants, quotas et dépendances externes doivent être clairement signalés.
+
+Plateformes visées à terme: YouTube, TikTok, Instagram, Facebook, Discord, Telegram, X, Threads, Reddit, Pinterest, Mastodon, Bluesky et PeerTube. Les contenus sont préparés dans l'application puis publiés manuellement par l'utilisateur jusqu'à décision explicite contraire.
+
+Contraintes structurantes:
+- Aucun Firebase.
+- Ne pas réutiliser le projet Supabase NEXA ni un autre projet sans sélection/autorisation explicite.
+- Ne pas modifier les Workers préexistants `otakuworld`, `otakuworld1`, `otakuworldconnect`.
+- Aucun secret fournisseur dans le navigateur.
+- Préférer les solutions gratuites, open-source et locales; vérifier les limites réelles.
+- Cible poste local: Windows 11, 16 Go RAM, GPU intégré; éviter de rendre l'application dépendante d'un GPU dédié.
+- Distinguer stockage local, stockage distant, données de démonstration et données réelles.
+
+## 2. Architecture actuelle
+- Frontend: React 18 + Vite.
+- Tests logiques: Node.js test runner.
+- Tests interface: Playwright/Chromium.
+- Hébergement prévu: Cloudflare avec configuration `wrangler.jsonc`.
+- Backend/base de données: non sélectionné pour ce projet; aucune synchronisation distante n'est actuellement garantie.
+- Données des modules existants: stockage local navigateur lorsque précisé dans leur documentation.
+- Dépôt: `Ndombe234/NO-LIMIT-NETWORK`.
+- Branche de travail isolée: `phase-1/module-1-1-clean-start`.
+- Ne pas fusionner dans `main` et ne pas déployer en production sans autorisation explicite.
+
+## 3. Modules et sous-modules A → Z
+
+### M00 — Gouvernance, socle et architecture
+A. Dépôt, branches et règles de contribution.  
+B. Protocole d'exécution et tableau de preuves.  
+C. Design tokens, composants partagés et accessibilité.  
+D. Navigation, routage, responsive et états vides.  
+E. Configuration, environnement et observabilité.  
+F. Sécurité, gestion des secrets et permissions.  
+Critères: architecture reproductible, tests automatisés, aucune donnée fictive présentée comme réelle.
+
+### M01 — Foundation & Workspace
+A. Dashboard / Command Center.  
+B. Projects: créer, modifier, supprimer, rechercher et consulter les projets.  
+C. Inbox / tâches récentes: file de travail et suivi d'état.  
+D. Paramètres et préférences.  
+E. Centre d'aide et notifications.  
+F. Inspecteur contextuel et recherche globale.  
+Statut connu: shell, navigation et Projects présents; Inbox, paramètres, aide et notifications restent à implémenter. Dashboard actuel est une fondation informative.
+
+### M02 — Research & Trends
+A. Trend Radar.  
+B. Topic Explorer.  
+C. Source Research.  
+D. Competitor / Channel Watchlist.  
+E. Saved Searches.  
+F. Vérification des sources, dates, citations et provenance.  
+Critères: recherche traçable, horodatage, sources consultables, erreurs réseau gérées.
+
+### M03 — Strategy & Ideas
+A. Opportunity Generator.  
+B. Opportunity Scorecard.  
+C. Hook Laboratory.  
+D. Angle Matrix.  
+E. Content Multiverse.  
+F. Audience, positionnement et piliers éditoriaux.  
+Critères: idées modifiables, scores explicables, hypothèses séparées des données observées.
+
+### M04 — Scripts & Storyboards
+A. Script Library.  
+B. Script Editor.  
+C. Story Structure.  
+D. Dialogue / Voice-over.  
+E. Claims & Sources Check.  
+F. Storyboard, Shot List, Production Brief.  
+Statut connu: Script Studio editor implémenté avec formats, statuts, recherche, édition et persistance locale; autres sous-modules restent à construire.
+
+### M05 — Media Library
+A. Media Assets.  
+B. Stock / Open Media Search.  
+C. Upload et métadonnées.  
+D. Attribution, droits et licences.  
+E. Audio Assets, Brand Assets et Archive.  
+Statut connu: bibliothèque média locale présente; stockage distant et recherche externe ne sont pas garantis.
+
+### M06 — AI Studio
+A. Registre de fournisseurs IA.  
+B. Génération texte.  
+C. Génération image.  
+D. Génération audio et voix.  
+E. Génération vidéo.  
+F. Quotas, coûts, limites, clés et journal d'usage.  
+Critères: appels serveur uniquement pour les secrets, fournisseurs et droits documentés, gestion des limites et échecs. Aucun fournisseur n'est considéré connecté avant test réel.
+
+### M07 — Editing & Audio
+A. Project Timeline.  
+B. Clip Editor.  
+C. Captions & Subtitles.  
+D. Transitions / Titles.  
+E. Audio Mix.  
+F. Render Queue.  
+G. Import / Recording, Transcription, Voice-over / TTS, Music & SFX, Audio Cleanup.  
+Critères: formats, synchronisation, export et erreurs de rendu testés sur fichiers de test.
+
+### M08 — Localization & Repurposing
+A. Source Content Import.  
+B. Platform Variants.  
+C. Clip Finder.  
+D. Captions / Quote Cards.  
+E. Variant Comparison.  
+F. Traduction, adaptation culturelle et plans de doublage.  
+Critères: contenu source préservé, variantes traçables, langues identifiées et révision possible.
+
+### M09 — Platform Intelligence & Engagement
+A. Platform Profiles.  
+B. Format Optimizer.  
+C. Duration & Ratio Guide.  
+D. Metadata Rules.  
+E. Manual Checklist.  
+F. Title & Caption Lab.  
+G. Description Builder.  
+H. Hashtag / Keyword Research.  
+I. CTA & Question Generator.  
+J. Comment Response Drafts.  
+Critères: règles datées et sourcées; aucune promesse d'algorithme ou de viralité garantie.
+
+### M10 — Export & Publishing Packs
+A. Content Calendar.  
+B. Publication Packs.  
+C. Export Presets.  
+D. Render History.  
+E. Publishing Log (manual).  
+F. Préparation des fichiers et métadonnées par plateforme.  
+Statut connu: calendrier éditorial local présent; publication reste manuelle et aucune connexion de compte social n'est active.
+
+### M11 — Analytics & Learning
+A. Manual Metrics.  
+B. Connected Analytics (uniquement après intégration vérifiée).  
+C. Content Scorecards.  
+D. Lessons Learned.  
+E. A/B Concepts, Hook Tests et Thumbnail Tests.  
+Critères: métriques saisies ou connectées identifiées comme telles, périodes explicites, calculs vérifiables.
+
+## 4. État réel connu à la création de ce document
+- Projects: module présent; consulter `docs/modules/projects.md` pour le détail.
+- Media Library: module présent; consulter `docs/modules/media-library.md`.
+- Content Calendar: module présent; consulter `docs/modules/content-calendar.md`; données localStorage, publication manuelle.
+- Script Studio: module présent; données localStorage, aucune synchronisation distante.
+- Les autres routes affichent actuellement un espace réservé « Module non implémenté ».
+- Base de données distante: non sélectionnée/non connectée.
+- Publication automatique: hors périmètre.
+- Déploiement de production: non effectué.
+- Un run de validation CI récent a réussi pour le commit `359b1c546d94c3ef06ab5be4edb2225bf2cdf611`; voir GitHub Actions. Cela valide les étapes du workflow, pas un déploiement ni une validation utilisateur sur URL publique.
+
+## 5. Ordre de livraison recommandé
+1. Stabiliser M00 et terminer M01 (Inbox/tâches, paramètres, états dashboard).
+2. M04 finaliser bibliothèque et structures de script/storyboard.
+3. M02 recherche/sources et traçabilité.
+4. M03 stratégie/opportunités.
+5. M05 droits, attribution et médias.
+6. M06 registre fournisseurs IA sécurisé.
+7. M07 édition/audio en tenant compte des capacités réelles du PC.
+8. M08 localisation et repurposing.
+9. M09 intelligence plateformes et engagement.
+10. M10 packs d'export.
+11. M11 analytics et apprentissage.
+
+L'ordre peut être ajusté seulement si les dépendances sont explicites et les exigences restent suivies.
+
+## 6. Contrat de test pour chaque module
+Chaque module doit fournir:
+- exigences identifiées REQ-xxx et critères d'acceptation observables;
+- documentation de périmètre, fichiers, dépendances et limitations;
+- tests unitaires/logiques, intégration et E2E adaptés;
+- tests des cas normaux, limites et erreurs;
+- régression des modules existants;
+- preuves de commit et de CI;
+- test utilisateur sur URL réelle dès qu'un preview déployé et accessible existe.
+Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas validation fonctionnelle.
+
+## 7. Tableau de statut initial
+| Domaine | État initial | Preuve / limite |
+|---|---|---|
+| Socle React/Vite | EN PLACE | dépôt et workflow CI |
+| Navigation | EN PLACE | test navigation |
+| Projects | IMPLÉMENTÉ | docs et tests du modèle |
+| Media Library | IMPLÉMENTÉ LOCAL | docs et tests du modèle |
+| Content Calendar | IMPLÉMENTÉ LOCAL | docs et tests du modèle |
+| Script Studio | IMPLÉMENTÉ LOCAL | docs et tests du modèle + E2E |
+| Inbox / tâches | À FAIRE | route placeholder |
+| Research & Trends | À FAIRE | routes placeholder |
+| Strategy & Ideas | À FAIRE | routes placeholder |
+| AI Studio | À FAIRE | routes placeholder |
+| Editing & Audio | À FAIRE | routes placeholder |
+| Localization & Repurposing | À FAIRE | routes placeholder |
+| Platform Intelligence | À FAIRE | routes placeholder |
+| Export Center | À FAIRE | routes placeholder |
+| Analytics & Learning | À FAIRE | routes placeholder |
+| Backend distant | BLOQUÉ / DÉCISION REQUISE | projet de données non sélectionné |
+| Preview public | À VÉRIFIER | aucun déploiement dans ce run |
+| Production | NON AUTORISÉ | approbation explicite requise |
+
+## 8. Journal de livraison
+- 2026-11-29: correction du test E2E Script Studio; commit `359b1c546d94c3ef06ab5be4edb2225bf2cdf611`.
+- 2026-11-29: workflow « Phase 1 — Build validation » run 98: succès sur validation tokens, navigation, modèles Projects/Media/Calendar/Scripts, Playwright Chromium, build Vite et dry-run Wrangler.
+- 2026-11-29: création du présent document maître sur la branche isolée.
