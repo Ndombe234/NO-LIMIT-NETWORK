@@ -54,6 +54,9 @@ jobs:
       - name: Test production brief data model
         run: npm run test:production-brief
 
+      - name: Test campaign factory data model
+        run: npm run test:campaigns
+
       - name: Test Inbox task data model
         run: npm run test:inbox
 
