@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 test("creates, filters, persists and exports a documented trend observation",async({page})=>{
  await page.goto("/discovery/trend-radar");
- await expect(page.getByRole("heading",{name:"Trend Radar"})).toBeVisible();
+ await expect(page.locator("h1").filter({hasText:"Trend Radar"})).toBeVisible();
  await expect(page.getByText(/aucune tendance n'est récupérée en direct/i)).toBeVisible();
  await page.getByRole("button",{name:/nouvelle observation/i}).click();
  await page.getByLabel("Sujet ou signal observé").fill("Format vertical avec narration");
