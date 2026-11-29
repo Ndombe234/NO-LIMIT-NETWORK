@@ -1,4 +1,4 @@
-name: Phase 1 — Build and Cloudflare preview
+name: Phase 1 — Build validation
 
 on:
   push:
@@ -8,18 +8,14 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
-  group: no-limits-media-network-preview
+  group: no-limits-media-network-ci
   cancel-in-progress: true
 
 jobs:
-  build-and-preview:
+  build-and-validate:
     runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: e028016ec169975a6f942be6656975ca
     steps:
       - name: Checkout isolated development branch
         uses: actions/checkout@v4
@@ -41,13 +37,5 @@ jobs:
       - name: Build application
         run: npm run build
 
-      - name: Validate Cloudflare preview package
+      - name: Validate Wrangler configuration
         run: npx wrangler deploy --dry-run
-
-      - name: Deploy isolated Cloudflare preview
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: e028016ec169975a6f942be6656975ca
-          command: preview --name phase-1-module-1-1-clean-start --json
-          wranglerVersion: "4.135.0"
