@@ -63,6 +63,9 @@ jobs:
       - name: Test Trend Radar data model
         run: npm run test:trends
 
+      - name: Test Topic Explorer data model
+        run: npm run test:topics
+
       - name: Test Inbox task data model
         run: npm run test:inbox
 
