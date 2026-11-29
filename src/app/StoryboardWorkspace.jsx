@@ -4,7 +4,7 @@ import {addScene,createStoryboard,deleteScene,deleteStoryboard,persistStoryboard
 import "./storyboard.css";
 const blank={title:"",shotType:SHOT_TYPES[0],visual:"",narration:"",duration:8,notes:""};
 export default function StoryboardWorkspace({mode="storyboard"}){
- const [items,setItems]=useState(()=>readStoryboards()); const [selectedId,setSelectedId]=useState(null); const [sceneDraft,setSceneDraft]=useState(blank); const [editingId,setEditingId]=useState(null); const [projectTitle,setProjectTitle]=useState(""); const [platform,setPlatform]=useState("YouTube"); const [message,setMessage]=useState(""); const [error,setError]=useState("");
+ const [items,setItems]=useState(()=>readStoryboards()); const [selectedId,setSelectedId]=useState(()=>readStoryboards()[0]?.id??null); const [sceneDraft,setSceneDraft]=useState(blank); const [editingId,setEditingId]=useState(null); const [projectTitle,setProjectTitle]=useState(""); const [platform,setPlatform]=useState("YouTube"); const [message,setMessage]=useState(""); const [error,setError]=useState("");
  const selected=items.find(p=>p.id===selectedId); const total=useMemo(()=>selected?storyboardDuration(selected):0,[selected]);
  function commit(next){setItems(next);persistStoryboards(next);}
  function create(){try{const next=createStoryboard(items,{title:projectTitle,platform});commit(next);setSelectedId(next[0].id);setProjectTitle("");setMessage("Storyboard créé sur cet appareil.");setError("");}catch(e){setError(e.message);}}
