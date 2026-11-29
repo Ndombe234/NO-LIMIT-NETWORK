@@ -129,7 +129,7 @@ export const NAV_GROUPS = [
   {
     id: "library", label: "Library", icon: "library",
     items: [
-      { path: "/library/media-assets", label: "Media Assets" },
+      { path: "/library/media-assets", label: "Media Assets", description: "Bibliothèque locale des images, vidéos et fichiers audio." },
       { path: "/library/scripts-templates", label: "Scripts & Templates" },
       { path: "/library/audio-assets", label: "Audio Assets" },
       { path: "/library/brand-assets", label: "Brand Assets" },
