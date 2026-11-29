@@ -8,9 +8,9 @@ test.beforeEach(async ({ page }) => {
 test("creates a project and keeps it after reload", async ({ page }) => {
   await page.getByRole("button", { name: "Nouveau projet" }).click();
   await page.getByLabel("Nom du projet").fill("Clip de test");
-  await page.getByLabel("Format", { exact: true }).selectOption("Vidéo");
-  await page.getByLabel("État", { exact: true }).selectOption("production");
-  await page.getByLabel("Description", { exact: true }).fill("Clip de démonstration pour valider le workflow.");
+  await page.locator(".nlmn-project-form select").nth(0).selectOption("Vidéo");
+  await page.locator(".nlmn-project-form select").nth(1).selectOption("production");
+  await page.locator(".nlmn-project-form textarea").fill("Clip de démonstration pour valider le workflow.");
   await page.getByRole("button", { name: "Créer le projet" }).click();
 
   await expect(page.getByRole("heading", { name: "Clip de test" })).toBeVisible();
