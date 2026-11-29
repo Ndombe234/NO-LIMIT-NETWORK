@@ -997,6 +997,7 @@ La visualisation principale doit être un graphe 2D lisible avec zoom, déplacem
 Le graphe ne doit jamais devenir un jeu ou un décor. Les nœuds affichent nom, type, statut et date. Un clic ouvre le dossier correspondant.
 
 ---
+
 PARTIE V — ARCHITECTURE TECHNIQUE ET DONNÉES
 
 28. Stack technique cible
@@ -1996,6 +1997,7 @@ Après avoir ajouté ce document au contexte du projet Google AI Studio Build, e
 ---
 
 41. Critères de refus d'une livraison
+
 La phase doit être considérée comme REFUSÉE si :
 
 le résultat ressemble à un jeu ;
@@ -2995,6 +2997,7 @@ Sport.
 Lifestyle.
 
 Fashion.
+
 Culture.
 
 News/current affairs.
@@ -3994,6 +3997,7 @@ Phase 5 — Trend Radar
 Search provider adapters.
 
 Query forms and filters.
+
 Source citations and date metadata.
 
 Save and compare findings.
@@ -4993,6 +4997,7 @@ content-studio\
 ├── queue\
 
 │   ├── waiting-for-account\
+
 │   ├── waiting-for-platform\
 
 │   ├── ready-for-postiz\
@@ -5992,6 +5997,7 @@ Lot 1 — socle gratuit permanent/local
 4. OpenTimelineIO pour la timeline.
 
 5. SearXNG + RSS + GDELT + Wikipedia/Wikidata + Hacker News pour recherche/veille.
+
 6. Openverse + Wikimedia + Internet Archive + NASA + Pixabay (après obtention de clé) pour médias existants.
 
 7. Argos/LibreTranslate pour traduction hors ligne.
