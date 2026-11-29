@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Archive, FolderKanban, Pencil, Plus, Search, X } from "lucide-react";
 import { PROJECT_STATUSES as STATUSES, PROJECT_TYPES as TYPES, readProjects, persistProjects, createProject, updateProject, setProjectArchived, filterProjects } from "./projects-model.js";
 
+const blankForm = { name: "", type: "Vidéo", status: "idea", description: "" };
+
 export default function ProjectsWorkspace() {
   const [projects, setProjects] = useState(() => readProjects());
   const [filter, setFilter] = useState("active");
