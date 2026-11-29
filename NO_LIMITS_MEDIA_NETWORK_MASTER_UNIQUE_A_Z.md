@@ -51,7 +51,7 @@ C. Inbox / tâches récentes: file de travail et suivi d'état.
 D. Paramètres et préférences (préférences locales: langue, page d'ouverture, navigation compacte, inspecteur).  
 E. Centre d'aide et notifications (placeholders informatifs, pas encore un centre d'aide fonctionnel).  
 F. Inspecteur contextuel et recherche globale.  
-Statut connu: shell, navigation, Projects et Inbox implémentés. Paramètres locaux implémentés; traduction complète non réalisée. Aide et notifications restent des états informatifs sans gestion réelle. Dashboard actuel est une fondation informative.
+Statut connu: shell, navigation, Projects et Inbox implémentés. Paramètres locaux implémentés; traduction complète non réalisée. L'application de la route d'accueil à l'URL a nécessité une correction supplémentaire (commit `d298cbd2070b460eea86351010d0b7ae7089d46d`); validation CI en attente. Aide et notifications restent des états informatifs sans gestion réelle. Dashboard actuel est une fondation informative.
 
 ### M02 — Research & Trends
 A. Trend Radar.  
@@ -213,4 +213,4 @@ Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas valid
 - 2026-11-29: implémentation Inbox / tâches (CRUD, recherche, filtres, échéance, priorité, statut, persistance localStorage, tests modèle et E2E).
 - 2026-11-29: correction du scénario E2E de suppression Inbox; commit `e8488cd7c80765ef1985e322ef05b9e7b711cbb0`.
 - 2026-11-29: workflow Cloudflare Preview run 46303572526 réussi: tous les tests de modèles, E2E Chromium, build Vite et dry-run Wrangler; aucun déploiement de production.
-\n- 2026-11-29: paramètres workspace ajoutés dans AppShell; premier test E2E a échoué car l'état React `settings` n'était pas initialisé. Correction appliquée au commit `ceaf5eecf8a18f24974815fb6e55ccee990191a2`; le nouveau run CI doit encore confirmer la correction.\n
+\n- 2026-11-29: paramètres workspace ajoutés dans AppShell; premier test E2E a échoué car l'état React `settings` n'était pas initialisé. Correction appliquée au commit `ceaf5eecf8a18f24974815fb6e55ccee990191a2`; le nouveau run CI doit encore confirmer la correction.\n- 2026-11-29: deuxième validation paramètres: 15 tests E2E réussis, mais le test route d'accueil a révélé que l'état interne passait sur `/inbox` sans actualiser l'URL du navigateur après rechargement. Correction appliquée dans `d298cbd2070b460eea86351010d0b7ae7089d46d`; CI à confirmer.\n
