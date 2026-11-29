@@ -22,8 +22,16 @@ const ICONS = {
   library: Library, download: Download, calendar: CalendarDays
 };
 
+const SETTINGS_KEY = "nlmn.workspace-settings.v1";
+const DEFAULT_SETTINGS = { language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: true };
+function readSettings() {
+  try { return { ...DEFAULT_SETTINGS, ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || "{}") }; }
+  catch { return DEFAULT_SETTINGS; }
+}
 function currentPath() {
-  return window.location.pathname === "/" ? "/dashboard" : window.location.pathname;
+  if (window.location.pathname !== "/") return window.location.pathname;
+  const preferred = readSettings().defaultRoute;
+  return ROUTES.some((item) => item.path === preferred) ? preferred : "/dashboard";
 }
 
 export default function AppShell() {
@@ -82,6 +90,14 @@ export default function AppShell() {
     setSearchOpen(false);
     setUtilityPanel(null);
     setMobileNavOpen(false);
+  }
+
+  function saveSettings(patch) {
+    setSettings((current) => {
+      const next = { ...current, ...patch };
+      try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch { /* local storage may be unavailable */ }
+      return next;
+    });
   }
 
   function toggleUtility(panel) {
@@ -284,11 +300,30 @@ export default function AppShell() {
             <strong>{utilityPanel === "tasks" ? "Tâches" : utilityPanel === "notifications" ? "Notifications" : utilityPanel === "help" ? "Aide" : "Paramètres"}</strong>
             <button className="nlmn-icon-button" type="button" aria-label="Fermer" onClick={() => setUtilityPanel(null)}><X size={16} /></button>
           </div>
-          <div className="nlmn-utility-empty">
-            <span>{utilityPanel === "tasks" ? <ListTodo size={20} /> : utilityPanel === "notifications" ? <Bell size={20} /> : utilityPanel === "help" ? <BookOpen size={20} /> : <Settings2 size={20} />}</span>
-            <strong>{utilityPanel === "tasks" ? "Aucune tâche enregistrée" : utilityPanel === "notifications" ? "Aucune notification" : utilityPanel === "help" ? "Centre d'aide en préparation" : "Paramètres en préparation"}</strong>
-            <p>{utilityPanel === "tasks" ? "La file de tâches sera connectée aux modules de production." : utilityPanel === "notifications" ? "Les alertes apparaîtront ici lorsqu'un service réel sera connecté." : "Cette section sera complétée dans un module ultérieur."}</p>
-          </div>
+          {utilityPanel === "settings" ? (
+            <div className="nlmn-settings-form">
+              <label>Langue préférée
+                <select aria-label="Langue préférée" value={settings.language} onChange={(event) => saveSettings({ language: event.target.value })}>
+                  <option value="fr">Français</option><option value="en">English</option>
+                </select>
+              </label>
+              <p className="nlmn-settings-note">Cette préférence est enregistrée. La traduction complète de l'interface reste à réaliser.</p>
+              <label>Page d'ouverture
+                <select aria-label="Page d'ouverture" value={settings.defaultRoute} onChange={(event) => saveSettings({ defaultRoute: event.target.value })}>
+                  <option value="/dashboard">Dashboard</option><option value="/projects">Projects</option><option value="/inbox">Inbox / tâches</option><option value="/scripts/editor">Script Studio</option><option value="/publishing/calendar">Content Calendar</option>
+                </select>
+              </label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.compactNavigation} onChange={(event) => { const value = event.target.checked; setCollapsed(value); saveSettings({ compactNavigation: value }); }} /> Navigation compacte</label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showInspector} onChange={(event) => { const value = event.target.checked; setInspectorOpen(value); saveSettings({ showInspector: value }); }} /> Afficher l'inspecteur</label>
+              <p className="nlmn-settings-note">Préférences stockées localement sur cet appareil. Aucun compte ni serveur distant n'est connecté.</p>
+            </div>
+          ) : (
+            <div className="nlmn-utility-empty">
+              <span>{utilityPanel === "tasks" ? <ListTodo size={20} /> : utilityPanel === "notifications" ? <Bell size={20} /> : <BookOpen size={20} />}</span>
+              <strong>{utilityPanel === "tasks" ? "Aucune tâche enregistrée" : utilityPanel === "notifications" ? "Aucune notification" : "Centre d'aide en préparation"}</strong>
+              <p>{utilityPanel === "tasks" ? "La file de tâches sera connectée aux modules de production." : utilityPanel === "notifications" ? "Les alertes apparaîtront ici lorsqu'un service réel sera connecté." : "Les guides et procédures seront ajoutés dans une prochaine étape."}</p>
+            </div>
+          )}
         </div>
       )}
     </div>
