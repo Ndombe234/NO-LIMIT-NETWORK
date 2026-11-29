@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Check, FileText, Plus, Search, Trash2, X } from "lucide-react";
+import { Check, Clapperboard, FileText, Plus, Search, Trash2, X } from "lucide-react";
 import { SCRIPT_FORMATS, SCRIPT_STATUSES, countWords, createScript, deleteScript, persistScripts, readScripts, searchScripts, updateScript } from "./scripts-model.js";
+import { createStoryboardFromScript, persistStoryboards, readStoryboards } from "./storyboard-model.js";
 import "./scripts.css";
 
 const blank = { title: "", format: "YouTube long", status: "draft", objective: "", audience: "", hook: "", body: "", ending: "", notes: "" };
 
-export default function ScriptStudioWorkspace() {
+export default function ScriptStudioWorkspace({ onNavigate }) {
   const [scripts, setScripts] = useState(() => readScripts());
   const [selectedId, setSelectedId] = useState(null);
   const [draft, setDraft] = useState(blank);
@@ -37,6 +38,16 @@ export default function ScriptStudioWorkspace() {
       setMessage("Script enregistré sur cet appareil."); setError("");
     } catch (e) { setError(e.message || "Enregistrement impossible."); }
   }
+  function createStoryboard() {
+    if (!selected) return;
+    try {
+      const next = createStoryboardFromScript(readStoryboards(), selected);
+      if (!persistStoryboards(next)) throw new Error("Impossible d’enregistrer le storyboard dans ce navigateur.");
+      setMessage("Storyboard créé depuis la dernière version enregistrée du script.");
+      setError("");
+      onNavigate?.("/factory/storyboard");
+    } catch (e) { setError(e.message || "Conversion impossible."); }
+  }
   function remove() {
     if (!selected || !window.confirm("Supprimer le script « " + selected.title + " » ?")) return;
     setScripts((all) => deleteScript(all, selectedId)); setSelectedId(null); setDraft(blank); setIsNew(false); setMessage("Script supprimé."); setError("");
@@ -56,7 +67,7 @@ export default function ScriptStudioWorkspace() {
       </aside>
       <main className="nlmn-script-editor">
         {isNew || selected ? <form onSubmit={save}>
-          <div className="nlmn-script-editor-top"><div><span className="nlmn-eyebrow">{selected ? "ÉDITION DU SCRIPT" : "NOUVEAU DOCUMENT"}</span><h2>{selected ? "Modifier le script" : "Créer un script"}</h2></div><div className="nlmn-script-editor-actions">{selected && <button className="nlmn-icon-button" type="button" aria-label="Supprimer le script" onClick={remove}><Trash2 size={15}/></button>}<button className="nlmn-primary-button" type="submit"><Check size={14}/> Enregistrer</button></div></div>
+          <div className="nlmn-script-editor-top"><div><span className="nlmn-eyebrow">{selected ? "ÉDITION DU SCRIPT" : "NOUVEAU DOCUMENT"}</span><h2>{selected ? "Modifier le script" : "Créer un script"}</h2></div><div className="nlmn-script-editor-actions">{selected && <button className="nlmn-icon-button" type="button" aria-label="Supprimer le script" onClick={remove}><Trash2 size={15}/></button>}<button className="nlmn-primary-button" type="submit"><Check size={14}/> Enregistrer</button>{selected && <button className="nlmn-secondary-button" type="button" onClick={createStoryboard}><Clapperboard size={14}/> Créer un storyboard</button>}</div></div>
           {message && <p className="nlmn-script-feedback" role="status">{message}</p>}{error && <p className="nlmn-script-error" role="alert">{error}</p>}
           <label className="nlmn-script-title">Titre<input required maxLength={120} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})} placeholder="Titre de la vidéo ou du contenu"/></label>
           <div className="nlmn-script-meta-grid"><label>Format<select value={draft.format} onChange={e=>setDraft({...draft,format:e.target.value})}>{SCRIPT_FORMATS.map(v=><option key={v}>{v}</option>)}</select></label><label>État<select value={draft.status} onChange={e=>setDraft({...draft,status:e.target.value})}>{SCRIPT_STATUSES.map(v=><option key={v.value} value={v.value}>{v.label}</option>)}</select></label><label>Public cible<input maxLength={300} value={draft.audience} onChange={e=>setDraft({...draft,audience:e.target.value})} placeholder="À qui s'adresse ce contenu ?"/></label></div>
@@ -65,7 +76,7 @@ export default function ScriptStudioWorkspace() {
           <label>Corps du script<textarea className="nlmn-script-body" rows="14" maxLength={30000} value={draft.body} onChange={e=>setDraft({...draft,body:e.target.value})} placeholder="Écris ici le déroulement complet, les séquences et les indications de narration…"/></label>
           <label>Conclusion / appel à l'action<textarea rows="3" maxLength={3000} value={draft.ending} onChange={e=>setDraft({...draft,ending:e.target.value})} placeholder="Conclusion, CTA et question à l'audience…"/></label>
           <label>Notes de production<textarea rows="2" maxLength={3000} value={draft.notes} onChange={e=>setDraft({...draft,notes:e.target.value})} placeholder="Sources à vérifier, visuels, ambiance sonore, consignes…"/></label>
-          <div className="nlmn-script-footer"><span>{words} mots · {draft.body.length} caractères dans le corps</span><span>Enregistrement manuel</span></div>
+          <div className="nlmn-script-footer"><span>{words} mots · {draft.body.length} caractères dans le corps</span><span>Enregistrement manuel</span></div>{selected && <p className="nlmn-scripts-note">La conversion utilise la dernière version enregistrée. Enregistre tes modifications avant de créer le storyboard.</p>}
         </form> : <div className="nlmn-script-welcome"><FileText size={28}/><h2>Ton espace d'écriture</h2><p>Crée un script ou sélectionne un document dans la liste pour commencer.</p><button className="nlmn-primary-button" type="button" onClick={newScript}><Plus size={14}/> Créer un script</button></div>}
       </main>
     </div>
