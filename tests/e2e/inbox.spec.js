@@ -25,5 +25,7 @@ test("searches and deletes tasks",async({page})=>{
  await page.getByLabel("Rechercher une tâche").fill("supprimer");
  await expect(page.getByRole("button",{name:"Tâche à supprimer",exact:true})).toBeVisible();
  await page.getByRole("button",{name:"Supprimer Tâche à supprimer"}).click();
+ await expect(page.getByRole("status")).toContainText("Tâche supprimée.");
+ await page.getByLabel("Rechercher une tâche").fill("");
  await expect(page.getByText("Aucune tâche à traiter")).toBeVisible();
 });
