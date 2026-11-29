@@ -51,6 +51,9 @@ jobs:
       - name: Test storyboard data model
         run: npm run test:storyboard
 
+      - name: Test production brief data model
+        run: npm run test:production-brief
+
       - name: Test Inbox task data model
         run: npm run test:inbox
 
