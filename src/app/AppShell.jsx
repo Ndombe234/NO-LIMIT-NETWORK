@@ -14,6 +14,7 @@ import ScriptStudioWorkspace from "./ScriptStudioWorkspace.jsx";
 import InboxWorkspace from "./InboxWorkspace.jsx";
 import DashboardWorkspace from "./DashboardWorkspace.jsx";
 import StoryboardWorkspace from "./StoryboardWorkspace.jsx";
+import ProductionBriefWorkspace from "./ProductionBriefWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
 import "./media-library.css";
 import "./projects.css";
@@ -240,6 +241,8 @@ export default function AppShell() {
               <ContentCalendarWorkspace />
             ) : path === "/scripts/editor" ? (
               <ScriptStudioWorkspace onNavigate={navigate} />
+             ) : path === "/factory/production-brief" ? (
+              <ProductionBriefWorkspace />
             ) : path === "/factory/storyboard" || path === "/factory/shot-list" ? (
               <StoryboardWorkspace mode={path === "/factory/shot-list" ? "shots" : "storyboard"} />
             ) : (
