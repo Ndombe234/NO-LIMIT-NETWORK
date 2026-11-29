@@ -11,11 +11,12 @@
     "test:navigation": "node scripts/validate-navigation.mjs",
     "preview:cloudflare": "wrangler preview",
     "test:projects": "node --test tests/projects-model.test.mjs",
-    "test": "npm run test:tokens && npm run test:navigation && npm run test:projects && npm run test:media && npm run test:calendar && npm run test:scripts",
+    "test": "npm run test:tokens && npm run test:navigation && npm run test:projects && npm run test:media && npm run test:calendar && npm run test:scripts && npm run test:inbox",
     "test:e2e": "playwright test",
     "test:media": "node --test tests/media-library-model.test.mjs",
     "test:calendar": "node --test tests/calendar-model.test.mjs",
-    "test:scripts": "node --test tests/scripts-model.test.mjs"
+    "test:scripts": "node --test tests/scripts-model.test.mjs",
+    "test:inbox": "node --test tests/inbox-model.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -28,4 +29,4 @@
     "wrangler": "4.135.0",
     "@playwright/test": "1.56.1"
   }
-}
+}\n
