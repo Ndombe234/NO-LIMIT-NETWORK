@@ -1,5 +1,9 @@
 import {test,expect} from "@playwright/test";
 test("creates a claim, associates a script, adds evidence and persists the review",async({page})=>{
+ await page.goto("/scripts/editor");
+ await page.getByRole("button",{name:"Nouveau script"}).click();
+ await page.getByLabel("Titre").fill("Script E2E — source test");
+ await page.getByRole("button",{name:"Enregistrer"}).click();
  await page.goto("/scripts/claims-sources");
  await expect(page.getByText("Implémenté · stockage local")).toBeVisible();
  await page.getByRole("button",{name:"Nouvelle affirmation"}).click();
@@ -26,5 +30,7 @@ test("rejects malformed source URLs",async({page})=>{
  await page.getByLabel("Affirmation à examiner").fill("Affirmation de test");
  await page.getByRole("button",{name:"Enregistrer"}).click();
  await page.getByLabel("Titre de la source").fill("Source incorrecte");
- await page.getByLabel("URL de la source").fill("https://example.org");
+ await page.getByLabel("URL de la source").fill("ftp://example.org");
+ await page.getByRole("button",{name:"Ajouter la source"}).click();
+ await expect(page.getByRole("alert")).toContainText("http et https");
 });
