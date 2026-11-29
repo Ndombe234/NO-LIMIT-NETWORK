@@ -336,7 +336,7 @@ export default function AppShell() {
               ].filter((item) => (item.title + " " + item.tags + " " + item.body).toLowerCase().includes(helpQuery.trim().toLowerCase())).map((item) => (
                 <article className="nlmn-help-article" key={item.title}><h3>{item.title}</h3><p>{item.body}</p></article>
               ))}
-              {![ "Créer et suivre une tâche", "Organiser un projet", "Préparer un script", "Gérer les médias", "Comprendre les paramètres", "Publication sur les réseaux" ].some((title) => title.toLowerCase().includes(helpQuery.trim().toLowerCase())) && helpQuery.trim() && <p className="nlmn-settings-note">Aucun guide ne correspond à cette recherche.</p>}
+
             </div>
           ) : (
             <div className="nlmn-utility-empty">
