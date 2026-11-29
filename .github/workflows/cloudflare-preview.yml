@@ -48,6 +48,8 @@ jobs:
 
       - name: Test Script Studio data model
         run: npm run test:scripts
+      - name: Test storyboard data model
+        run: npm run test:storyboard
 
       - name: Test Inbox task data model
         run: npm run test:inbox
