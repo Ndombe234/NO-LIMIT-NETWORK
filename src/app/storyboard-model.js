@@ -42,7 +42,7 @@ export function createStoryboardFromScript(items, script, now = Date.now(), id =
   const addSection = (label, value) => {
     const text = String(value || "").trim();
     if (!text) return;
-    const paragraphs = text.split(/\\n\\s*\\n/).map(part => part.trim()).filter(Boolean);
+    const paragraphs = text.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean);
     paragraphs.forEach((paragraph, index) => {
       for (let offset = 0; offset < paragraph.length; offset += 3000) {
         const narration = paragraph.slice(offset, offset + 3000).trim();
