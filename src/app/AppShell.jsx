@@ -44,6 +44,7 @@ export default function AppShell() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [helpQuery, setHelpQuery] = useState("");
   const [utilityPanel, setUtilityPanel] = useState(null);
   const searchRef = useRef(null);
 
@@ -320,11 +321,28 @@ export default function AppShell() {
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showInspector} onChange={(event) => { const value = event.target.checked; setInspectorOpen(value); saveSettings({ showInspector: value }); }} /> Afficher l'inspecteur</label>
               <p className="nlmn-settings-note">Préférences stockées localement sur cet appareil. Aucun compte ni serveur distant n'est connecté.</p>
             </div>
+          ) : utilityPanel === "help" ? (
+            <div className="nlmn-help-center">
+              <label className="nlmn-help-search">Rechercher dans l'aide
+                <input aria-label="Rechercher dans l'aide" value={helpQuery} onChange={(event) => setHelpQuery(event.target.value)} placeholder="Ex. tâches, médias, paramètres…" />
+              </label>
+              {[
+                { title: "Créer et suivre une tâche", tags: "inbox tâches priorité échéance", body: "Ouvrez Inbox / tâches récentes, choisissez Nouvelle tâche, renseignez un titre puis définissez priorité, statut et échéance. Les tâches sont conservées dans le stockage local de ce navigateur." },
+                { title: "Organiser un projet", tags: "projects projet", body: "Dans Projects, créez un projet, ajoutez ses informations et retrouvez-le avec la recherche. Les données du module restent locales à cet appareil." },
+                { title: "Préparer un script", tags: "script studio rédaction", body: "Dans Script Studio, choisissez un format, rédigez le contenu, ajoutez audience, objectif, accroche et conclusion, puis enregistrez votre brouillon." },
+                { title: "Gérer les médias", tags: "bibliothèque media assets fichiers", body: "Media Library sert à référencer les fichiers dans l'espace local. Elle ne constitue pas encore un stockage cloud ni un moteur de recherche externe." },
+                { title: "Comprendre les paramètres", tags: "langue navigation inspecteur accueil settings", body: "Les préférences de langue, page d'ouverture, navigation compacte et inspecteur sont stockées localement. Le choix de langue ne traduit pas encore toute l'interface." },
+                { title: "Publication sur les réseaux", tags: "publication calendrier social youtube tiktok", body: "Le calendrier aide à planifier. La publication automatique et les connexions aux comptes sociaux ne sont pas activées : publiez manuellement depuis chaque plateforme." }
+              ].filter((item) => (item.title + " " + item.tags + " " + item.body).toLowerCase().includes(helpQuery.trim().toLowerCase())).map((item) => (
+                <article className="nlmn-help-article" key={item.title}><h3>{item.title}</h3><p>{item.body}</p></article>
+              ))}
+              {![ "Créer et suivre une tâche", "Organiser un projet", "Préparer un script", "Gérer les médias", "Comprendre les paramètres", "Publication sur les réseaux" ].some((title) => title.toLowerCase().includes(helpQuery.trim().toLowerCase())) && helpQuery.trim() && <p className="nlmn-settings-note">Aucun guide ne correspond à cette recherche.</p>}
+            </div>
           ) : (
             <div className="nlmn-utility-empty">
-              <span>{utilityPanel === "tasks" ? <ListTodo size={20} /> : utilityPanel === "notifications" ? <Bell size={20} /> : <BookOpen size={20} />}</span>
-              <strong>{utilityPanel === "tasks" ? "Aucune tâche enregistrée" : utilityPanel === "notifications" ? "Aucune notification" : "Centre d'aide en préparation"}</strong>
-              <p>{utilityPanel === "tasks" ? "La file de tâches sera connectée aux modules de production." : utilityPanel === "notifications" ? "Les alertes apparaîtront ici lorsqu'un service réel sera connecté." : "Les guides et procédures seront ajoutés dans une prochaine étape."}</p>
+              <span>{utilityPanel === "tasks" ? <ListTodo size={20} /> : <Bell size={20} />}</span>
+              <strong>{utilityPanel === "tasks" ? "Consultez votre Inbox" : "Aucune notification système"}</strong>
+              <p>{utilityPanel === "tasks" ? "Les tâches sont gérées dans Inbox / tâches récentes. Ce raccourci ne duplique pas la liste." : "Aucune alerte automatique n'est générée pour le moment. Les notifications nécessitent encore un service d'événements et des règles d'alerte."}</p>
             </div>
           )}
         </div>
