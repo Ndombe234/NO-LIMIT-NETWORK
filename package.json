@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test:tokens": "node scripts/validate-design-tokens.mjs",
     "test:navigation": "node scripts/validate-navigation.mjs",
-    "preview:cloudflare": "wrangler preview"
+    "preview:cloudflare": "wrangler preview",
+    "test:projects": "node --test tests/projects-model.test.mjs",
+    "test": "npm run test:tokens && npm run test:navigation && npm run test:projects"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
