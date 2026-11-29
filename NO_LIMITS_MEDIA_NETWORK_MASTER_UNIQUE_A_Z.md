@@ -471,3 +471,28 @@ Cette section prévaut sur les descriptions de statut antérieures qui n'auraien
 - Données locales au navigateur/appareil; aucune synchronisation distante.
 - Les E2E CI ne constituent pas une validation sur URL publique ou de préproduction déployée.
 - Branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production et aucune modification des Workers préexistants.
+
+
+## 19. M02 / Discovery Intelligence — Topic Explorer — implémentation en validation
+
+### Fonctionnalités implémentées
+- Route `/discovery/topic-explorer`, intégrée à l'App Shell, à la navigation, aux paramètres et au Centre d'aide.
+- Carnet manuel de sujets: titre, contexte, public visé, objectif, mots-clés, questions, constats et source de départ.
+- États: idée, en recherche, documenté, archivé.
+- Création, modification, suppression, recherche textuelle, filtre par état.
+- Persistance locale sous `nlmn.topic-explorer.v1` et export TXT.
+- URL de source limitée à HTTP/HTTPS.
+
+### Fichiers
+- `src/app/topic-explorer-model.js`
+- `src/app/TopicExplorerWorkspace.jsx`
+- `src/app/topic-explorer.css`
+- `tests/topic-explorer-model.test.mjs`
+- `tests/e2e/topic-explorer.spec.js`
+- Intégration: `src/app/navigation.js`, `src/app/AppShell.jsx`, `package.json`, `.github/workflows/cloudflare-preview.yml`.
+
+### Limites et validation
+- Carnet de recherche manuel uniquement: aucune recherche web, collecte automatique, synthèse IA ou vérification de source.
+- Stockage local au navigateur/appareil; pas de synchronisation distante.
+- Tests modèle et E2E, build Vite et Wrangler dry-run: validation CI en attente; aucun résultat de test n'est revendiqué avant la fin du workflow.
+- Aucun merge vers `main`, aucun déploiement de production et aucune modification des Workers préexistants.
