@@ -997,7 +997,8 @@ Langues cibles extensibles : français, anglais, espagnol, portugais, allemand, 
 
 ### Module 11.4 — Long-to-Shorts
 - Déclinaisons courtes.
-- Cadrage vertical.- Sous-titres.
+- Cadrage vertical.
+- Sous-titres.
 - Hook adapté.
 
 ### Module 11.5 — Podcast Repurposing
@@ -1997,6 +1998,7 @@ Aucun déploiement ne doit être annoncé comme réussi sans URL accessible et t
 - Lot 15 : bibliothèque, intégrations, sécurité finale et déploiement.
 
 Le projet doit avancer module par module. Après chaque phase, arrêter et présenter les preuves avant d'entreprendre la suivante.
+
 ---
 
 # 14. HISTORIQUE DES DÉCISIONS ET RÉSOLUTION DES CONTRADICTIONS
@@ -2996,6 +2998,7 @@ The local worker must not expose arbitrary local filesystem access to the public
 - Use separate development and production environments.
 - Add build/test commands and a deployment README.
 - Never run production migrations automatically without a migration review and backup plan.
+
 ---
 
 # PART IV — API, MCP, AND FREE-FIRST INTEGRATIONS
@@ -3995,6 +3998,7 @@ Acceptance: one short sample project exports a real playable video; file integri
 - Manual publishing packs.
 
 Acceptance: downloads work; each pack contains its actual files and metadata; no auto-publishing.
+
 ### Phase 12 — Engagement, experiments, performance
 - Questions, polls, CTA generator.
 - Experiment records.
@@ -4994,6 +4998,7 @@ Le module Clip Finder doit montrer les segments candidats avec timecodes, raison
 Ne pas télécharger ou réutiliser des contenus protégés de tiers sans autorisation. Prévoir une confirmation des droits sur le fichier importé.
 
 ---
+
 # 21. Platform Intelligence — profils de format
 
 Un profil par plateforme : TikTok, YouTube, Instagram, Facebook, X, Threads, Reddit, Pinterest, Twitch, Discord, Telegram, Mastodon, Bluesky, LinkedIn.
@@ -5992,7 +5997,8 @@ Chaque type précharge un modèle de document, un storyboard, les ratios et les 
 
 ### Content Factory
 - Storyboard
-- Shot List- Production Brief
+- Shot List
+- Production Brief
 - Campaign Factory
 - Content Universe
 
