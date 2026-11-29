@@ -58,6 +58,33 @@ function customProperties(block) {
   return properties;
 }
 
+function readToken(block, name) {
+  const lines = block.split(String.fromCharCode(10));
+  const line = lines.map((value) => value.trim()).find((value) => value.startsWith(name + ':'));
+  assert.ok(line, 'Missing token ' + name);
+  return line.slice(line.indexOf(':') + 1).replace(';', '').trim();
+}
+function luminance(hex) {
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const linear = channels.map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+function assertContrast(block, theme) {
+  const bg = readToken(block, '--canvas');
+  for (const name of ['--text-primary', '--text-secondary', '--text-muted']) {
+    const values = [luminance(readToken(block, name)), luminance(bg)].sort((a, b) => b - a);
+    const ratio = (values[0] + 0.05) / (values[1] + 0.05);
+    assert.ok(ratio >= 4.5, theme + ' ' + name + ' contrast ' + ratio.toFixed(2) + ':1 is below WCAG AA');
+  }
+  for (const name of ['success', 'warning', 'danger', 'info']) {
+    const fg = luminance(readToken(block, '--' + name));
+    const soft = luminance(readToken(block, '--' + name + '-soft'));
+    const values = [fg, soft].sort((a, b) => b - a);
+    const ratio = (values[0] + 0.05) / (values[1] + 0.05);
+    assert.ok(ratio >= 4.5, theme + ' ' + name + ' contrast ' + ratio.toFixed(2) + ':1 is below WCAG AA');
+  }
+}
+
 assertBalanced(css);
 const rootTokens = customProperties(blockFor(":root {"));
 const lightTokens = customProperties(blockFor(':root[data-theme="light"]'));
@@ -114,3 +141,6 @@ console.log(`PASS: ${lightTokens.size} explicit light-theme tokens are defined.`
 console.log(`PASS: ${themeTokens.length} required theme tokens exist in both themes.`);
 console.log("PASS: all var() references resolve to declared custom properties.");
 console.log("PASS: reduced motion, keyboard focus, and color schemes are present.");
+assertContrast(blockFor(":root {"), "Dark theme");
+assertContrast(blockFor(':root[data-theme="light"]'), "Light theme");
+console.log("PASS: text and semantic status colors meet WCAG AA contrast (4.5:1).");
