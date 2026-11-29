@@ -7,7 +7,7 @@ test("creates, edits, persists and exports a campaign plan",async({page})=>{
  await page.getByLabel("Objectif").fill("Développer la présence de la marque.");
  await page.getByLabel("Plateformes ciblées").fill("YouTube, TikTok");
  await page.getByLabel("Titre du contenu").fill("Vidéo de présentation");
- await page.getByLabel("Format").fill("Vidéo longue");
+ await page.getByLabel("Format du contenu").fill("Vidéo longue");
  await page.getByRole("button",{name:"Ajouter au plan"}).click();
  await page.getByRole("button",{name:"Enregistrer"}).click();
  await expect(page.getByRole("status")).toContainText("Campagne enregistrée");
