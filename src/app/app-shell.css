@@ -106,3 +106,10 @@
 .nlmn-settings-check{display:flex;align-items:center;gap:8px;color:var(--text-secondary);font-size:11px}
 .nlmn-settings-check input{accent-color:var(--brand-primary)}
 .nlmn-settings-note{margin:-8px 0 0;color:var(--text-muted);font-size:9px;line-height:1.5}
+
+.nlmn-help-center{display:grid;gap:10px;padding:13px;max-height:min(70vh,560px);overflow:auto}
+.nlmn-help-search{display:grid;gap:6px;color:var(--text-secondary);font-size:10px;font-weight:600}
+.nlmn-help-search input{width:100%;min-height:34px;padding:7px 9px;border:1px solid var(--border-default);border-radius:6px;background:var(--surface-2);color:var(--text-primary);font:inherit;font-size:11px}
+.nlmn-help-article{padding:10px;border:1px solid var(--border-subtle);border-radius:7px;background:var(--surface-2)}
+.nlmn-help-article h3{margin:0 0 5px;font-size:11px;font-weight:650}
+.nlmn-help-article p{margin:0;color:var(--text-secondary);font-size:10px;line-height:1.6}
