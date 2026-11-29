@@ -11,8 +11,9 @@
     "test:navigation": "node scripts/validate-navigation.mjs",
     "preview:cloudflare": "wrangler preview",
     "test:projects": "node --test tests/projects-model.test.mjs",
-    "test": "npm run test:tokens && npm run test:navigation && npm run test:projects",
-    "test:e2e": "playwright test"
+    "test": "npm run test:tokens && npm run test:navigation && npm run test:projects && npm run test:media",
+    "test:e2e": "playwright test",
+    "test:media": "node --test tests/media-library-model.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
