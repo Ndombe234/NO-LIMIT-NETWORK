@@ -225,6 +225,8 @@ export default function AppShell() {
               <ProjectsWorkspace />
             ) : path === "/library/media-assets" ? (
               <MediaLibraryWorkspace />
+            ) : path === "/publishing/calendar" ? (
+              <ContentCalendarWorkspace />
             ) : (
               <section className="nlmn-placeholder-page">
                 <div className="nlmn-page-heading">
