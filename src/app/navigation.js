@@ -118,6 +118,12 @@ export const NAV_GROUPS = [
     ]
   },
   {
+    id: "publishing", label: "Publishing Operations", icon: "calendar",
+    items: [
+      { path: "/publishing/calendar", label: "Content Calendar", description: "Planification éditoriale et suivi manuel des publications." }
+    ]
+  },
+  {
     id: "performance", label: "Performance", icon: "chart",
     items: [
       { path: "/performance/manual-metrics", label: "Manual Metrics" },
