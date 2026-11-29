@@ -60,6 +60,9 @@ jobs:
       - name: Test claims and sources data model
         run: npm run test:claims
 
+      - name: Test Trend Radar data model
+        run: npm run test:trends
+
       - name: Test Inbox task data model
         run: npm run test:inbox
 
