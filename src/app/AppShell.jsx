@@ -13,6 +13,7 @@ import ContentCalendarWorkspace from "./ContentCalendarWorkspace.jsx";
 import ScriptStudioWorkspace from "./ScriptStudioWorkspace.jsx";
 import InboxWorkspace from "./InboxWorkspace.jsx";
 import DashboardWorkspace from "./DashboardWorkspace.jsx";
+import StoryboardWorkspace from "./StoryboardWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
 import "./media-library.css";
 import "./projects.css";
@@ -239,6 +240,8 @@ export default function AppShell() {
               <ContentCalendarWorkspace />
             ) : path === "/scripts/editor" ? (
               <ScriptStudioWorkspace />
+            ) : path === "/factory/storyboard" || path === "/factory/shot-list" ? (
+              <StoryboardWorkspace mode={path === "/factory/shot-list" ? "shots" : "storyboard"} />
             ) : (
               <section className="nlmn-placeholder-page">
                 <div className="nlmn-page-heading">
