@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { NAV_GROUPS, ROUTES } from "./navigation.js";
 import ProjectsWorkspace from "./ProjectsWorkspace.jsx";
+import MediaLibraryWorkspace from "./MediaLibraryWorkspace.jsx";
+import "./media-library.css";
 import "./projects.css";
 
 const ICONS = {
@@ -220,6 +222,8 @@ export default function AppShell() {
               </section>
             ) : path === "/projects" ? (
               <ProjectsWorkspace />
+            ) : path === "/library/media-assets" ? (
+              <MediaLibraryWorkspace />
             ) : (
               <section className="nlmn-placeholder-page">
                 <div className="nlmn-page-heading">
