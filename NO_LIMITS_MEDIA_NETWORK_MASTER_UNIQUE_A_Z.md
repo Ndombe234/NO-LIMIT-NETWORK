@@ -289,3 +289,30 @@ Cette section prévaut sur les descriptions de statut antérieures qui n'auraien
 - Les durées sont des estimations saisies par l'utilisateur.
 - Aucune publication sociale n'est automatisée.
 - Le lot ne sera déclaré terminé qu'après CI complète verte, y compris E2E Chromium, build Vite et dry-run Wrangler.
+
+
+## 13. M04 — validation Storyboard et liaison Script Studio (29 novembre 2026)
+
+### Validation de la première livraison Storyboard
+- Commit validé: `7bd5375b3bc86c1c46135174973445fe6a6b7325`.
+- Workflow complet `46312087190`: SUCCESS.
+- Playwright/Chromium: **21 tests E2E réussis**, dont les deux scénarios Storyboard.
+- Tests des modèles: Projects, Media Library, Content Calendar, Script Studio, Storyboard, Inbox et Notifications: réussis.
+- Build Vite: réussi.
+- `npx wrangler deploy --dry-run`: réussi; aucun déploiement n'a été effectué.
+- Cette validation couvre la livraison Storyboard avant la nouvelle liaison Script Studio → Storyboard.
+
+### Liaison Script Studio → Storyboard — implémentation en cours
+- Ajout d'une action explicite « Créer un storyboard » sur un script déjà enregistré.
+- La conversion utilise la dernière version enregistrée; les modifications non sauvegardées ne sont pas reprises.
+- L'accroche, les paragraphes du corps et la conclusion sont transformés en scènes ordonnées; la narration d'origine est conservée.
+- Les champs visuels restent vides avec une note « Visuel à définir »: aucune génération IA ou visuelle n'est prétendue.
+- Le script source n'est pas modifié. Le storyboard est enregistré dans le stockage local existant.
+- Tests ajoutés: conversion du modèle et parcours E2E depuis Script Studio.
+- Commits d'implémentation et de tests: `0468126`, `dcbcf55`, `ecb755a`, `e156962`.
+- État: **validation CI de la liaison en attente**; ne pas déclarer ce sous-lot terminé avant le passage des tests modèle/E2E, du build et du dry-run Wrangler.
+
+### Limites persistantes
+- Stockage local au navigateur; aucune synchronisation distante ou inter-appareils.
+- La conversion est une structuration déterministe, pas une analyse IA, une génération de storyboard visuel, un rendu ou un montage.
+- Aucun merge vers `main`, aucune modification de Workers préexistants, aucun déploiement de production.
