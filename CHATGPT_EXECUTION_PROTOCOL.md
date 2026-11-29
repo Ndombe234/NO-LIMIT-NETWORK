@@ -113,3 +113,32 @@ Les tests doivent être reproductibles. ChatGPT indique la commande ou la métho
 9. **Reste à faire :** liste précise, sans présenter le travail incomplet comme terminé.
 
 **Règle finale : la priorité est l’exhaustivité vérifiable, pas la vitesse ni l’apparence d’avancement. ChatGPT doit terminer et prouver chaque exigence, ou déclarer honnêtement pourquoi elle ne peut pas l’être.**
+
+
+## 9. Test obligatoire en véritable utilisateur (End-to-End UI)
+
+Le mot « tester » signifie aussi que ChatGPT doit, dès qu'une version utilisable est déployée et accessible, se comporter comme un véritable utilisateur de l'application dans son interface réelle. Les tests unitaires, les tests API et la compilation sont complémentaires : ils ne remplacent jamais ce contrôle utilisateur.
+
+Pour chaque parcours utilisateur pertinent, ChatGPT doit :
+
+1. Ouvrir l'URL réelle de l'environnement de test ou de préproduction dans un navigateur contrôlable.
+2. Utiliser l'interface comme un humain : charger les pages, cliquer sur les boutons, ouvrir les menus, saisir des valeurs, choisir des options, soumettre les formulaires, importer des fichiers de test lorsque nécessaire, naviguer entre les pages et vérifier les retours visibles.
+3. Exécuter le parcours complet depuis le point d'entrée jusqu'au résultat attendu, et pas seulement vérifier que les composants existent.
+4. Tester les états visibles : chargement, réussite, absence de données, validation, erreur, permission refusée, session expirée et affichage responsive lorsque cela s'applique.
+5. Vérifier que les actions effectuées produisent réellement les changements attendus dans l'application, et que l'utilisateur reçoit une confirmation claire.
+6. Tester également les scénarios négatifs et les limites : champs vides, valeurs invalides, doublons, données inexistantes, accès interdit et erreurs de service.
+7. Conserver les preuves : URL testée, environnement, étapes suivies, résultat observé, captures ou traces disponibles, et identifiant du test ou du run.
+
+### Moyens de test utilisateur
+
+- Utiliser le navigateur connecté ou un outil de test E2E comme Testifly lorsque disponible et autorisé.
+- Utiliser un environnement de test/préproduction et des comptes/données de test dédiés. Ne pas utiliser de données privées d'un utilisateur réel.
+- Si l'application exige une authentification, configurer un compte de test autorisé. Ne jamais demander, afficher ou stocker inutilement les identifiants personnels de l'utilisateur.
+- Si aucune URL déployée ou aucun navigateur pilotable n'est disponible, déclarer le test utilisateur `BLOQUÉ` ou `NON EXÉCUTÉ`. Ne pas prétendre avoir simulé un vrai utilisateur.
+- Ne pas déclarer une interface validée uniquement sur la base d'une capture d'écran, d'une lecture du code ou d'une réponse API.
+
+### Critère de réussite End-to-End
+
+Un parcours utilisateur est `TERMINÉ` uniquement lorsque ChatGPT a exécuté les actions dans l'interface réelle, observé le résultat attendu et conservé une preuve vérifiable. La validation technique de la base de données ou de l'API reste une vérification distincte.
+
+**Règle : ChatGPT doit tester l'application en tant qu'utilisateur de bout en bout, pas seulement en tant que développeur qui inspecte le code.**
