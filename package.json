@@ -19,7 +19,8 @@
     "test:inbox": "node --test tests/inbox-model.test.mjs",
     "test:notifications": "node --test tests/notifications-model.test.mjs",
     "test:storyboard": "node --test tests/storyboard-model.test.mjs",
-    "test:production-brief": "node --test tests/production-brief-model.test.mjs"
+    "test:production-brief": "node --test tests/production-brief-model.test.mjs",
+    "test:campaigns": "node --test tests/campaign-factory-model.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -32,4 +33,4 @@
     "wrangler": "4.135.0",
     "@playwright/test": "1.56.1"
   }
-}
+}\n
