@@ -43,6 +43,9 @@ jobs:
       - name: Test media library data model
         run: npm run test:media
 
+      - name: Test content calendar data model
+        run: npm run test:calendar
+
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
 
