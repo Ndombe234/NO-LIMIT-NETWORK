@@ -51,7 +51,7 @@ C. Inbox / tâches récentes: file de travail et suivi d'état.
 D. Paramètres et préférences.  
 E. Centre d'aide et notifications.  
 F. Inspecteur contextuel et recherche globale.  
-Statut connu: shell, navigation et Projects présents; Inbox, paramètres, aide et notifications restent à implémenter. Dashboard actuel est une fondation informative.
+Statut connu: shell, navigation, Projects et Inbox implémentés; paramètres, aide et notifications restent à implémenter. Dashboard actuel est une fondation informative.
 
 ### M02 — Research & Trends
 A. Trend Radar.  
@@ -146,19 +146,20 @@ D. Lessons Learned.
 E. A/B Concepts, Hook Tests et Thumbnail Tests.  
 Critères: métriques saisies ou connectées identifiées comme telles, périodes explicites, calculs vérifiables.
 
-## 4. État réel connu à la création de ce document
+## 4. État réel au 29 novembre 2026
 - Projects: module présent; consulter `docs/modules/projects.md` pour le détail.
 - Media Library: module présent; consulter `docs/modules/media-library.md`.
 - Content Calendar: module présent; consulter `docs/modules/content-calendar.md`; données localStorage, publication manuelle.
 - Script Studio: module présent; données localStorage, aucune synchronisation distante.
-- Les autres routes affichent actuellement un espace réservé « Module non implémenté ».
+- Inbox / tâches: création, édition, suppression, recherche, filtres, priorité, statut, échéance et persistance locale implémentés; aucune synchronisation distante ni notification automatique.
+- Les autres routes non citées comme implémentées affichent actuellement un espace réservé « Module non implémenté ».
 - Base de données distante: non sélectionnée/non connectée.
 - Publication automatique: hors périmètre.
 - Déploiement de production: non effectué.
-- Un run de validation CI récent a réussi pour le commit `359b1c546d94c3ef06ab5be4edb2225bf2cdf611`; voir GitHub Actions. Cela valide les étapes du workflow, pas un déploiement ni une validation utilisateur sur URL publique.
+- Validation CI complète réussie pour le commit `e8488cd7c80765ef1985e322ef05b9e7b711cbb0` (run Cloudflare Preview 46303572526): tests des modèles, tests E2E Chromium, build Vite et dry-run Wrangler. Cela valide les étapes du workflow, pas un déploiement ni une validation utilisateur sur URL publique.
 
 ## 5. Ordre de livraison recommandé
-1. Stabiliser M00 et terminer M01 (Inbox/tâches, paramètres, états dashboard).
+1. Stabiliser M00 et terminer M01 (paramètres, états dashboard, aide et notifications; Inbox est implémenté).
 2. M04 finaliser bibliothèque et structures de script/storyboard.
 3. M02 recherche/sources et traçabilité.
 4. M03 stratégie/opportunités.
@@ -183,7 +184,7 @@ Chaque module doit fournir:
 - test utilisateur sur URL réelle dès qu'un preview déployé et accessible existe.
 Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas validation fonctionnelle.
 
-## 7. Tableau de statut initial
+## 7. Tableau de statut actuel
 | Domaine | État initial | Preuve / limite |
 |---|---|---|
 | Socle React/Vite | EN PLACE | dépôt et workflow CI |
@@ -192,7 +193,7 @@ Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas valid
 | Media Library | IMPLÉMENTÉ LOCAL | docs et tests du modèle |
 | Content Calendar | IMPLÉMENTÉ LOCAL | docs et tests du modèle |
 | Script Studio | IMPLÉMENTÉ LOCAL | docs et tests du modèle + E2E |
-| Inbox / tâches | IMPLÉMENTÉ LOCAL — VALIDATION CI EN ATTENTE | modèle, interface, route, tests unitaires et E2E; stockage local uniquement |
+| Inbox / tâches | IMPLÉMENTÉ LOCAL — CI RÉUSSIE | modèle, interface, route, tests unitaires et E2E Chromium; stockage local uniquement |
 | Research & Trends | À FAIRE | routes placeholder |
 | Strategy & Ideas | À FAIRE | routes placeholder |
 | AI Studio | À FAIRE | routes placeholder |
@@ -209,4 +210,6 @@ Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas valid
 - 2026-11-29: correction du test E2E Script Studio; commit `359b1c546d94c3ef06ab5be4edb2225bf2cdf611`.
 - 2026-11-29: workflow « Phase 1 — Build validation » run 98: succès sur validation tokens, navigation, modèles Projects/Media/Calendar/Scripts, Playwright Chromium, build Vite et dry-run Wrangler.
 - 2026-11-29: création du présent document maître sur la branche isolée.
-- 2026-11-29: implémentation Inbox / tâches (CRUD, recherche, filtres, échéance, priorité, statut, persistance localStorage, tests modèle et E2E); validation CI dédiée en attente.
+- 2026-11-29: implémentation Inbox / tâches (CRUD, recherche, filtres, échéance, priorité, statut, persistance localStorage, tests modèle et E2E).
+- 2026-11-29: correction du scénario E2E de suppression Inbox; commit `e8488cd7c80765ef1985e322ef05b9e7b711cbb0`.
+- 2026-11-29: workflow Cloudflare Preview run 46303572526 réussi: tous les tests de modèles, E2E Chromium, build Vite et dry-run Wrangler; aucun déploiement de production.
