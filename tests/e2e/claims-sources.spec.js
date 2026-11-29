@@ -20,9 +20,17 @@ test("creates a claim, associates a script, adds evidence and persists the revie
  await page.getByRole("button",{name:"Ajouter la source"}).click();
  await expect(page.getByText("Rapport de référence")).toBeVisible();
  await expect(page.getByText("La revue reste manuelle.")).toBeVisible();
+ await page.getByRole("button",{name:"Retirer la source Rapport de référence"}).click();
+ await expect(page.getByText("Rapport de référence")).toHaveCount(0);
+ await page.getByLabel("Titre de la source").fill("Rapport de référence");
+ await page.getByLabel("URL de la source").fill("https://example.org/report");
+ await page.getByRole("button",{name:"Ajouter la source"}).click();
  await page.reload();
  await expect(page.getByText("Les données de cet exemple doivent être vérifiées.")).toBeVisible();
+ const downloadPromise=page.waitForEvent("download");
  await page.getByRole("button",{name:"Exporter le registre"}).click();
+ const download=await downloadPromise;
+ expect(download.suggestedFilename()).toBe("claims-sources-review.txt");
 });
 test("rejects malformed source URLs",async({page})=>{
  await page.goto("/scripts/claims-sources");
