@@ -49,7 +49,8 @@ jobs:
       - name: Test Script Studio data model
         run: npm run test:scripts
 
-      - name: Test Inbox task data model\n        run: npm run test:inbox\n\n      - name: Install Chromium for browser tests
+      - name: Test Inbox task data model
+        run: npm run test:inbox
         run: npx playwright install --with-deps chromium
 
       - name: Run real-browser end-to-end tests
