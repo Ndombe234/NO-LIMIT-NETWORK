@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: no-limits-media-network-ci
+  group: no-limits-media-network-build-validation
   cancel-in-progress: true
 
 jobs:
