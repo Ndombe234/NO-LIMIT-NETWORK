@@ -14,7 +14,7 @@ test("creates a planned post and keeps it after reload", async ({ page }) => {
   await page.getByRole("button", { name: "Ajouter au calendrier" }).click();
   await expect(page.getByRole("status")).toContainText("ajoutée au calendrier");
   await expect(page.getByText("Lancement vidéo test")).toBeVisible();
-  await expect(page.getByText("YouTube")).toBeVisible();
+  await expect(page.locator(".nlmn-calendar-item-meta").getByText("YouTube")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Lancement vidéo test")).toBeVisible();
 });
@@ -29,7 +29,7 @@ test("edits a planned post", async ({ page }) => {
   await page.locator(".nlmn-calendar-form").getByLabel("État").selectOption("published");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Post modifié")).toBeVisible();
-  await expect(page.getByText("Publié")).toBeVisible();
+  await expect(page.locator(".nlmn-calendar-item .nlmn-calendar-status").getByText("Publié")).toBeVisible();
 });
 
 test("filters and deletes a calendar item after confirmation", async ({ page }) => {
