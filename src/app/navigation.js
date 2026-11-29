@@ -4,7 +4,7 @@ export const NAV_GROUPS = [
     items: [
       { path: "/dashboard", label: "Dashboard", description: "Centre de commande et état réel de l'espace." },
       { path: "/projects", label: "Projects", description: "Organisation des projets et de leurs livrables." },
-      { path: "/inbox", label: "Inbox / tâches récentes", description: "Tâches, éléments récents et suivi de travail." }
+      { path: "/inbox", label: "Inbox / tâches récentes", description: "Capture des tâches, priorités et suivi de travail local." }
     ]
   },
   {
