@@ -30,3 +30,45 @@ export function deleteScene(items,projectId,sceneId,now=Date.now()) {
 }
 export function deleteStoryboard(items,projectId) { return items.filter(p=>p.id!==projectId); }
 export function storyboardDuration(project) { return (project?.scenes||[]).reduce((sum,s)=>sum+(Number(s.duration)||0),0); }
+
+
+// Deterministic conversion of a saved Script Studio document into editable scenes.
+// This creates structure only; it does not generate visuals, narration, or AI content.
+export function createStoryboardFromScript(items, script, now = Date.now(), id = makeId()) {
+  if (!script || typeof script.title !== "string" || !script.title.trim()) {
+    throw new Error("Un script enregistré valide est requis.");
+  }
+  const sections = [];
+  const addSection = (label, value) => {
+    const text = String(value || "").trim();
+    if (!text) return;
+    const paragraphs = text.split(/\\n\\s*\\n/).map(part => part.trim()).filter(Boolean);
+    paragraphs.forEach((paragraph, index) => {
+      for (let offset = 0; offset < paragraph.length; offset += 3000) {
+        const narration = paragraph.slice(offset, offset + 3000).trim();
+        if (narration) sections.push({ title: (paragraphs.length > 1 ? label + " " + (index + 1) : label).slice(0, 120), narration });
+      }
+    });
+  };
+  addSection("Accroche", script.hook);
+  addSection("Séquence", script.body);
+  addSection("Conclusion", script.ending);
+  if (!sections.length) throw new Error("Ce script ne contient aucune accroche, aucun corps ni conclusion à convertir.");
+  const platform = /TikTok|Short|Reel/i.test(script.format || "") ? "TikTok" : /Podcast/i.test(script.format || "") ? "Autre" : "YouTube";
+  let result = createStoryboard(items, {
+    title: script.title.slice(0, 112) + " — Storyboard",
+    platform,
+    notes: "Créé depuis le script enregistré « " + script.title + " ». Conversion structurée, sans génération automatique de visuels."
+  }, now, id);
+  sections.forEach((section, index) => {
+    result = addScene(result, id, {
+      title: section.title,
+      shotType: index === 0 ? "Plan général" : "Plan moyen",
+      visual: "",
+      narration: section.narration,
+      duration: 8,
+      notes: "Visuel à définir."
+    }, now, id + "-scene-" + (index + 1));
+  });
+  return result;
+}
