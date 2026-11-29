@@ -16,6 +16,7 @@ import DashboardWorkspace from "./DashboardWorkspace.jsx";
 import StoryboardWorkspace from "./StoryboardWorkspace.jsx";
 import ProductionBriefWorkspace from "./ProductionBriefWorkspace.jsx";
 import CampaignFactoryWorkspace from "./CampaignFactoryWorkspace.jsx";
+import ClaimsSourcesWorkspace from "./ClaimsSourcesWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
 import "./media-library.css";
 import "./projects.css";
@@ -242,7 +243,7 @@ export default function AppShell() {
               <ContentCalendarWorkspace />
             ) : path === "/scripts/editor" ? (
               <ScriptStudioWorkspace onNavigate={navigate} />
-             ) : path === "/factory/production-brief" ? (
+             ) : path === "/scripts/claims-sources" ? (\n              <ClaimsSourcesWorkspace />\n            ) : path === "/factory/production-brief" ? (
               <ProductionBriefWorkspace />
             ) : path === "/factory/campaign-factory" ? (
               <CampaignFactoryWorkspace />
@@ -286,7 +287,7 @@ export default function AppShell() {
               <div className="nlmn-inspector-rule" />
               <div className="nlmn-inspector-row"><span>Section</span><strong>{route.groupLabel}</strong></div>
               <div className="nlmn-inspector-row"><span>Route</span><code>{route.path}</code></div>
-              <div className="nlmn-inspector-row"><span>Fonctionnalité</span><strong>{["/dashboard","/projects","/inbox","/library/media-assets","/publishing/calendar","/scripts/editor","/factory/storyboard","/factory/shot-list","/factory/production-brief","/factory/campaign-factory"].includes(path) ? "Implémenté · stockage local" : "À construire"}</strong></div>
+              <div className="nlmn-inspector-row"><span>Fonctionnalité</span><strong>{["/dashboard","/projects","/inbox","/library/media-assets","/publishing/calendar","/scripts/editor","/factory/storyboard","/factory/shot-list","/factory/production-brief","/factory/campaign-factory","/scripts/claims-sources"].includes(path) ? "Implémenté · stockage local" : "À construire"}</strong></div>
               <div className="nlmn-inspector-note"><Clock3 size={15} /><span>Les modules seront activés après développement et validation.</span></div>
             </div>
           </aside>
@@ -309,7 +310,7 @@ export default function AppShell() {
               <p className="nlmn-settings-note">Cette préférence est enregistrée. La traduction complète de l'interface reste à réaliser.</p>
               <label>Page d'ouverture
                 <select aria-label="Page d'ouverture" value={settings.defaultRoute} onChange={(event) => saveSettings({ defaultRoute: event.target.value })}>
-                  <option value="/dashboard">Dashboard</option><option value="/projects">Projects</option><option value="/inbox">Inbox / tâches</option><option value="/scripts/editor">Script Studio</option><option value="/publishing/calendar">Content Calendar</option><option value="/factory/production-brief">Production Brief</option><option value="/factory/campaign-factory">Campaign Factory</option>
+                  <option value="/dashboard">Dashboard</option><option value="/projects">Projects</option><option value="/inbox">Inbox / tâches</option><option value="/scripts/editor">Script Studio</option><option value="/scripts/claims-sources">Claims &amp; Sources Check</option><option value="/publishing/calendar">Content Calendar</option><option value="/factory/production-brief">Production Brief</option><option value="/factory/campaign-factory">Campaign Factory</option>
                 </select>
               </label>
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.compactNavigation} onChange={(event) => { const value = event.target.checked; setCollapsed(value); saveSettings({ compactNavigation: value }); }} /> Navigation compacte</label>
@@ -325,7 +326,7 @@ export default function AppShell() {
                 { title: "Créer et suivre une tâche", tags: "inbox tâches priorité échéance", body: "Ouvrez Inbox / tâches récentes, choisissez Nouvelle tâche, renseignez un titre puis définissez priorité, statut et échéance. Les tâches sont conservées dans le stockage local de ce navigateur." },
                 { title: "Organiser un projet", tags: "projects projet", body: "Dans Projects, créez un projet, ajoutez ses informations et retrouvez-le avec la recherche. Les données du module restent locales à cet appareil." },
                 { title: "Préparer un script", tags: "script studio rédaction", body: "Dans Script Studio, choisissez un format, rédigez le contenu, ajoutez audience, objectif, accroche et conclusion, puis enregistrez votre brouillon." },
-                { title: "Organiser une campagne", tags: "campaign factory campagne contenus plateformes échéances", body: "Dans Content Factory > Campaign Factory, définissez l’objectif, le public, les plateformes, les dates et les contenus attendus. Les références de scripts, storyboards ou briefs sont textuelles: aucune liaison automatique entre modules. Les données restent locales et la publication reste manuelle." },
+                { title: "Vérifier les affirmations et sources", tags: "claims sources check affirmation vérifier preuve source fact-check", body: "Dans Script Studio > Claims & Sources Check, enregistre une affirmation, associe-la éventuellement à un script, puis ajoute les références consultées, leur URL, leur date et leur relation avec l’affirmation. Les statuts et extraits sont documentés manuellement. L’outil ne vérifie pas automatiquement les faits, la crédibilité des éditeurs ni les sources." },\n                { title: "Organiser une campagne", tags: "campaign factory campagne contenus plateformes échéances", body: "Dans Content Factory > Campaign Factory, définissez l’objectif, le public, les plateformes, les dates et les contenus attendus. Les références de scripts, storyboards ou briefs sont textuelles: aucune liaison automatique entre modules. Les données restent locales et la publication reste manuelle." },
                 { title: "Préparer un brief de production", tags: "production brief préproduction livrables ressources objectif calendrier", body: "Dans Content Factory > Production Brief, définissez le titre, la plateforme, le format, l’objectif, le public, les livrables, les ressources, le calendrier et les risques. Enregistrez le brief localement ou exportez-le en TXT. Il ne lance pas automatiquement les tâches et ne génère pas les médias." },
                 { title: "Gérer les médias", tags: "bibliothèque media assets fichiers", body: "Media Library sert à référencer les fichiers dans l'espace local. Elle ne constitue pas encore un stockage cloud ni un moteur de recherche externe." },
                 { title: "Comprendre les paramètres", tags: "langue navigation inspecteur accueil settings", body: "Les préférences de langue, page d'ouverture, navigation compacte et inspecteur sont stockées localement. Le choix de langue ne traduit pas encore toute l'interface." },
