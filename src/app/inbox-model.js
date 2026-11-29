@@ -17,13 +17,13 @@ export function createTask(tasks, input, now = Date.now(), id = makeId()) {
   const title = String(input.title || "").trim();
   if (!title) throw new Error("Le titre de la tâche est obligatoire.");
   if (title.length > 120) throw new Error("Le titre ne peut pas dépasser 120 caractères.");
-  return [{ id, title, description: String(input.description || "").trim().slice(0, 600), status: TASK_STATUSES.some(x => x.value === input.status) ? input.status : "todo", priority: TASK_PRIORITIES.some(x => x.value === input.priority) ? input.priority : "normal", dueDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(input.dueDate || "") ? input.dueDate : "", createdAt: now, updatedAt: now }, ...tasks];
+  return [{ id, title, description: String(input.description || "").trim().slice(0, 600), status: TASK_STATUSES.some(x => x.value === input.status) ? input.status : "todo", priority: TASK_PRIORITIES.some(x => x.value === input.priority) ? input.priority : "normal", dueDate: /^\d{4}-\d{2}-\d{2}$/.test(input.dueDate || "") ? input.dueDate : "", createdAt: now, updatedAt: now }, ...tasks];
 }
 export function updateTask(tasks, id, input, now = Date.now()) {
   const title = String(input.title || "").trim();
   if (!title) throw new Error("Le titre de la tâche est obligatoire.");
   if (title.length > 120) throw new Error("Le titre ne peut pas dépasser 120 caractères.");
-  return tasks.map(task => task.id !== id ? task : { ...task, title, description: String(input.description || "").trim().slice(0, 600), status: TASK_STATUSES.some(x => x.value === input.status) ? input.status : task.status, priority: TASK_PRIORITIES.some(x => x.value === input.priority) ? input.priority : task.priority, dueDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(input.dueDate || "") ? input.dueDate : "", updatedAt: now });
+  return tasks.map(task => task.id !== id ? task : { ...task, title, description: String(input.description || "").trim().slice(0, 600), status: TASK_STATUSES.some(x => x.value === input.status) ? input.status : task.status, priority: TASK_PRIORITIES.some(x => x.value === input.priority) ? input.priority : task.priority, dueDate: /^\d{4}-\d{2}-\d{2}$/.test(input.dueDate || "") ? input.dueDate : "", updatedAt: now });
 }
 export function deleteTask(tasks, id) { return tasks.filter(task => task.id !== id); }
 export function filterTasks(tasks, filter = "open", query = "") {
