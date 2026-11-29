@@ -49,9 +49,9 @@ A. Dashboard / Command Center.
 B. Projects: créer, modifier, supprimer, rechercher et consulter les projets.  
 C. Inbox / tâches récentes: file de travail et suivi d'état.  
 D. Paramètres et préférences (préférences locales: langue, page d'ouverture, navigation compacte, inspecteur).  
-E. Centre d'aide et notifications (placeholders informatifs, pas encore un centre d'aide fonctionnel).  
+E. Centre d'aide searchable et notifications locales liées aux tâches Inbox.  
 F. Inspecteur contextuel et recherche globale.  
-Statut connu: shell, navigation, Projects et Inbox implémentés. Paramètres locaux implémentés; traduction complète non réalisée. L'application de la route d'accueil à l'URL a nécessité une correction supplémentaire (commit `d298cbd2070b460eea86351010d0b7ae7089d46d`); validation CI en attente. Aide et notifications restent des états informatifs sans gestion réelle. Dashboard actuel est une fondation informative.
+Statut connu: shell, navigation, Projects, Inbox, paramètres locaux, centre d'aide searchable et notifications locales implémentés. La traduction complète n'est pas réalisée. La validation E2E des paramètres et notifications est passée dans le run 46307924708. Le Dashboard reste une fondation informative et doit encore devenir un centre de pilotage alimenté par les modules.
 
 ### M02 — Research & Trends
 A. Trend Radar.  
@@ -214,3 +214,18 @@ Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas valid
 - 2026-11-29: correction du scénario E2E de suppression Inbox; commit `e8488cd7c80765ef1985e322ef05b9e7b711cbb0`.
 - 2026-11-29: workflow Cloudflare Preview run 46303572526 réussi: tous les tests de modèles, E2E Chromium, build Vite et dry-run Wrangler; aucun déploiement de production.
 \n- 2026-11-29: paramètres workspace ajoutés dans AppShell; premier test E2E a échoué car l'état React `settings` n'était pas initialisé. Correction appliquée au commit `ceaf5eecf8a18f24974815fb6e55ccee990191a2`; le nouveau run CI doit encore confirmer la correction.\n- 2026-11-29: deuxième validation paramètres: 15 tests E2E réussis, mais le test route d'accueil a révélé que l'état interne passait sur `/inbox` sans actualiser l'URL du navigateur après rechargement. Correction appliquée dans `d298cbd2070b460eea86351010d0b7ae7089d46d`; CI à confirmer.\n
+
+## 9. Mise à jour de validation — 29 novembre 2026
+- Commit validé: `491d07abc41ee67a67db1782eb268cc3b5721510` (branche isolée).
+- Workflow complet `Phase 1 — Build validation`: run `46307924708` — SUCCESS.
+- Étapes confirmées: dépendances, design tokens, navigation, tests de modèles Projects/Media/Calendar/Scripts/Inbox, installation Chromium, suite E2E réelle (18 tests, tous réussis), build Vite et dry-run Wrangler.
+- Workflow App Shell Build: run `46307924729` — SUCCESS.
+- Workflow Design Tokens: run `46307924706` — SUCCESS.
+- Le précédent run `46306825589` a échoué sur un sélecteur Playwright ambigu, et non sur le fonctionnement de l'application. Le test a été corrigé au commit `491d07abc41ee67a67db1782eb268cc3b5721510`, puis les 18 tests E2E ont passé.
+- Notifications: centre local, badge non lu, lecture individuelle/tout lire/effacement, événements Inbox création et tâche terminée. Aucun push, aucune synchronisation serveur.
+- Aide: articles locaux filtrables par recherche.
+- Paramètres: persistance locale; la préférence anglais/français ne traduit pas encore l'interface.
+- Aucun merge dans `main`; aucun déploiement de production.
+
+## 10. Prochaine étape — Dashboard data-driven
+Le Dashboard doit agréger les données réellement présentes dans le navigateur: Projects (localStorage), Inbox (localStorage), Scripts (localStorage), Content Calendar (localStorage), Notifications (localStorage), Media Library (IndexedDB). Il affichera les volumes exacts, les tâches ouvertes/terminées, les projets actifs/archivés, les scripts, les publications planifiées/publiées et les médias par type. Il ne doit afficher ni audience, vues, revenus, performances de plateformes ou analytics non connectés. Les cartes doivent préciser « données locales sur cet appareil ». Les erreurs IndexedDB/localStorage doivent être traitées sans faire planter le shell.
