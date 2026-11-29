@@ -11,6 +11,7 @@ import ProjectsWorkspace from "./ProjectsWorkspace.jsx";
 import MediaLibraryWorkspace from "./MediaLibraryWorkspace.jsx";
 import ContentCalendarWorkspace from "./ContentCalendarWorkspace.jsx";
 import ScriptStudioWorkspace from "./ScriptStudioWorkspace.jsx";
+import InboxWorkspace from "./InboxWorkspace.jsx";
 import "./media-library.css";
 import "./projects.css";
 
