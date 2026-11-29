@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem("nlmn.projects.v1"));
   await page.goto("/projects");
 });
 
