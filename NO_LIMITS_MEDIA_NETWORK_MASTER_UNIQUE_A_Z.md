@@ -48,10 +48,10 @@ Critères: architecture reproductible, tests automatisés, aucune donnée fictiv
 A. Dashboard / Command Center.  
 B. Projects: créer, modifier, supprimer, rechercher et consulter les projets.  
 C. Inbox / tâches récentes: file de travail et suivi d'état.  
-D. Paramètres et préférences.  
-E. Centre d'aide et notifications.  
+D. Paramètres et préférences (préférences locales: langue, page d'ouverture, navigation compacte, inspecteur).  
+E. Centre d'aide et notifications (placeholders informatifs, pas encore un centre d'aide fonctionnel).  
 F. Inspecteur contextuel et recherche globale.  
-Statut connu: shell, navigation, Projects et Inbox implémentés; paramètres, aide et notifications restent à implémenter. Dashboard actuel est une fondation informative.
+Statut connu: shell, navigation, Projects et Inbox implémentés. Paramètres locaux implémentés; traduction complète non réalisée. Aide et notifications restent des états informatifs sans gestion réelle. Dashboard actuel est une fondation informative.
 
 ### M02 — Research & Trends
 A. Trend Radar.  
@@ -151,7 +151,7 @@ Critères: métriques saisies ou connectées identifiées comme telles, période
 - Media Library: module présent; consulter `docs/modules/media-library.md`.
 - Content Calendar: module présent; consulter `docs/modules/content-calendar.md`; données localStorage, publication manuelle.
 - Script Studio: module présent; données localStorage, aucune synchronisation distante.
-- Inbox / tâches: création, édition, suppression, recherche, filtres, priorité, statut, échéance et persistance locale implémentés; aucune synchronisation distante ni notification automatique.
+- Inbox / tâches: création, édition, suppression, recherche, filtres, priorité, statut, échéance et persistance locale implémentés; aucune synchronisation distante ni notification automatique.\n- Paramètres: persistance locale du choix de langue, route d'accueil, navigation compacte et visibilité de l'inspecteur; la langue ne traduit pas encore l'interface.
 - Les autres routes non citées comme implémentées affichent actuellement un espace réservé « Module non implémenté ».
 - Base de données distante: non sélectionnée/non connectée.
 - Publication automatique: hors périmètre.
@@ -193,7 +193,7 @@ Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas valid
 | Media Library | IMPLÉMENTÉ LOCAL | docs et tests du modèle |
 | Content Calendar | IMPLÉMENTÉ LOCAL | docs et tests du modèle |
 | Script Studio | IMPLÉMENTÉ LOCAL | docs et tests du modèle + E2E |
-| Inbox / tâches | IMPLÉMENTÉ LOCAL — CI RÉUSSIE | modèle, interface, route, tests unitaires et E2E Chromium; stockage local uniquement |
+| Inbox / tâches | IMPLÉMENTÉ LOCAL — CI RÉUSSIE | modèle, interface, route, tests unitaires et E2E Chromium; stockage local uniquement |\n| Paramètres | IMPLÉMENTÉS LOCALEMENT — TEST E2E EN COURS DE CORRECTION | stockage local et états initiaux; premier E2E a révélé un état React non initialisé, corrigé dans `ceaf5eecf8a18f24974815fb6e55ccee990191a2`; validation CI à refaire |
 | Research & Trends | À FAIRE | routes placeholder |
 | Strategy & Ideas | À FAIRE | routes placeholder |
 | AI Studio | À FAIRE | routes placeholder |
@@ -213,3 +213,4 @@ Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas valid
 - 2026-11-29: implémentation Inbox / tâches (CRUD, recherche, filtres, échéance, priorité, statut, persistance localStorage, tests modèle et E2E).
 - 2026-11-29: correction du scénario E2E de suppression Inbox; commit `e8488cd7c80765ef1985e322ef05b9e7b711cbb0`.
 - 2026-11-29: workflow Cloudflare Preview run 46303572526 réussi: tous les tests de modèles, E2E Chromium, build Vite et dry-run Wrangler; aucun déploiement de production.
+\n- 2026-11-29: paramètres workspace ajoutés dans AppShell; premier test E2E a échoué car l'état React `settings` n'était pas initialisé. Correction appliquée au commit `ceaf5eecf8a18f24974815fb6e55ccee990191a2`; le nouveau run CI doit encore confirmer la correction.\n
