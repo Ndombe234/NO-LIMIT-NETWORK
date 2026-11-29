@@ -40,6 +40,9 @@ jobs:
       - name: Test project data model
         run: npm run test:projects
 
+      - name: Test media library data model
+        run: npm run test:media
+
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
 
