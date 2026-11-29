@@ -400,3 +400,42 @@ Cette section prévaut sur les descriptions de statut antérieures qui n'auraien
 
 ### Validation complémentaire Production Brief
 - Les ajustements de navigation, préférences de route, Centre d'aide et état de l'inspecteur introduits après la première livraison Production Brief ont été validés par le workflow complet run `46314478971`: **SUCCESS**, commit `1b4632ac88790334f8aba636dfc55dcb54fee19d`.
+
+
+## 17. M04 / E — Claims & Sources Check — livraison validée (29 novembre 2026)
+
+### Fonctionnalités livrées
+- Route: `/scripts/claims-sources`, intégrée à la navigation, aux paramètres et au Centre d'aide.
+- Création, modification de statut et suppression de fiches de vérification de claims.
+- Association facultative à un script Script Studio déjà enregistré; l'association conserve l'identifiant et le titre du script au moment de la sélection.
+- Champs d'un claim: affirmation, contexte/emplacement dans le script, état de vérification et notes.
+- États: non vérifié, source nécessaire, étayé, contredit.
+- Ajout et retrait de sources avec titre, URL, éditeur/auteur, date de publication, date de consultation, extrait et relation (étaye, contredit, contexte).
+- Validation des URL: seuls les liens HTTP et HTTPS valides sont acceptés.
+- Persistance locale sous `nlmn.claims-sources.v1`; export d'un rapport TXT.
+- Le module précise explicitement qu'il s'agit d'un outil de revue manuelle: il ne vérifie pas automatiquement la véracité des affirmations, n'ouvre pas les liens et n'évalue pas la fiabilité des sources.
+
+### Fichiers et tests
+- `src/app/claims-sources-model.js`
+- `src/app/ClaimsSourcesWorkspace.jsx`
+- `src/app/claims-sources.css`
+- `tests/claims-sources-model.test.mjs`
+- `tests/e2e/claims-sources.spec.js`
+- Intégration: `src/app/navigation.js`, `src/app/AppShell.jsx`, paramètres, article du Centre d'aide, `package.json` et `.github/workflows/cloudflare-preview.yml`.
+- Tests modèle: 3 tests dédiés réussis (création/validation, gestion des sources et statuts, persistance/export).
+- Playwright/Chromium: **27/27 tests E2E réussis**, incluant création d'un claim, association à un script enregistré, ajout/retrait/réajout d'une source, persistance après rechargement, téléchargement du rapport et rejet d'une URL FTP.
+- Build Vite: réussi.
+- `npx wrangler deploy --dry-run`: réussi; la commande a quitté en mode dry-run sans déployer.
+
+### Preuves CI
+- Commit testé: `9f781b78ed0397eb6b35d8ace430a9ffe5496329`.
+- Workflow complet `Phase 1 — Build validation`, run `46315851171`: **SUCCESS**.
+- Job `141512437759`: toutes les étapes terminées avec succès, y compris les tests de modèles, Chromium, E2E, build et dry-run Wrangler.
+- Workflows complémentaires: App Shell Build run `46315851165` SUCCESS; Design Tokens run `46315851252` SUCCESS.
+
+### Limites et gouvernance
+- Données locales au navigateur/appareil; aucune synchronisation distante.
+- Les sources ne sont ni récupérées ni validées automatiquement; leur qualité doit être évaluée par l'utilisateur.
+- Aucun moteur de recherche, fact-checking IA, vérification de citation ou accès web automatique n'est intégré.
+- Le test utilisateur sur une URL publique/de préproduction réelle reste **BLOQUÉ / NON EXÉCUTÉ**: aucune URL de preview déployée n'a été confirmée. Les E2E ci-dessus utilisent le serveur local de test CI et ne remplacent pas le test sur environnement déployé.
+- Branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production et aucune modification des Workers préexistants.
