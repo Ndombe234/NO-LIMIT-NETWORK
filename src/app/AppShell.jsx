@@ -35,9 +35,10 @@ function currentPath() {
 }
 
 export default function AppShell() {
+  const [settings, setSettings] = useState(readSettings);
   const [path, setPath] = useState(currentPath);
-  const [collapsed, setCollapsed] = useState(false);
-  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [collapsed, setCollapsed] = useState(() => readSettings().compactNavigation);
+  const [inspectorOpen, setInspectorOpen] = useState(() => readSettings().showInspector);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
