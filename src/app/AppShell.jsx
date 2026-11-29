@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity, AudioLines, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, Check, ChevronDown,
+  Activity, AudioLines, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, Check, CheckCheck, ChevronDown,
   ChevronLeft, ChevronRight, CircleHelp, Clock3, Compass, Download, FileText,
   FlaskConical, FolderKanban, Globe2, Home, Image, Layers3, Library, ListTodo,
-  Menu, MessageSquare, PanelRight, Repeat2, Search, Settings2, Sparkles, Target,
+  Menu, MessageSquare, PanelRight, Repeat2, Search, Settings2, Sparkles, Target, Trash2,
   Video, X
 } from "lucide-react";
 import { NAV_GROUPS, ROUTES } from "./navigation.js";
@@ -12,6 +12,7 @@ import MediaLibraryWorkspace from "./MediaLibraryWorkspace.jsx";
 import ContentCalendarWorkspace from "./ContentCalendarWorkspace.jsx";
 import ScriptStudioWorkspace from "./ScriptStudioWorkspace.jsx";
 import InboxWorkspace from "./InboxWorkspace.jsx";
+import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
 import "./media-library.css";
 import "./projects.css";
 
@@ -45,6 +46,7 @@ export default function AppShell() {
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [helpQuery, setHelpQuery] = useState("");
+  const [notifications, setNotifications] = useState(() => readNotifications());
   const [utilityPanel, setUtilityPanel] = useState(null);
   const searchRef = useRef(null);
 
@@ -53,6 +55,23 @@ export default function AppShell() {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+
+  useEffect(() => {
+    const refresh = () => setNotifications(readNotifications());
+    window.addEventListener("nlmn:notifications-updated", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("nlmn:notifications-updated", refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+
+  function updateNotifications(next) {
+    setNotifications(next);
+    persistNotifications(next);
+    window.dispatchEvent(new CustomEvent("nlmn:notifications-updated"));
+  }
+
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -157,7 +176,7 @@ export default function AppShell() {
 
         <div className="nlmn-topbar-actions">
           <button className={"nlmn-icon-button" + (utilityPanel === "tasks" ? " is-active" : "")} type="button" aria-label="Ouvrir les tâches" aria-expanded={utilityPanel === "tasks"} onClick={() => toggleUtility("tasks")}><ListTodo size={18} /></button>
-          <button className={"nlmn-icon-button" + (utilityPanel === "notifications" ? " is-active" : "")} type="button" aria-label="Ouvrir les notifications" aria-expanded={utilityPanel === "notifications"} onClick={() => toggleUtility("notifications")}><Bell size={18} /></button>
+          <button className={"nlmn-icon-button nlmn-notification-trigger" + (utilityPanel === "notifications" ? " is-active" : "")} type="button" aria-label="Ouvrir les notifications" aria-expanded={utilityPanel === "notifications"} onClick={() => toggleUtility("notifications")}><Bell size={18} />{unreadNotificationCount(notifications) > 0 && <span className="nlmn-notification-badge">{unreadNotificationCount(notifications) > 9 ? "9+" : unreadNotificationCount(notifications)}</span>}</button>
           <button className={"nlmn-icon-button" + (inspectorOpen ? " is-active" : "")} type="button" aria-label={inspectorOpen ? "Masquer l'inspecteur" : "Afficher l'inspecteur"} aria-pressed={inspectorOpen} onClick={() => setInspectorOpen((value) => !value)}><PanelRight size={18} /></button>
           <button className="nlmn-icon-button" type="button" aria-label="Aide et informations" onClick={() => toggleUtility("help")}><CircleHelp size={18} /></button>
         </div>
@@ -338,11 +357,25 @@ export default function AppShell() {
               ))}
 
             </div>
+          ) : utilityPanel === "notifications" ? (
+            <div className="nlmn-notifications-panel">
+              <div className="nlmn-notifications-actions">
+                <button type="button" onClick={() => updateNotifications(markAllNotificationsRead(notifications))} disabled={!unreadNotificationCount(notifications)}><CheckCheck size={13}/> Tout lire</button>
+                <button type="button" onClick={() => updateNotifications(clearNotifications())} disabled={!notifications.length}><Trash2 size={13}/> Tout effacer</button>
+              </div>
+              {notifications.length ? notifications.map((item) => (
+                <article className={"nlmn-notification-item" + (item.read ? " is-read" : "")} key={item.id}>
+                  <span className="nlmn-notification-indicator" />
+                  <div><strong>{item.title}</strong>{item.message && <p>{item.message}</p>}<time dateTime={new Date(item.createdAt).toISOString()}>{new Date(item.createdAt).toLocaleString("fr-FR")}</time></div>
+                  {!item.read && <button type="button" aria-label={"Marquer comme lue : " + item.title} onClick={() => updateNotifications(markNotificationRead(notifications,item.id))}><Check size={14}/></button>}
+                </article>
+              )) : <div className="nlmn-utility-empty"><span><Bell size={20}/></span><strong>Aucune notification</strong><p>Les créations et les tâches terminées dans Inbox apparaîtront ici. Ces alertes sont locales à ce navigateur.</p></div>}
+            </div>
           ) : (
             <div className="nlmn-utility-empty">
-              <span>{utilityPanel === "tasks" ? <ListTodo size={20} /> : <Bell size={20} />}</span>
-              <strong>{utilityPanel === "tasks" ? "Consultez votre Inbox" : "Aucune notification système"}</strong>
-              <p>{utilityPanel === "tasks" ? "Les tâches sont gérées dans Inbox / tâches récentes. Ce raccourci ne duplique pas la liste." : "Aucune alerte automatique n'est générée pour le moment. Les notifications nécessitent encore un service d'événements et des règles d'alerte."}</p>
+              <span><ListTodo size={20} /></span>
+              <strong>Consultez votre Inbox</strong>
+              <p>Les tâches sont gérées dans Inbox / tâches récentes. Ce raccourci ne duplique pas la liste.</p>
             </div>
           )}
         </div>
