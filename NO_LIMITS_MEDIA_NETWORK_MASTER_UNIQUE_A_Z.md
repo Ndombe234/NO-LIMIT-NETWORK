@@ -51,7 +51,7 @@ C. Inbox / tâches récentes: file de travail et suivi d'état.
 D. Paramètres et préférences (préférences locales: langue, page d'ouverture, navigation compacte, inspecteur).  
 E. Centre d'aide searchable et notifications locales liées aux tâches Inbox.  
 F. Inspecteur contextuel et recherche globale.  
-Statut connu: shell, navigation, Projects, Inbox, paramètres locaux, centre d'aide searchable et notifications locales implémentés. La traduction complète n'est pas réalisée. La validation E2E des paramètres et notifications est passée dans le run 46307924708. Le Dashboard reste une fondation informative et doit encore devenir un centre de pilotage alimenté par les modules.
+Statut connu: shell, navigation, Projects, Inbox, paramètres locaux, centre d'aide searchable, notifications locales et Dashboard data-driven implémentés. La traduction complète n'est pas réalisée. Le Dashboard agrège les données locales des six modules; pas de métriques de plateformes distantes.
 
 ### M02 — Research & Trends
 A. Trend Radar.  
@@ -151,7 +151,7 @@ Critères: métriques saisies ou connectées identifiées comme telles, période
 - Media Library: module présent; consulter `docs/modules/media-library.md`.
 - Content Calendar: module présent; consulter `docs/modules/content-calendar.md`; données localStorage, publication manuelle.
 - Script Studio: module présent; données localStorage, aucune synchronisation distante.
-- Inbox / tâches: création, édition, suppression, recherche, filtres, priorité, statut, échéance et persistance locale implémentés; aucune synchronisation distante ni notification automatique.\n- Paramètres: persistance locale du choix de langue, route d'accueil, navigation compacte et visibilité de l'inspecteur; la langue ne traduit pas encore l'interface.
+- Inbox / tâches: création, édition, suppression, recherche, filtres, priorité, statut, échéance et persistance locale implémentés; création et achèvement déclenchent des notifications locales.\n- Paramètres: persistance locale du choix de langue, route d'accueil, navigation compacte et visibilité de l'inspecteur; la langue ne traduit pas encore l'interface.
 - Les autres routes non citées comme implémentées affichent actuellement un espace réservé « Module non implémenté ».
 - Base de données distante: non sélectionnée/non connectée.
 - Publication automatique: hors périmètre.
@@ -229,3 +229,36 @@ Un test non exécuté est NON TESTÉ. Une compilation réussie ne vaut pas valid
 
 ## 10. Prochaine étape — Dashboard data-driven
 Le Dashboard doit agréger les données réellement présentes dans le navigateur: Projects (localStorage), Inbox (localStorage), Scripts (localStorage), Content Calendar (localStorage), Notifications (localStorage), Media Library (IndexedDB). Il affichera les volumes exacts, les tâches ouvertes/terminées, les projets actifs/archivés, les scripts, les publications planifiées/publiées et les médias par type. Il ne doit afficher ni audience, vues, revenus, performances de plateformes ou analytics non connectés. Les cartes doivent préciser « données locales sur cet appareil ». Les erreurs IndexedDB/localStorage doivent être traitées sans faire planter le shell.
+
+
+## 11. État vérifié après Dashboard — 29 novembre 2026
+Cette section prévaut sur les descriptions de statut antérieures qui n'auraient pas été actualisées plus haut.
+
+### M01 — Foundation & Workspace
+- Dashboard: composant `src/app/DashboardWorkspace.jsx`, connecté à AppShell.
+- Agrégats calculés à partir des vrais stockages navigateur:
+  - Projects: projets actifs et archivés (`nlmn.projects.v1`).
+  - Inbox: tâches ouvertes et terminées (`nlmn.inbox.v1`).
+  - Script Studio: scripts totaux et brouillons (`nlmn.scripts.v1`).
+  - Content Calendar: publications planifiées et publiées (`nlmn.content-calendar.v1`).
+  - Media Library: total et catégories image/vidéo/audio depuis IndexedDB (`nlmn-media-library`).
+  - Notifications: nombre de notifications non lues (`nlmn.notifications.v1`).
+- Actualisation manuelle et écoute des changements localStorage / notifications. Si IndexedDB est indisponible, le Dashboard signale l'indisponibilité de la bibliothèque.
+- Les compteurs sont étiquetés « Données locales de cet appareil ». Aucun nombre de vues, abonnés, revenus ou performance sociale n'est inventé.
+- Raccourcis vers Projects, Inbox, Script Studio et Calendrier.
+- Test E2E spécifique: `tests/e2e/dashboard.spec.js`, vérifie les données injectées, les compteurs, l'avertissement sur les métriques non connectées et la navigation.
+- Limites: stockage par navigateur/appareil, aucune synchronisation inter-appareils, pas de connexion analytique sociale; le média est rafraîchi manuellement.
+
+### Validation CI — commit `0bfaaced5351ac623862dfe119636d92da8b03c4`
+- Workflow `Phase 1 — Build validation`, run `46308367036`: SUCCESS.
+- 19 tests E2E Chromium réussis, dont le test Dashboard, Notifications, Paramètres, Help Center, Inbox, Projects, Media Library, Calendar et Script Studio.
+- Tests de modèles exécutés: Projects, Media Library, Content Calendar, Script Studio et Inbox.
+- Build Vite réussi; dry-run Wrangler réussi.
+- App Shell Build run `46308367071`: SUCCESS.
+- Design Tokens run `46308367039`: SUCCESS.
+- Note de couverture: le workflow complet n'exécutait pas encore le test unitaire `test:notifications`. Le workflow a été corrigé au commit `0be97b6d6871d279dfbb14d622843b8037997108` pour inclure cette étape; une nouvelle validation est obligatoire avant de déclarer le workflow final vert.
+
+### Gouvernance
+- Branche isolée: `phase-1/module-1-1-clean-start`.
+- Aucun merge vers `main`; aucun déploiement de production.
+- Le dry-run Wrangler ne déploie rien et ne valide pas une URL publique.
