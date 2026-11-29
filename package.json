@@ -11,7 +11,7 @@
     "test:navigation": "node scripts/validate-navigation.mjs",
     "preview:cloudflare": "wrangler preview",
     "test:projects": "node --test tests/projects-model.test.mjs",
-    "test": "npm run test:tokens && npm run test:navigation && npm run test:projects && npm run test:media && npm run test:calendar && npm run test:scripts && npm run test:inbox && npm run test:notifications && npm run test:campaigns && npm run test:claims && npm run test:trends",
+    "test": "npm run test:tokens && npm run test:navigation && npm run test:projects && npm run test:media && npm run test:calendar && npm run test:scripts && npm run test:inbox && npm run test:notifications && npm run test:campaigns && npm run test:claims && npm run test:trends && npm run test:topics",
     "test:e2e": "playwright test",
     "test:media": "node --test tests/media-library-model.test.mjs",
     "test:calendar": "node --test tests/calendar-model.test.mjs",
@@ -22,7 +22,8 @@
     "test:production-brief": "node --test tests/production-brief-model.test.mjs",
     "test:campaigns": "node --test tests/campaign-factory-model.test.mjs",
     "test:trends": "node --test tests/trend-radar-model.test.mjs",
-    "test:claims": "node --test tests/claims-sources-model.test.mjs"
+    "test:claims": "node --test tests/claims-sources-model.test.mjs",
+    "test:topics": "node --test tests/topic-explorer-model.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
