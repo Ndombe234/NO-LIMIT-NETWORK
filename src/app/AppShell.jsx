@@ -223,7 +223,7 @@ export default function AppShell() {
                   })}
                 </div>
               </section>
-            ) : path === "/projects" ? (
+            ) : path === "/inbox" ? (\n              <InboxWorkspace />\n            ) : path === "/projects" ? (
               <ProjectsWorkspace />
             ) : path === "/library/media-assets" ? (
               <MediaLibraryWorkspace />
