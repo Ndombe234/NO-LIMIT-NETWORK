@@ -6,12 +6,12 @@ test("adds, edits, orders by array position and removes scenes",()=>{let p=creat
 test("deletes a project and persists local data",()=>{const p=createStoryboard([],{title:"Épisode"},10,"p1");assert.deepEqual(deleteStoryboard(p,"p1"),[]);const values=new Map();const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};assert.equal(persistStoryboards(p,storage),true);assert.equal(readStoryboards(storage)[0].id,"p1");assert.ok(values.has(STORYBOARD_STORAGE_KEY));});
 
 test("converts a saved script into editable scenes without changing its narration",()=>{
- const script={title:"Clip lancement",format:"YouTube long",hook:"Une accroche forte.",body:"Première séquence.\\n\\nDeuxième séquence.",ending:"Abonne-toi."};
+ const script={title:"Clip lancement",format:"YouTube long",hook:"Une accroche forte.",body:"Première séquence.\n\nDeuxième séquence.",ending:"Abonne-toi."};
  const result=createStoryboardFromScript([] ,script,100,"from-script");
  assert.equal(result[0].title,"Clip lancement — Storyboard");
  assert.equal(result[0].scenes.length,4);
  assert.deepEqual(result[0].scenes.map(s=>s.narration),["Une accroche forte.","Première séquence.","Deuxième séquence.","Abonne-toi."]);
  assert.equal(result[0].scenes[0].visual,"");
  assert.throws(()=>createStoryboardFromScript([], {...script,hook:"",body:"",ending:""}),/aucune accroche/);
- assert.equal(script.body,"Première séquence.\\n\\nDeuxième séquence.");
+ assert.equal(script.body,"Première séquence.\n\nDeuxième séquence.");
 });
