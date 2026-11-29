@@ -17,7 +17,8 @@
     "test:calendar": "node --test tests/calendar-model.test.mjs",
     "test:scripts": "node --test tests/scripts-model.test.mjs",
     "test:inbox": "node --test tests/inbox-model.test.mjs",
-    "test:notifications": "node --test tests/notifications-model.test.mjs"
+    "test:notifications": "node --test tests/notifications-model.test.mjs",
+    "test:storyboard": "node --test tests/storyboard-model.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
