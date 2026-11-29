@@ -31,7 +31,9 @@ function readSettings() {
 function currentPath() {
   if (window.location.pathname !== "/") return window.location.pathname;
   const preferred = readSettings().defaultRoute;
-  return ROUTES.some((item) => item.path === preferred) ? preferred : "/dashboard";
+  const destination = ROUTES.some((item) => item.path === preferred) ? preferred : "/dashboard";
+  if (destination !== "/") window.history.replaceState({}, "", destination);
+  return destination;
 }
 
 export default function AppShell() {
