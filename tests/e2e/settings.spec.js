@@ -10,7 +10,7 @@ test("saves workspace preferences locally and applies the default landing route"
 
   await expect(page.locator(".nlmn-sidebar")).toHaveClass(/is-collapsed/);
   await expect(page.getByRole("button", { name: "Afficher l'inspecteur" })).toBeVisible();
-  await page.reload();
+  await page.goto("/");
   await expect(page).toHaveURL(/\/inbox$/);
   await expect(page.getByRole("heading", { name: "Inbox & tâches" })).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("nlmn.workspace-settings.v1")));
