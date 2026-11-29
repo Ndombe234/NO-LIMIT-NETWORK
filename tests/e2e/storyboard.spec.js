@@ -17,7 +17,7 @@ test("creates a storyboard from a saved Script Studio document",async({page})=>{
  await page.getByRole("button",{name:"Nouveau script"}).click();
  await page.getByLabel("Titre").fill("Script source E2E");
  await page.getByLabel("Hook / accroche").fill("Une accroche de test.");
- await page.getByLabel("Corps du script").fill("Première partie.\\n\\nDeuxième partie.");
+ await page.getByLabel("Corps du script").fill("Première partie.\n\nDeuxième partie.");
  await page.getByLabel("Conclusion / appel à l'action").fill("Fin du message.");
  await page.getByRole("button",{name:"Enregistrer"}).click();
  await page.getByRole("button",{name:"Créer un storyboard"}).click();
