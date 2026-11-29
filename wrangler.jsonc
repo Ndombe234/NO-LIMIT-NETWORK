@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "no-limits-media-network-preview",
+  "name": "no-limit-network",
   "compatibility_date": "2026-11-29",
   "workers_dev": true,
   "assets": {
@@ -18,5 +18,6 @@
       "persist": true,
       "head_sampling_rate": 0.1
     }
-  }
+  },
+  "previews": {}
 }
