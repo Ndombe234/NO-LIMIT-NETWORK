@@ -16,7 +16,6 @@ function assertBalanced(source) {
       continue;
     }
     if (quote) {
-      if (char === "\\\") { i += 1; continue; }
       if (char === quote) quote = null;
       continue;
     }
@@ -49,14 +48,19 @@ function blockFor(selector) {
 }
 
 function customProperties(block) {
-  return new Set([...block.matchAll(/(--[a-z0-9-]+)\\s*:/g)].map((match) => match[1]));
+  const properties = new Set();
+  for (const line of block.split("\n")) {
+    const declaration = line.trim();
+    if (declaration.startsWith("--") && declaration.includes(":")) {
+      properties.add(declaration.slice(0, declaration.indexOf(":")).trim());
+    }
+  }
+  return properties;
 }
 
 assertBalanced(css);
-const root = blockFor(":root {");
-const light = blockFor(':root[data-theme="light"]');
-const rootTokens = customProperties(root);
-const lightTokens = customProperties(light);
+const rootTokens = customProperties(blockFor(":root {"));
+const lightTokens = customProperties(blockFor(':root[data-theme="light"]'));
 
 const required = [
   "--font-sans", "--font-mono", "--text-md", "--leading-normal",
@@ -81,9 +85,22 @@ for (const token of themeTokens) {
   assert.ok(lightTokens.has(token), `Light theme is missing ${token}`);
 }
 
-const defined = new Set([...css.matchAll(/(--[a-z0-9-]+)\\s*:/g)].map((match) => match[1]));
-for (const [, referenced] of css.matchAll(/var\\((--[a-z0-9-]+)/g)) {
-  assert.ok(defined.has(referenced), `Undefined CSS custom property reference: ${referenced}`);
+const defined = new Set();
+for (const line of css.split("\n")) {
+  const declaration = line.trim();
+  if (declaration.startsWith("--") && declaration.includes(":")) {
+    defined.add(declaration.slice(0, declaration.indexOf(":")).trim());
+  }
+}
+let cursor = 0;
+while ((cursor = css.indexOf("var(", cursor)) !== -1) {
+  const end = css.indexOf(")", cursor);
+  assert.notEqual(end, -1, "Unclosed var() reference");
+  const referenced = css.slice(cursor + 4, end).split(",")[0].trim();
+  if (referenced.startsWith("--")) {
+    assert.ok(defined.has(referenced), `Undefined CSS custom property reference: ${referenced}`);
+  }
+  cursor = end + 1;
 }
 
 assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"), "Reduced-motion support is missing");
