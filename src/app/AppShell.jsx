@@ -10,6 +10,7 @@ import { NAV_GROUPS, ROUTES } from "./navigation.js";
 import ProjectsWorkspace from "./ProjectsWorkspace.jsx";
 import MediaLibraryWorkspace from "./MediaLibraryWorkspace.jsx";
 import ContentCalendarWorkspace from "./ContentCalendarWorkspace.jsx";
+import ScriptStudioWorkspace from "./ScriptStudioWorkspace.jsx";
 import "./media-library.css";
 import "./projects.css";
 
@@ -227,6 +228,8 @@ export default function AppShell() {
               <MediaLibraryWorkspace />
             ) : path === "/publishing/calendar" ? (
               <ContentCalendarWorkspace />
+            ) : path === "/scripts/editor" ? (
+              <ScriptStudioWorkspace />
             ) : (
               <section className="nlmn-placeholder-page">
                 <div className="nlmn-page-heading">
