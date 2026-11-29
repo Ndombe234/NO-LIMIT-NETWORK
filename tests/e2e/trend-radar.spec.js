@@ -5,7 +5,7 @@ test("creates, filters, persists and exports a documented trend observation",asy
  await expect(page.getByText(/aucune tendance n'est récupérée en direct/i)).toBeVisible();
  await page.getByRole("button",{name:/nouvelle observation/i}).click();
  await page.getByLabel("Sujet ou signal observé").fill("Format vertical avec narration");
- await page.getByLabel("Plateforme").selectOption("TikTok");
+ await page.getByLabel("Plateforme",{exact:true}).selectOption("TikTok");
  await page.getByLabel("Date d'observation").fill("2026-11-29");
  await page.getByLabel("Titre de la source").fill("Publication de référence");
  await page.getByLabel("URL de la source").fill("https://example.org/trend");
