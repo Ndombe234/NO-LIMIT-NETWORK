@@ -441,29 +441,33 @@ Cette section prévaut sur les descriptions de statut antérieures qui n'auraien
 - Branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production et aucune modification des Workers préexistants.
 
 
-## 18. M02 / Discovery Intelligence — Trend Radar — implémentation en validation
+## 18. M02 / Discovery Intelligence — Trend Radar — livraison validée (29 novembre 2026)
 
-### Fonctionnalités implémentées
+### Fonctionnalités livrées
 - Route `/discovery/trend-radar`, intégrée à l'App Shell et à la navigation.
 - Registre manuel des observations: sujet, plateforme, date, signal déclaré, titre/URL de source, éléments observés et notes.
-- États de signal déclaratifs: émergent, en hausse, stable, en baisse.
-- Recherche textuelle et filtres par plateforme et signal.
-- Création, modification, suppression, persistance locale sous `nlmn.trend-radar.v1` et export TXT.
-- Validation des URL: HTTP/HTTPS uniquement.
+- États déclaratifs: émergent, en hausse, stable, en baisse.
+- Recherche textuelle, filtres par plateforme et signal, création, modification, suppression.
+- Persistance locale sous `nlmn.trend-radar.v1` et export TXT; URL HTTP/HTTPS uniquement.
 - Article du Centre d'aide et choix de route par défaut ajoutés.
 
 ### Fichiers
-- `src/app/trend-radar-model.js`
-- `src/app/TrendRadarWorkspace.jsx`
-- `src/app/trend-radar.css`
-- `tests/trend-radar-model.test.mjs`
-- `tests/e2e/trend-radar.spec.js`
-- Intégration dans `src/app/navigation.js`, `src/app/AppShell.jsx`, `package.json` et `.github/workflows/cloudflare-preview.yml`.
+- `src/app/trend-radar-model.js`, `src/app/TrendRadarWorkspace.jsx`, `src/app/trend-radar.css`
+- `tests/trend-radar-model.test.mjs`, `tests/e2e/trend-radar.spec.js`
+- Intégration dans navigation, AppShell, paramètres, Centre d'aide, `package.json` et workflow CI.
 
-### Limites et état de validation
-- Il s'agit d'un registre manuel, pas d'un moteur de veille automatisé: aucune donnée de tendance n'est collectée en direct, aucun score de popularité ni classement n'est calculé.
+### Preuves de validation
+- Commit testé: `af8348c9300be2d53414c69e5b711da99a2c1e31`.
+- Workflow complet `Phase 1 — Build validation`, run `46317552823`: **SUCCESS**.
+- Playwright/Chromium: **29/29 tests E2E réussis**, dont création, filtres, persistance après rechargement, export et rejet d'une URL non HTTP/HTTPS.
+- Tests des modèles de données et validation de navigation: réussis, y compris Trend Radar et modules précédents.
+- Build Vite: réussi, 1606 modules transformés.
+- `npx wrangler deploy --dry-run`: réussi; aucun déploiement effectué.
+- Rapport Playwright téléversé comme artefact du run `46317552823` (rétention 7 jours).
+
+### Limites et gouvernance
+- Registre manuel uniquement: aucune collecte de tendances en direct, aucun score de popularité ou classement automatique.
 - Les sources ne sont pas ouvertes ni évaluées automatiquement.
-- Le modèle de données et la validation de navigation ont réussi dans le workflow `46316324823`.
-- Le premier passage E2E a échoué sur un sélecteur de titre ambigu (deux titres accessibles nommés Trend Radar); le sélecteur a été corrigé dans le commit `db6b9a9e426a96a35a5e6df01bd0a4c60abce09c`.
-- La nouvelle validation complète après correction est en attente; aucun statut final de réussite n'est revendiqué ici.
-- Aucun merge vers `main`, déploiement de production ou modification des Workers existants.
+- Données locales au navigateur/appareil; aucune synchronisation distante.
+- Les E2E CI ne constituent pas une validation sur URL publique ou de préproduction déployée.
+- Branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production et aucune modification des Workers préexistants.
