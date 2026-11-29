@@ -316,3 +316,19 @@ Cette section prévaut sur les descriptions de statut antérieures qui n'auraien
 - Stockage local au navigateur; aucune synchronisation distante ou inter-appareils.
 - La conversion est une structuration déterministe, pas une analyse IA, une génération de storyboard visuel, un rendu ou un montage.
 - Aucun merge vers `main`, aucune modification de Workers préexistants, aucun déploiement de production.
+
+
+## 14. M04 — validation de la conversion Script Studio → Storyboard — 29 novembre 2026
+
+- Commit validé: `9f9ac4cc2cf2950ed2c6dc1595569ea16268c2b7`.
+- Workflow complet `Phase 1 — Build validation`, run `46313156040`: **SUCCESS**.
+- Tests E2E Playwright/Chromium: **22/22 réussis**, incluant le parcours complet de création d'un script, sauvegarde, conversion en storyboard et vérification du résultat.
+- Tests des modèles: Projects, Media Library, Content Calendar, Script Studio, Storyboard, Inbox et Notifications: réussis.
+- Build Vite: réussi.
+- Validation `npx wrangler deploy --dry-run`: réussie; aucun déploiement effectué.
+- Workflows complémentaires: Design Tokens run `46313155960` SUCCESS; App Shell Build run `46313155926` SUCCESS.
+- La correction du sélecteur d'URL E2E a supprimé l'erreur de syntaxe précédente. Le parcours de conversion a ensuite été réellement exécuté par Chromium et réussi.
+- Statut: Storyboard et conversion depuis un script enregistré **IMPLÉMENTÉS ET VALIDÉS PAR CI**.
+- Limites: conversion déterministe, scènes créées à partir des paragraphes, visuels à définir manuellement; pas de génération IA, d'édition vidéo, de rendu, de synchronisation distante ou de publication sociale.
+- Gouvernance inchangée: branche isolée `phase-1/module-1-1-clean-start`; aucun merge vers `main`, aucun déploiement de production, aucun changement sur les Workers préexistants.
+
