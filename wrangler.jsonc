@@ -19,5 +19,6 @@
       "head_sampling_rate": 0.1
     }
   },
-  "previews": {}
+  "previews": {},
+  "preview_urls": true
 }
