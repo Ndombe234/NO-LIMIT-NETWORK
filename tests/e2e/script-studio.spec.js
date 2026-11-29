@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 test("creates a script and keeps it after reload", async ({ page }) => {
   await page.getByRole("button", { name: "Nouveau script" }).click();
   await page.getByLabel("Titre").fill("Script E2E — lancement");
-  await page.getByLabel("Format").selectOption("YouTube long");
+  await page.locator("form .nlmn-script-meta-grid label").filter({ hasText: "Format" }).locator("select").selectOption("YouTube long");
   await page.getByLabel("Public cible").fill("Créateurs débutants");
   await page.getByLabel("Hook / accroche").fill("Voici une accroche de test.");
   await page.getByLabel("Corps du script").fill("Première séquence. Deuxième séquence.");
@@ -27,8 +27,8 @@ test("searches, updates and deletes a script", async ({ page }) => {
   await page.getByRole("button", { name: /Document à modifier/ }).click();
   await page.getByLabel("Titre").fill("Document modifié");
   await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Document modifié")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Document modifié/ })).toBeVisible();
   page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Supprimer le script" }).click();
-  await expect(page.getByText("Document modifié")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Document modifié/ })).toHaveCount(0);
 });
