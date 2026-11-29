@@ -8,9 +8,9 @@ test.beforeEach(async ({ page }) => {
 test("creates a project and keeps it after reload", async ({ page }) => {
   await page.getByRole("button", { name: "Nouveau projet" }).click();
   await page.getByLabel("Nom du projet").fill("Clip de test");
-  await page.getByLabel("Format").selectOption("Vidéo");
-  await page.getByLabel("État").selectOption("production");
-  await page.getByLabel("Description").fill("Clip de démonstration pour valider le workflow.");
+  await page.getByLabel("Format", { exact: true }).selectOption("Vidéo");
+  await page.getByLabel("État", { exact: true }).selectOption("production");
+  await page.getByLabel("Description", { exact: true }).fill("Clip de démonstration pour valider le workflow.");
   await page.getByRole("button", { name: "Créer le projet" }).click();
 
   await expect(page.getByRole("heading", { name: "Clip de test" })).toBeVisible();
