@@ -13,7 +13,8 @@ test("creates a valid publication item", () => {
 
 test("rejects missing title and invalid date", () => {
   assert.throws(() => createCalendarItem([], { ...input, title: " " }), /titre/);
-  assert.throws(() => createCalendarItem([], { ...input, date: "not-a-date" }), /date/);\n  assert.throws(() => createCalendarItem([], { ...input, date: "2026-02-31" }), /date/);
+  assert.throws(() => createCalendarItem([], { ...input, date: "not-a-date" }), /date/);
+  assert.throws(() => createCalendarItem([], { ...input, date: "2026-02-31" }), /date/);
 });
 
 test("updates an existing item without changing its id", () => {
