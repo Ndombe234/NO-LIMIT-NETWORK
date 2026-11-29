@@ -16,7 +16,7 @@ function assertBalanced(source) {
       continue;
     }
     if (quote) {
-      if (char === "\\\\") { i += 1; continue; }
+      if (char === "\\\") { i += 1; continue; }
       if (char === quote) quote = null;
       continue;
     }
