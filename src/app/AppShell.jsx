@@ -7,6 +7,8 @@ import {
   Video, X
 } from "lucide-react";
 import { NAV_GROUPS, ROUTES } from "./navigation.js";
+import ProjectsWorkspace from "./ProjectsWorkspace.jsx";
+import "./projects.css";
 
 const ICONS = {
   home: Home, compass: Compass, target: Target, file: FileText, layers: Layers3,
@@ -216,6 +218,8 @@ export default function AppShell() {
                   })}
                 </div>
               </section>
+            ) : path === "/projects" ? (
+              <ProjectsWorkspace />
             ) : (
               <section className="nlmn-placeholder-page">
                 <div className="nlmn-page-heading">
