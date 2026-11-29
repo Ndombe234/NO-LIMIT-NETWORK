@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { NOTIFICATIONS_KEY, readNotifications, persistNotifications, addNotification, markNotificationRead, markAllNotificationsRead, unreadNotificationCount } from "../src/app/notifications-model.js";
+function storage(initial=null){let value=initial;return{getItem(k){assert.equal(k,NOTIFICATIONS_KEY);return value;},setItem(k,v){assert.equal(k,NOTIFICATIONS_KEY);value=v;},value(){return value;}};}
+test("malformed notification storage safely returns empty list",()=>{assert.deepEqual(readNotifications(storage("{")),[]);assert.deepEqual(readNotifications(storage("{}")),[]);});
+test("adds validated unread notification with bounded fields",()=>{const [item]=addNotification([],{title:"  Tâche créée ",message:"Préparer la vidéo",type:"task-created"},10,"n1");assert.equal(item.id,"n1");assert.equal(item.title,"Tâche créée");assert.equal(item.read,false);assert.equal(item.createdAt,10);assert.throws(()=>addNotification([],{title:" "}),/obligatoire/);});
+test("marks one or all notifications as read and counts unread",()=>{const items=addNotification(addNotification([],{title:"A"},1,"a"),{title:"B"},2,"b");assert.equal(unreadNotificationCount(items),2);const one=markNotificationRead(items,"b");assert.equal(unreadNotificationCount(one),1);assert.equal(unreadNotificationCount(markAllNotificationsRead(one)),0);});
+test("persists and reloads notifications",()=>{const s=storage();const items=addNotification([],{title:"Persistée"},10,"n1");assert.equal(persistNotifications(items,s),true);assert.deepEqual(readNotifications(s),items);});
