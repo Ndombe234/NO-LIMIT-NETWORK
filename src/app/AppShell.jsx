@@ -12,6 +12,7 @@ import MediaLibraryWorkspace from "./MediaLibraryWorkspace.jsx";
 import ContentCalendarWorkspace from "./ContentCalendarWorkspace.jsx";
 import ScriptStudioWorkspace from "./ScriptStudioWorkspace.jsx";
 import InboxWorkspace from "./InboxWorkspace.jsx";
+import DashboardWorkspace from "./DashboardWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
 import "./media-library.css";
 import "./projects.css";
@@ -227,42 +228,7 @@ export default function AppShell() {
               <span>{route.groupLabel}</span><ChevronRight size={13} /><strong>{route.label}</strong>
             </div>
             {isDashboard ? (
-              <section className="nlmn-dashboard">
-                <div className="nlmn-page-heading">
-                  <div>
-                    <div className="nlmn-eyebrow">COMMAND CENTER</div>
-                    <h1>Votre espace de création.</h1>
-                    <p>Un environnement de travail unifié pour préparer, produire et organiser vos contenus.</p>
-                  </div>
-                  <div className="nlmn-status-pill"><span /> Interface initialisée</div>
-                </div>
-                <div className="nlmn-welcome-panel">
-                  <div className="nlmn-welcome-icon"><Sparkles size={21} /></div>
-                  <div className="nlmn-welcome-copy">
-                    <h2>La fondation est en place.</h2>
-                    <p>La navigation et les espaces sont préparés. Les outils de production, les données et les connexions seront activés progressivement, après leur implémentation et leurs tests.</p>
-                    <span className="nlmn-honest-note"><Activity size={14} /> Aucune donnée de production ou statistique fictive n'est affichée.</span>
-                  </div>
-                </div>
-                <div className="nlmn-section-heading">
-                  <div><span className="nlmn-eyebrow">VOTRE WORKFLOW</span><h2>Espaces de travail</h2></div>
-                  <span className="nlmn-section-meta">{NAV_GROUPS.length} groupes de navigation</span>
-                </div>
-                <div className="nlmn-workspace-grid">
-                  {NAV_GROUPS.filter((group) => group.id !== "overview").slice(0, 6).map((group) => {
-                    const Icon = ICONS[group.icon] || Home;
-                    return (
-                      <button type="button" className="nlmn-workspace-card" key={group.id} onClick={() => navigate(group.items[0].path)}>
-                        <span className="nlmn-card-icon"><Icon size={18} /></span>
-                        <strong>{group.label}</strong>
-                        <small>{group.items.length} espaces disponibles dans la navigation</small>
-                        <ChevronRight className="nlmn-card-arrow" size={16} />
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            ) : path === "/inbox" ? (
+              <DashboardWorkspace onNavigate={navigate} ) : path === "/inbox" ? (
               <InboxWorkspace />
             ) : path === "/projects" ? (
               <ProjectsWorkspace />
