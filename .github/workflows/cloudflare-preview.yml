@@ -1,0 +1,56 @@
+name: Phase 1 — Build and Cloudflare preview
+
+on:
+  push:
+    branches:
+      - phase-1/module-1-1-clean-start
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: no-limits-media-network-preview
+  cancel-in-progress: true
+
+jobs:
+  build-and-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated development branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate design tokens
+        run: npm run test:tokens
+
+      - name: Validate navigation
+        run: npm run test:navigation
+
+      - name: Build application
+        run: npm run build
+
+      - name: Deploy isolated Cloudflare preview
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: e028016ec169975a6f942be6656975ca
+          command: deploy
+          wranglerVersion: "4"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Explain skipped preview deployment
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: |
+          echo "::warning::Build passed, but Cloudflare preview deployment was skipped because the CLOUDFLARE_API_TOKEN GitHub Actions secret is not configured."
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
