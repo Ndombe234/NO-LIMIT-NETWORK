@@ -228,7 +228,8 @@ export default function AppShell() {
               <span>{route.groupLabel}</span><ChevronRight size={13} /><strong>{route.label}</strong>
             </div>
             {isDashboard ? (
-              <DashboardWorkspace onNavigate={navigate} ) : path === "/inbox" ? (
+              <DashboardWorkspace onNavigate={navigate} />
+            ) : path === "/inbox" ? (
               <InboxWorkspace />
             ) : path === "/projects" ? (
               <ProjectsWorkspace />
