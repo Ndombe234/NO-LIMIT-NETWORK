@@ -1,10 +1,21 @@
 import { createClient } from "@supabase/supabase-js";
 
 const environment = import.meta.env || {};
-const projectUrl = String(environment.VITE_SUPABASE_URL || "").trim();
-const publishableKey = String(environment.VITE_SUPABASE_PUBLISHABLE_KEY || "").trim();
+const deployedDefaults = environment.PROD
+  ? {
+      url: "https://lhucctcndriwonpxewqa.supabase.co",
+      publishableKey: "sb_publishable_EGbPNFzSkSqcxFspH7Y-gA_QZP256Y3"
+    }
+  : {};
 
-export const isSupabaseConfigured = Boolean(projectUrl && publishableKey);
+const projectUrl = String(environment.VITE_SUPABASE_URL || deployedDefaults.url || "").trim();
+const publishableKey = String(environment.VITE_SUPABASE_PUBLISHABLE_KEY || deployedDefaults.publishableKey || "").trim();
+
+export const isSupabaseConfigured = Boolean(
+  projectUrl &&
+  publishableKey &&
+  environment.VITE_NLMN_DISABLE_CLOUD !== "true"
+);
 
 let client;
 
