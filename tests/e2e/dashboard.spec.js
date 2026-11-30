@@ -129,7 +129,7 @@ test("global workspace search finds actual local projects, tasks, scripts, and p
   await expect(page.locator(".nlmn-search-popover")).toContainText("Documentaire des océans");
   await expect(page.locator(".nlmn-search-popover")).toContainText("Projet · Vidéo");
   await search.press("Enter");
-  await expect(page).toHaveURL(/\\/projects$/);
+  await expect(page).toHaveURL(/\/projects$/);
 
   await search.fill("interviews");
   await expect(page.locator(".nlmn-search-popover")).toContainText("Préparer les interviews");
