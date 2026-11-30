@@ -103,3 +103,41 @@ test("command center presents honest empty states when no local tasks or alerts 
   await expect(page.locator(".nlmn-dashboard-task")).toHaveCount(0);
   await expect(page.locator(".nlmn-dashboard-alert-list")).toHaveCount(0);
 });
+
+
+test("global workspace search finds actual local projects, tasks, scripts, and publications", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.evaluate(() => {
+    localStorage.setItem("nlmn.workspace-settings.v1", JSON.stringify({ language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: false }));
+    localStorage.setItem("nlmn.projects.v1", JSON.stringify([
+      { id: "search-project", name: "Documentaire des océans", type: "Vidéo", status: "production", description: "Projet de recherche", archived: false, createdAt: 1, updatedAt: 2 }
+    ]));
+    localStorage.setItem("nlmn.inbox.v1", JSON.stringify([
+      { id: "search-task", title: "Préparer les interviews", description: "Contacter les invités", status: "todo", updatedAt: 2 }
+    ]));
+    localStorage.setItem("nlmn.scripts.v1", JSON.stringify([
+      { id: "search-script", title: "Introduction documentaire", format: "YouTube long", objective: "Présenter les océans", updatedAt: 2 }
+    ]));
+    localStorage.setItem("nlmn.content-calendar.v1", JSON.stringify([
+      { id: "search-calendar", title: "Publication bande-annonce", date: "2026-12-05", platform: "YouTube", status: "scheduled", notes: "Teaser documentaire" }
+    ]));
+  });
+  await page.reload();
+
+  const search = page.getByRole("textbox", { name: "Recherche globale des espaces" });
+  await search.fill("Documentaire des océans");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Documentaire des océans");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Projet · Vidéo");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\\/projects$/);
+
+  await search.fill("interviews");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Préparer les interviews");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Tâche");
+
+  await search.fill("Introduction documentaire");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Script · YouTube long");
+
+  await search.fill("bande-annonce");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Publication · YouTube");
+});
