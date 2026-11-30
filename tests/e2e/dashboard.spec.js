@@ -83,7 +83,7 @@ test("Ctrl+K opens the command palette and can navigate to a workspace", async (
 
 test("workspace search still filters navigation routes", async ({ page }) => {
   await page.goto("/dashboard");
-  const search = page.getByRole("textbox", { name: "Recherche globale des espaces" });
+  const search = page.getByRole("textbox", { name: "Recherche globale du workspace" });
   await search.fill("Campaign Factory");
   await expect(page.locator(".nlmn-search-popover")).toContainText("Campaign Factory");
   await search.press("Enter");
@@ -124,7 +124,7 @@ test("global workspace search finds actual local projects, tasks, scripts, and p
   });
   await page.reload();
 
-  const search = page.getByRole("textbox", { name: "Recherche globale des espaces" });
+  const search = page.getByRole("textbox", { name: "Recherche globale du workspace" });
   await search.fill("Documentaire des océans");
   await expect(page.locator(".nlmn-search-popover")).toContainText("Documentaire des océans");
   await expect(page.locator(".nlmn-search-popover")).toContainText("Projet · Vidéo");
