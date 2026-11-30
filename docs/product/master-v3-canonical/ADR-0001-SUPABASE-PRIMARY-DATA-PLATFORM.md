@@ -75,7 +75,7 @@ Le premier socle a été appliqué sur le projet Supabase identifié ci-dessus :
 - RLS et politiques Storage par utilisateur;
 - bucket privé `nlmn-media`;
 - RPC `public.save_nlnm_workspace_document` en `SECURITY INVOKER`, avec contrôle de révision;
-- migration additive `20261130222000_nlnm_media_migration_idempotency`, ajoutant `local_source_id` et un index unique par propriétaire afin qu'une migration média interrompue puisse reprendre sans créer de doublon.
+- migration additive enregistrée sous les versions `20261130212502` et `20261130212553` (même nom et même SQL idempotent), ajoutant `local_source_id` et un index unique par propriétaire afin qu'une migration média interrompue puisse reprendre sans créer de doublon. La seconde entrée provient d'une réapplication identique; `IF NOT EXISTS` garantit qu'elle n'a pas créé de changement de schéma supplémentaire.
 
 La validation CI de l'intégration M01 a réussi (tests unitaires/statistiques, build Vite et 41 tests E2E). Cela ne constitue pas encore une preuve de parcours Auth réel, d'isolation multi-compte ni de transfert réel de médias. Ces essais restent requis avant de déclarer le socle accepté.
 
