@@ -25,10 +25,23 @@ let hydrated = false;
 let pendingImports = [];
 const revisions = new Map();
 const writeQueues = new Map();
+const syncFailures = new Map();
 let syncState = { status: "offline", message: "Synchronisation inactive." };
 
 function emitSyncState(status, message, moduleKey = null) {
-  syncState = { status, message, moduleKey, changedAt: Date.now() };
+  if (status === "error" || status === "conflict") {
+    syncFailures.set(moduleKey || "__workspace__", { status, message, moduleKey });
+  } else if (status === "connected") {
+    if (moduleKey) syncFailures.delete(moduleKey);
+    else syncFailures.clear();
+  }
+
+  const unresolved = syncFailures.values().next().value;
+  const visibleState = unresolved && !["error", "conflict"].includes(status)
+    ? unresolved
+    : { status, message, moduleKey };
+
+  syncState = { ...visibleState, changedAt: Date.now() };
   if (typeof window !== "undefined" && typeof CustomEvent !== "undefined") {
     window.dispatchEvent(new CustomEvent("nlmn:cloud-sync-status", { detail: syncState }));
   }
@@ -187,6 +200,7 @@ export function resetCloudWorkspace() {
   pendingImports = [];
   revisions.clear();
   writeQueues.clear();
+  syncFailures.clear();
   emitSyncState("offline", "Compte cloud déconnecté.");
 }
 
@@ -206,7 +220,7 @@ async function writeDocument(moduleKey, payload) {
     emitSyncState(
       conflict ? "conflict" : "error",
       conflict
-        ? "Conflit de synchronisation pour " + moduleKey + ". Les données locales sont conservées ; aucune version distante n’a été écrasée."
+        ? "Conflit de synchronisation pour " + moduleKey + ". Les données locales n’ont pas été écrasées ; recharge la page pour récupérer la version cloud, l’ancienne version locale sera sauvegardée."
         : "Synchronisation impossible pour " + moduleKey + " : " + errorText(error),
       moduleKey
     );
