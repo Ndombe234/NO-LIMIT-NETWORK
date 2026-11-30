@@ -4,6 +4,8 @@ import { isCloudWorkspaceReady } from "../lib/cloud-sync.js";
 export const MEDIA_DB_NAME = "nlmn-media-library";
 export const MEDIA_STORE_NAME = "assets";
 export const MAX_MEDIA_BYTES = 100 * 1024 * 1024;
+export const CLOUD_PREVIEW_URL_TTL_SECONDS = 60 * 60;
+export const CLOUD_PREVIEW_REFRESH_INTERVAL_MS = 45 * 60 * 1000;
 export const ALLOWED_MEDIA_TYPES = ["image/", "video/", "audio/"];
 const MEDIA_BUCKET = "nlmn-media";
 
@@ -100,7 +102,7 @@ async function listCloudMediaAssets(supabase) {
   return Promise.all((data || []).map(async (asset) => {
     const { data: signed, error: signedError } = await supabase.storage
       .from(MEDIA_BUCKET)
-      .createSignedUrl(asset.object_path, 3600);
+      .createSignedUrl(asset.object_path, CLOUD_PREVIEW_URL_TTL_SECONDS);
     if (signedError) throw signedError;
     return {
       id: asset.id,
@@ -134,7 +136,7 @@ export async function listMediaAssets() {
 async function toCloudMediaAsset(supabase, asset) {
   const { data: signed, error: signedError } = await supabase.storage
     .from(MEDIA_BUCKET)
-    .createSignedUrl(asset.object_path, 3600);
+    .createSignedUrl(asset.object_path, CLOUD_PREVIEW_URL_TTL_SECONDS);
   if (signedError) throw signedError;
 
   return {
@@ -206,7 +208,7 @@ export async function saveMediaAsset(file, notes = "", options = {}) {
 
     const { data: signed, error: signedError } = await supabase.storage
       .from(MEDIA_BUCKET)
-      .createSignedUrl(objectPath, 3600);
+      .createSignedUrl(objectPath, CLOUD_PREVIEW_URL_TTL_SECONDS);
     if (signedError) {
       await supabase.from("workspace_media_assets").delete().eq("id", id);
       await supabase.storage.from(MEDIA_BUCKET).remove([objectPath]);
