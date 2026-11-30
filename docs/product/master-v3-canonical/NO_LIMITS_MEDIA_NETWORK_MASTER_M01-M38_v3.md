@@ -1695,8 +1695,8 @@ La viralité n'est jamais garantie. Tout score de potentiel est une heuristique 
 
 - Nom du produit : **NO LIMITS MEDIA NETWORK**.
 - Application réelle, pas une maquette, un simple chatbot ou un tableau de bord décoratif.
-- **Firebase interdit**. Stack de référence : React + TypeScript + Vite, Cloudflare Workers + Static Assets, Cloudflare D1, Cloudflare R2, Cloudflare Queues si justifiées, Worker Secrets, GitHub et worker Windows local restreint pour les traitements lourds.
-- Le projet Supabase NEXA et les Workers Cloudflare existants restent hors périmètre.
+- **Firebase interdit**. Stack de référence : React + TypeScript + Vite, Cloudflare Workers + Static Assets, Supabase PostgreSQL/Auth/Storage comme plateforme de données, Cloudflare Queues si justifiées, Worker Secrets, GitHub et worker Windows local restreint pour les traitements lourds.
+- Le projet Supabase `NO LIMIT NETWORK` est approuvé pour NLMN selon ADR-0001; le nom NEXA était une erreur de dénomination. Les autres projets Supabase et Workers Cloudflare préexistants restent hors périmètre sans autorisation.
 - Publication sociale manuelle dans la première version. NLMN prépare les packs, mais ne publie pas automatiquement.
 - Priorité aux solutions gratuites, open source et locales. Aucune dépense, API payante, souscription ou action engageante sans validation.
 - Vérifier pour chaque fournisseur : disponibilité réelle depuis le Cameroun, inscription, quotas, coûts, licences, droits commerciaux, attribution, approbations et date de vérification.
@@ -2312,7 +2312,7 @@ Les exigences sont regroupées par système pour le suivi. Les sous-exigences fo
 
 - **Créé :** document complémentaire de spécification M26–M38.
 - **Approuvé sur le plan conceptuel :** extension virale et audience growth validée par le propriétaire.
-- **Non réalisé :** aucun code, écran, schéma D1, intégration, rendu ou déploiement n'est déclaré terminé par la création de ce document.
+- **Non réalisé par ce document :** la spécification documentaire ne déclare à elle seule aucun code, écran, schéma de données, intégration, rendu ou déploiement terminé.
 - **Fichiers originaux :** conservés; ce document est un complément et ne les remplace pas.
 - **Prochaine étape recommandée :** intégrer ce complément au référentiel maître après revue des conflits éventuels, puis établir un lot de construction avec exigences atomiques, fichiers, tests et preuves avant toute modification du code.
 
