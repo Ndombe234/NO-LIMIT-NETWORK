@@ -19,6 +19,8 @@ const MODULES = Object.freeze({
 const LOCAL_KEYS = Object.freeze(Object.fromEntries(
   Object.entries(MODULES).map(([storageKey, moduleKey]) => [moduleKey, storageKey])
 ));
+const OWNER_KEY = "nlmn.cloud-user-id.v1";
+const OUTBOX_KEY = "nlmn.cloud-outbox.v1";
 
 let activeUserId = null;
 let hydrated = false;
@@ -68,6 +70,66 @@ function errorText(error) {
   return text.length > 240 ? text.slice(0, 237) + "..." : text;
 }
 
+function readOutbox() {
+  const raw = window.localStorage.getItem(OUTBOX_KEY);
+  if (!raw) return { userId: activeUserId, documents: {} };
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !parsed.documents || typeof parsed.documents !== "object") {
+      throw new Error("format invalide");
+    }
+    return { userId: parsed.userId || null, documents: parsed.documents };
+  } catch {
+    throw new Error("La file locale de synchronisation est illisible. Les données sont conservées; ne supprime pas le stockage du navigateur.");
+  }
+}
+
+function writeOutbox(outbox) {
+  const documents = outbox.documents || {};
+  if (!Object.keys(documents).length) {
+    window.localStorage.removeItem(OUTBOX_KEY);
+    return;
+  }
+  window.localStorage.setItem(OUTBOX_KEY, JSON.stringify({
+    userId: outbox.userId || activeUserId,
+    updatedAt: new Date().toISOString(),
+    documents
+  }));
+}
+
+function saveOutboxDocument(moduleKey, payload) {
+  const outbox = readOutbox();
+  if (outbox.userId && outbox.userId !== activeUserId) {
+    throw new Error("La file de synchronisation appartient à un autre compte. Aucune donnée n’a été remplacée.");
+  }
+  const previous = outbox.documents[moduleKey];
+  outbox.documents[moduleKey] = {
+    payload,
+    expectedRevision: previous ? Number(previous.expectedRevision) : (revisions.get(moduleKey) ?? 0),
+    updatedAt: Date.now(),
+    writeId: globalThis.crypto?.randomUUID?.() || String(Date.now()) + "-" + Math.random().toString(36).slice(2, 9)
+  };
+  outbox.userId = activeUserId;
+  writeOutbox(outbox);
+}
+
+function clearOutboxDocument(moduleKey) {
+  const outbox = readOutbox();
+  if (outbox.userId && activeUserId && outbox.userId !== activeUserId) {
+    throw new Error("La file de synchronisation appartient à un autre compte.");
+  }
+  delete outbox.documents[moduleKey];
+  writeOutbox(outbox);
+}
+
+function setOutboxExpectedRevision(moduleKey, expectedRevision) {
+  const outbox = readOutbox();
+  const pending = outbox.documents[moduleKey];
+  if (!pending) return;
+  pending.expectedRevision = Number(expectedRevision);
+  writeOutbox(outbox);
+}
+
 export function isCloudWorkspaceReady() {
   return Boolean(isSupabaseConfigured && activeUserId && hydrated);
 }
@@ -84,23 +146,109 @@ export function getPendingLocalImports() {
   }));
 }
 
+export function getPendingCloudWrites() {
+  try {
+    const outbox = readOutbox();
+    return Object.entries(outbox.documents).map(([moduleKey, entry]) => ({
+      moduleKey,
+      expectedRevision: Number(entry.expectedRevision) || 0,
+      updatedAt: Number(entry.updatedAt) || 0
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function writeDocument(moduleKey) {
+  const supabase = getSupabaseClient();
+  if (!supabase || !activeUserId || !hydrated) return false;
+
+  const outbox = readOutbox();
+  const pending = outbox.documents[moduleKey];
+  if (!pending) return true;
+  if (outbox.userId && outbox.userId !== activeUserId) {
+    emitSyncState("error", "La file de synchronisation appartient à un autre compte.", moduleKey);
+    return false;
+  }
+
+  const submittedWriteId = pending.writeId;
+  const { data, error } = await supabase.rpc("save_nlnm_workspace_document", {
+    p_module_key: moduleKey,
+    p_payload: pending.payload,
+    p_expected_revision: Number(pending.expectedRevision) || 0
+  });
+
+  if (error) {
+    const conflict = error.code === "40001" || /NLMN_SYNC_CONFLICT|revision/i.test(error.message || "");
+    emitSyncState(
+      conflict ? "conflict" : "error",
+      conflict
+        ? "Conflit pour " + moduleKey + ". La version locale et la version distante sont conservées; une résolution explicite est nécessaire avant de remplacer l’une par l’autre."
+        : "Synchronisation impossible pour " + moduleKey + " : " + errorText(error),
+      moduleKey
+    );
+    return false;
+  }
+
+  const saved = Array.isArray(data) ? data[0] : data;
+  if (!saved) {
+    emitSyncState("error", "Aucune confirmation distante pour " + moduleKey + ".", moduleKey);
+    return false;
+  }
+
+  const savedRevision = Number(saved.revision);
+  revisions.set(moduleKey, savedRevision);
+
+  const latestOutbox = readOutbox();
+  const latestPending = latestOutbox.documents[moduleKey];
+  if (latestPending?.writeId === submittedWriteId) {
+    delete latestOutbox.documents[moduleKey];
+  } else if (latestPending) {
+    // A newer local edit arrived while this request was in flight.
+    latestPending.expectedRevision = savedRevision;
+  }
+  writeOutbox(latestOutbox);
+
+  emitSyncState("connected", "Dernière sauvegarde cloud confirmée : " + moduleKey + ".", moduleKey);
+  return true;
+}
+
+function enqueueCloudWrite(moduleKey) {
+  const previous = writeQueues.get(moduleKey) || Promise.resolve();
+  const next = previous
+    .catch(() => false)
+    .then(() => writeDocument(moduleKey))
+    .catch((error) => {
+      emitSyncState("error", errorText(error), moduleKey);
+      return false;
+    });
+
+  writeQueues.set(moduleKey, next);
+  return next;
+}
+
 export async function hydrateCloudWorkspace(userId) {
   const supabase = getSupabaseClient();
   if (!supabase || !userId) throw new Error("Configuration Supabase ou compte utilisateur manquant.");
 
-  const previousOwner = window.localStorage.getItem("nlmn.cloud-user-id.v1");
+  const previousOwner = window.localStorage.getItem(OWNER_KEY);
   if (previousOwner && previousOwner !== userId) {
-    const message = "Ce navigateur est déjà associé à un autre compte NLMN. Les données locales sont protégées ; utilise le compte initial ou un profil de navigateur distinct pour éviter tout mélange entre comptes.";
+    const message = "Ce navigateur est déjà associé à un autre compte NLMN. Les données locales sont protégées; utilise le compte initial ou un profil de navigateur distinct pour éviter tout mélange entre comptes.";
     emitSyncState("error", message);
     throw new Error(message);
   }
 
-  window.localStorage.setItem("nlmn.cloud-user-id.v1", userId);
+  window.localStorage.setItem(OWNER_KEY, userId);
   activeUserId = userId;
   hydrated = false;
   pendingImports = [];
   revisions.clear();
   emitSyncState("loading", "Lecture de l’espace cloud…");
+
+  const outbox = readOutbox();
+  if (outbox.userId && outbox.userId !== userId) {
+    throw new Error("Une file de synchronisation d’un autre compte est présente. Les données sont préservées et l’accès est bloqué pour éviter tout mélange.");
+  }
 
   const { data, error } = await supabase
     .from("workspace_documents")
@@ -113,20 +261,51 @@ export async function hydrateCloudWorkspace(userId) {
 
   const remoteDocuments = new Map((data || []).map((row) => [row.module_key, row]));
   const localBackup = {};
+  const remoteConflictBackup = {};
+  const actions = [];
+  const retryModules = [];
+  let hasConflict = false;
 
   for (const [storageKey, moduleKey] of Object.entries(MODULES)) {
     const remote = remoteDocuments.get(moduleKey);
+    const pending = outbox.documents[moduleKey];
+    const localValue = parseLocalValue(storageKey);
+
+    if (pending) {
+      const currentRevision = remote ? Number(remote.revision) : 0;
+      const expectedRevision = Number(pending.expectedRevision) || 0;
+      if (currentRevision !== expectedRevision) {
+        hasConflict = true;
+        if (hasContent(localValue) && JSON.stringify(localValue) !== JSON.stringify(pending.payload)) {
+          localBackup[storageKey] = localValue;
+        }
+        if (remote) {
+          remoteConflictBackup[moduleKey] = {
+            revision: currentRevision,
+            updatedAt: remote.updated_at,
+            payload: remote.payload
+          };
+        }
+        actions.push({ storageKey, value: pending.payload });
+        revisions.set(moduleKey, currentRevision);
+        continue;
+      }
+
+      actions.push({ storageKey, value: pending.payload });
+      revisions.set(moduleKey, currentRevision);
+      retryModules.push(moduleKey);
+      continue;
+    }
+
     if (remote) {
-      const localValue = parseLocalValue(storageKey);
       if (hasContent(localValue) && JSON.stringify(localValue) !== JSON.stringify(remote.payload)) {
         localBackup[storageKey] = localValue;
       }
-      window.localStorage.setItem(storageKey, JSON.stringify(remote.payload));
+      actions.push({ storageKey, value: remote.payload });
       revisions.set(moduleKey, Number(remote.revision));
       continue;
     }
 
-    const localValue = parseLocalValue(storageKey);
     if (hasContent(localValue)) {
       pendingImports.push({ storageKey, moduleKey, value: localValue });
     } else {
@@ -134,6 +313,7 @@ export async function hydrateCloudWorkspace(userId) {
     }
   }
 
+  // Preserve both sides before replacing any browser cache values.
   if (Object.keys(localBackup).length) {
     window.localStorage.setItem("nlmn.pre-cloud-local-backup.v1", JSON.stringify({
       userId,
@@ -141,19 +321,51 @@ export async function hydrateCloudWorkspace(userId) {
       modules: localBackup
     }));
   }
+  if (Object.keys(remoteConflictBackup).length) {
+    window.localStorage.setItem("nlmn.cloud-conflict-backup.v1", JSON.stringify({
+      userId,
+      savedAt: new Date().toISOString(),
+      modules: remoteConflictBackup
+    }));
+  }
+  for (const action of actions) {
+    window.localStorage.setItem(action.storageKey, JSON.stringify(action.value));
+  }
 
   if (pendingImports.length) {
     emitSyncState(
       "migration-required",
       pendingImports.length + " module(s) local(aux) attendent une validation d’import."
     );
-    return { pendingImports: getPendingLocalImports(), remoteDocuments: remoteDocuments.size };
+    return {
+      pendingImports: getPendingLocalImports(),
+      remoteDocuments: remoteDocuments.size,
+      pendingCloudWrites: getPendingCloudWrites().length
+    };
   }
 
   hydrated = true;
-  window.localStorage.setItem("nlmn.cloud-user-id.v1", userId);
-  emitSyncState("connected", "Espace cloud synchronisé.");
-  return { pendingImports: [], remoteDocuments: remoteDocuments.size };
+  if (hasConflict) {
+    emitSyncState(
+      "conflict",
+      "Certaines données locales et distantes ont divergé. Les deux versions sont archivées; aucune n’a été écrasée."
+    );
+  } else if (retryModules.length) {
+    emitSyncState("syncing", "Reprise des sauvegardes cloud en attente…");
+  } else {
+    emitSyncState("connected", "Espace cloud synchronisé.");
+  }
+
+  for (const moduleKey of retryModules) {
+    enqueueCloudWrite(moduleKey);
+  }
+
+  return {
+    pendingImports: [],
+    remoteDocuments: remoteDocuments.size,
+    pendingCloudWrites: getPendingCloudWrites().length,
+    conflicts: hasConflict
+  };
 }
 
 export async function importPendingLocalData() {
@@ -168,7 +380,7 @@ export async function importPendingLocalData() {
   emitSyncState("syncing", "Import sécurisé des données locales…");
   let imported = 0;
 
-  for (const item of pendingImports) {
+  for (const item of [...pendingImports]) {
     const { data, error } = await supabase.rpc("save_nlnm_workspace_document", {
       p_module_key: item.moduleKey,
       p_payload: item.value,
@@ -184,14 +396,38 @@ export async function importPendingLocalData() {
     if (!saved) throw new Error("Supabase n’a confirmé aucun enregistrement pour " + item.moduleKey + ".");
     revisions.set(item.moduleKey, Number(saved.revision));
     pendingImports = pendingImports.filter((pending) => pending.moduleKey !== item.moduleKey);
+    clearOutboxDocument(item.moduleKey);
     imported += 1;
   }
 
-  pendingImports = [];
   hydrated = true;
-  window.localStorage.setItem("nlmn.cloud-user-id.v1", activeUserId);
-  emitSyncState("connected", imported + " module(s) importé(s) dans Supabase.");
+  window.localStorage.setItem(OWNER_KEY, activeUserId);
+  const remainingWrites = getPendingCloudWrites();
+  if (remainingWrites.length) {
+    emitSyncState("syncing", imported + " module(s) importé(s); reprise des autres écritures.");
+    for (const entry of remainingWrites) enqueueCloudWrite(entry.moduleKey);
+  } else {
+    emitSyncState("connected", imported + " module(s) importé(s) dans Supabase.");
+  }
   return { imported };
+}
+
+export async function retryPendingCloudWrites() {
+  if (!getSupabaseClient() || !isCloudWorkspaceReady()) {
+    throw new Error("Connecte-toi à Supabase avant de relancer la synchronisation.");
+  }
+  const pending = getPendingCloudWrites();
+  if (!pending.length) {
+    emitSyncState("connected", "Aucune sauvegarde cloud en attente.");
+    return { attempted: 0, synced: 0, failed: 0 };
+  }
+
+  emitSyncState("syncing", "Nouvelle tentative de synchronisation…");
+  const results = await Promise.all(pending.map((entry) => enqueueCloudWrite(entry.moduleKey)));
+  const synced = results.filter(Boolean).length;
+  const failed = results.length - synced;
+  if (!failed) emitSyncState("connected", synced + " module(s) synchronisé(s).");
+  return { attempted: results.length, synced, failed };
 }
 
 export function resetCloudWorkspace() {
@@ -204,52 +440,19 @@ export function resetCloudWorkspace() {
   emitSyncState("offline", "Compte cloud déconnecté.");
 }
 
-async function writeDocument(moduleKey, payload) {
-  const supabase = getSupabaseClient();
-  if (!supabase || !activeUserId || !hydrated) return;
-
-  const expectedRevision = revisions.get(moduleKey) ?? 0;
-  const { data, error } = await supabase.rpc("save_nlnm_workspace_document", {
-    p_module_key: moduleKey,
-    p_payload: payload,
-    p_expected_revision: expectedRevision
-  });
-
-  if (error) {
-    const conflict = error.code === "40001" || /NLMN_SYNC_CONFLICT|revision/i.test(error.message || "");
-    emitSyncState(
-      conflict ? "conflict" : "error",
-      conflict
-        ? "Conflit de synchronisation pour " + moduleKey + ". Les données locales n’ont pas été écrasées ; recharge la page pour récupérer la version cloud, l’ancienne version locale sera sauvegardée."
-        : "Synchronisation impossible pour " + moduleKey + " : " + errorText(error),
-      moduleKey
-    );
-    return;
-  }
-
-  const saved = Array.isArray(data) ? data[0] : data;
-  if (!saved) {
-    emitSyncState("error", "Aucune confirmation distante pour " + moduleKey + ".", moduleKey);
-    return;
-  }
-
-  revisions.set(moduleKey, Number(saved.revision));
-  emitSyncState("connected", "Dernière sauvegarde cloud : " + moduleKey + ".", moduleKey);
-}
-
 export function scheduleCloudSync(storageKey, value) {
   const moduleKey = MODULES[storageKey];
   if (!moduleKey || !isCloudWorkspaceReady()) return;
 
-  emitSyncState("syncing", "Synchronisation de " + moduleKey + "…", moduleKey);
-  const previous = writeQueues.get(moduleKey) || Promise.resolve();
-  const next = previous
-    .catch(() => undefined)
-    .then(() => writeDocument(moduleKey, value))
-    .catch((error) => emitSyncState("error", errorText(error), moduleKey));
+  try {
+    saveOutboxDocument(moduleKey, value);
+  } catch (error) {
+    emitSyncState("error", "Impossible de mettre en file la sauvegarde " + moduleKey + " : " + errorText(error), moduleKey);
+    return Promise.resolve(false);
+  }
 
-  writeQueues.set(moduleKey, next);
-  return next;
+  emitSyncState("syncing", "Synchronisation de " + moduleKey + "…", moduleKey);
+  return enqueueCloudWrite(moduleKey);
 }
 
 export const CLOUD_MODULE_KEYS = LOCAL_KEYS;
