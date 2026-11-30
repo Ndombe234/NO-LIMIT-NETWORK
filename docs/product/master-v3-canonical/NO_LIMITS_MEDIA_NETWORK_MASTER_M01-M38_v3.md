@@ -14,8 +14,8 @@
 1. Le produit s’appelle **NO LIMITS MEDIA NETWORK (NLMN)**. Il s’agit d’une véritable plateforme de recherche, d’intelligence éditoriale, de création et de production multimédia, d’exécution contrôlée, de distribution, d’analyse et de développement commercial.
 2. La taxonomie produit actuelle est **M01–M25 modules principaux + M26–M38 systèmes transversaux**. Le registre comprend 38 identifiants; les 13 systèmes transversaux enrichissent les modules parents et ne sont pas 13 applications autonomes imposées.
 3. **Firebase est interdit** dans le projet actuel. Aucun SDK, Firebase Auth, Firestore ou fonction Firebase.
-4. Stack cible actuelle : React + TypeScript + Vite; Cloudflare Workers + Static Assets; Cloudflare D1 pour les données relationnelles; Cloudflare R2 pour les médias; Cloudflare Queues seulement si justifiées; Worker Windows local sécurisé pour les traitements lourds, avec FFmpeg/FFprobe et Faster-Whisper si installés et testés.
-5. Supabase NEXA est distinct et ne doit pas être utilisé ni modifié pour NLMN. Les Workers Cloudflare préexistants hors périmètre restent intacts sans autorisation explicite.
+4. Stack cible actuelle : React + TypeScript + Vite; Cloudflare Workers + Static Assets; Supabase PostgreSQL pour les données relationnelles; Supabase Auth pour les identités et sessions; Supabase Storage pour les médias privés; Cloudflare Queues seulement si justifiées; Worker Windows local sécurisé pour les traitements lourds, avec FFmpeg/FFprobe et Faster-Whisper si installés et testés. Cloudflare D1/R2 ne sont pas des sources de vérité parallèles; un usage futur distinct exige une ADR.
+5. Le projet Supabase `NO LIMIT NETWORK` (référence `lhucctcndriwonpxewqa`, région `eu-west-1`) est le backend approuvé de NLMN. Le nom historique « NEXA » était une erreur de dénomination clarifiée par le propriétaire. Les autres projets Supabase et Workers Cloudflare préexistants hors périmètre restent intacts sans autorisation explicite. Voir ADR-0001.
 6. La publication sociale est **manuelle en V1**. NLMN prépare les packs et enregistre les résultats; il ne publie pas automatiquement.
 7. Démarrage à **0 FCFA obligatoire autant que possible**. Aucun achat, abonnement, API payante, déploiement de production ou action externe engageante sans autorisation explicite.
 8. Une API, un modèle, un MCP, un agent, un écran ou un bouton listé n’est pas présumé actif. Il faut vérifier documentation, disponibilité au Cameroun, compte, authentification, quotas, licence, droits commerciaux et test réel.
@@ -740,8 +740,8 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Résumer l’activité réelle, classer les blocages, suggérer la prochaine action à partir de tâches et statuts vérifiés; ne jamais fabriquer de chiffres. |
 | **9. Agents spécialisés associés** | Workspace Coordinator; Operations Monitor; Notification Triage (rôles candidats). |
 | **10. Données nécessaires** | projects, jobs, activity_events, notifications, provider_health_checks, user_settings. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
-| **12. API et intégrations nécessaires** | Événements backend, D1 et R2; aucune API externe obligatoire. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **12. API et intégrations nécessaires** | Événements backend, Supabase PostgreSQL et Supabase Storage; aucune API externe obligatoire. |
 | **13. Dépendances avec les autres modules** | M02, M23, M25. |
 | **14. Workflows entrants et sortants** | Événements et états réels → agrégation → tableau de bord → action de l’utilisateur → journal. |
 | **15. Écrans et espaces de travail** | /app (Command Center / Dashboard).; routes indicatives à harmoniser avec le routeur global. |
@@ -778,14 +778,14 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Classer les tâches, proposer un modèle admissible, exécuter un fallback autorisé et expliquer les décisions de routage. |
 | **9. Agents spécialisés associés** | Model Router; Provider Health; Cost & Quota Guard (rôles candidats). |
 | **10. Données nécessaires** | provider_registry, provider_models, provider_capabilities, provider_usage_events, provider_health_checks, routing_rules, prompt_versions. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Adaptateurs texte/image/audio/vidéo et endpoints fournisseurs; voir catalogues API/MCP, statut à vérifier fournisseur par fournisseur. |
 | **13. Dépendances avec les autres modules** | M24, M25 et tous les modules consommateurs. |
 | **14. Workflows entrants et sortants** | Demande métier → politique/coût/permission → sélection fournisseur → appel → validation sortie → journal d’usage. |
 | **15. Écrans et espaces de travail** | /app/ai (AI Control Center).; routes indicatives à harmoniser avec le routeur global. |
 | **16. Gestion des erreurs** | Entrée invalide, permission insuffisante, service indisponible, quota dépassé, timeout, stockage échoué ou données incomplètes; conserver les états précédents et afficher une erreur vérifiable. |
 | **17. Permissions** | V1 mono-propriétaire; permissions serveur par workspace et ressource; lecture seule pour les intégrations non nécessaires; approbation explicite pour toute action externe engageante. |
-| **18. Sécurité** | Secrets uniquement dans Cloudflare Worker Secrets; métadonnées dans D1; scopes minimaux; aucune clé dans le navigateur, Git, exports ou journaux. |
+| **18. Sécurité** | Secrets privilégiés uniquement dans Cloudflare Worker Secrets ou un gestionnaire sécurisé; métadonnées dans Supabase PostgreSQL; médias dans le bucket Supabase Storage privé; scopes minimaux; aucune clé secrète ou `service_role` dans le navigateur, la base, le stockage, Git, exports ou journaux. |
 | **19. Coûts et quotas** | Objectif 0 FCFA obligatoire autant que possible; aucun fournisseur payant ou quota facturable activé par défaut; afficher prix, limites et région avant activation. |
 | **20. Solutions gratuites et locales envisageables** | Mode manuel prioritaire; logiciels open source et traitements locaux lorsque compatibles; API gratuites seulement après vérification officielle du quota, de la région, de la licence et de l’usage commercial. |
 | **21. Conditions d’activation** | Contrat API/UI implémenté, stockage persistant, permissions testées, dépendances disponibles; connecteur externe = ACTIVE uniquement après documentation, autorisation, quota, licence et test réel. |
@@ -816,7 +816,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Décomposer une question, choisir les sources, dédupliquer, synthétiser et relier chaque assertion aux éléments sourcés. |
 | **9. Agents spécialisés associés** | Research Planner; Source Collector; Evidence Reviewer (rôles candidats). |
 | **10. Données nécessaires** | research_queries, research_sources, research_items, claims, source_relations, research_reports, saved_searches. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Moteurs de recherche, sources publiques/documentaires et API académiques; aucune source n’est réputée active. |
 | **13. Dépendances avec les autres modules** | M02, M04, M05, M06, M22, M23, M24. |
 | **14. Workflows entrants et sortants** | Question → plan de recherche → sources autorisées → collecte → comparaison → rapport sourcé → archivage. |
@@ -854,7 +854,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Regrouper les signaux, comparer périodes/régions et proposer des hypothèses clairement séparées des mesures observées. |
 | **9. Agents spécialisés associés** | Trend Analyst; Topic Monitor; Regional Signal Analyst (rôles candidats). |
 | **10. Données nécessaires** | trend_signals, trend_observations, keywords, watchlists, trend_alerts, regional_snapshots. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Flux de tendances, RSS/Atom, données publiques et API officielles autorisées; accès/region/quota à vérifier. |
 | **13. Dépendances avec les autres modules** | M02, M03, M05, M06, M07, M24. |
 | **14. Workflows entrants et sortants** | Mots-clés/sujets → collecte périodique autorisée → normalisation → tendance documentée → alerte/brief. |
@@ -892,7 +892,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Regrouper des besoins observables, décrire des personas éditoriaux non sensibles et documenter les limites d’échantillonnage. |
 | **9. Agents spécialisés associés** | Market Research; Audience Analyst; Community Insight (rôles candidats). |
 | **10. Données nécessaires** | market_profiles, audience_segments, audience_hypotheses, creator_profiles, editorial_personas, community_insights. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Recherche web autorisée, jeux de données publics et analytics appartenant à l’utilisateur, sous conditions. |
 | **13. Dépendances avec les autres modules** | M03, M04, M06, M07, M18, M19, M26. |
 | **14. Workflows entrants et sortants** | Marché/question → données publiques ou fournies → analyse → profil éditorial → stratégie. |
@@ -930,7 +930,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Proposer des concepts distincts, scorer avec critères explicables et signaler les preuves manquantes sans garantir la viralité. |
 | **9. Agents spécialisés associés** | Opportunity Strategist; Hook Editor; Concept Architect (rôles candidats). |
 | **10. Données nécessaires** | ideas, opportunities, hooks, concept_variants, opportunity_scores, content_gaps. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Moteurs de texte et recherche, uniquement si prix, quotas et droits sont vérifiés; mode manuel obligatoire. |
 | **13. Dépendances avec les autres modules** | M03, M04, M05, M07, M08, M09, M27. |
 | **14. Workflows entrants et sortants** | Brief/recherche → opportunités → angles/hooks → scorecard → concept choisi. |
@@ -968,7 +968,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Proposer des plans réalistes, répartir les formats et identifier les dépendances/ressources manquantes. |
 | **9. Agents spécialisés associés** | Editorial Strategist; Campaign Planner; Capacity Planner (rôles candidats). |
 | **10. Données nécessaires** | strategies, editorial_calendars, campaigns, content_plans, production_capacity, goals. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Calendrier interne et exports; aucune dépendance payante requise. |
 | **13. Dépendances avec les autres modules** | M05, M06, M08, M09, M17, M20, M21, M32, M33. |
 | **14. Workflows entrants et sortants** | Objectifs/audience → positionnement → plan éditorial → projets liés → revue des résultats. |
@@ -1006,7 +1006,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Rédiger ou réviser selon brief, analyser cohérence/rythme et relier les affirmations aux sources. |
 | **9. Agents spécialisés associés** | Story Architect; Script Editor; Dialogue Reviewer; Claims Reviewer (rôles candidats). |
 | **10. Données nécessaires** | scripts, script_versions, story_arcs, characters, dialogues, script_scenes, claim_records. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Modèles texte/vision et outils d’édition; le fournisseur est interchangeable et facultatif. |
 | **13. Dépendances avec les autres modules** | M06, M07, M09, M10, M11, M12, M13, M14, M28, M29, M32. |
 | **14. Workflows entrants et sortants** | Brief/opportunité → structure → script → vérification → version approuvée → storyboard/production. |
@@ -1044,7 +1044,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Générer et adapter des contenus structurés, maintenir cohérence éditoriale et contrôler les faits/métadonnées. |
 | **9. Agents spécialisés associés** | Content Producer; Editorial QA; Variant Generator (rôles candidats). |
 | **10. Données nécessaires** | content_items, content_variants, articles, social_posts, newsletters, content_versions. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Modèles texte et outils de contenu; génération manuelle toujours possible. |
 | **13. Dépendances avec les autres modules** | M06, M07, M08, M10, M12, M14, M15, M16, M17, M31, M36. |
 | **14. Workflows entrants et sortants** | Brief/script/source → contenu maître → variantes → QA → pack/export. |
@@ -1082,7 +1082,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Proposer direction artistique, prompts, variantes et contrôles de cohérence visuelle; identifier les droits manquants. |
 | **9. Agents spécialisés associés** | Art Director; Image Curator; Visual QA; Rights Reviewer (rôles candidats). |
 | **10. Données nécessaires** | visual_assets, image_generations, brand_kits, moodboards, thumbnails, asset_rights. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Banques d’images à licence vérifiée, outils locaux et générateurs d’images selon disponibilité et droits. |
 | **13. Dépendances avec les autres modules** | M08, M09, M11, M13, M16, M22, M29, M30, M31, M37. |
 | **14. Workflows entrants et sortants** | Brief/scène → recherche ou génération autorisée → édition → droits/QA → asset versionné. |
@@ -1120,7 +1120,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Préparer prompts/scènes, sélectionner un moteur admissible et contrôler les limites et retours du fournisseur. |
 | **9. Agents spécialisés associés** | Video Generation Planner; Scene Prompt Engineer; Generation QA (rôles candidats). |
 | **10. Données nécessaires** | video_generation_jobs, generated_sequences, video_models, scene_variants, generation_parameters. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Moteurs vidéo externes ou modèles locaux seulement après vérification; aucune génération gratuite/illimitée présumée. |
 | **13. Dépendances avec les autres modules** | M02, M10, M13, M22, M24, M30. |
 | **14. Workflows entrants et sortants** | Scène approuvée → prompt et paramètres → provider/local engine → job → fichier rendu → validation. |
@@ -1158,7 +1158,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Transcrire, segmenter, proposer voix/intonations et aider au mixage selon moteurs testés. |
 | **9. Agents spécialisés associés** | Speech Analyst; Voiceover Producer; Audio QA; Subtitle Assistant (rôles candidats). |
 | **10. Données nécessaires** | audio_tracks, voice_profiles, transcripts, audio_jobs, sfx_assets, audio_mix_projects. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | FFmpeg, Faster-Whisper, TTS/STT locaux et API audio candidates; licences et performance à vérifier. |
 | **13. Dépendances avec les autres modules** | M08, M09, M11, M13, M14, M15, M22, M30, M36. |
 | **14. Workflows entrants et sortants** | Script/audio → transcription/voix → édition/mixage → synchronisation → QA → piste exportée. |
@@ -1196,8 +1196,8 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Proposer assemblage, détection de scènes, sous-titres et QA; aucune action destructrice sans validation. |
 | **9. Agents spécialisés associés** | Timeline Assistant; Render Supervisor; Media QA; Recovery Agent (rôles candidats). |
 | **10. Données nécessaires** | media_projects, timeline_tracks, timeline_clips, render_jobs, render_outputs, qc_results. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
-| **12. API et intégrations nécessaires** | FFmpeg/FFprobe, codecs, Worker Windows local et stockage R2 lorsque configuré. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **12. API et intégrations nécessaires** | FFmpeg/FFprobe, codecs, Worker Windows local et Supabase Storage pour les objets sources/exports privés lorsque configuré. |
 | **13. Dépendances avec les autres modules** | M10, M11, M12, M14, M15, M17, M22, M25, M28, M29, M30, M37. |
 | **14. Workflows entrants et sortants** | Assets validés → timeline → preview/proxy → rendu local/cloud autorisé → FFprobe/QA → export. |
 | **15. Écrans et espaces de travail** | /app/production.; routes indicatives à harmoniser avec le routeur global. |
@@ -1234,7 +1234,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Traduire puis localiser séparément, préserver sens/faits, repérer ambiguïtés et synchroniser les segments. |
 | **9. Agents spécialisés associés** | Translator; Cultural Reviewer; Subtitle QA; Dubbing Coordinator (rôles candidats). |
 | **10. Données nécessaires** | locales, translations, subtitle_tracks, localization_variants, glossaries, dubbing_jobs. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Modèles traduction, Argos/LibreTranslate ou fournisseurs voix; couverture linguistique/licence à tester. |
 | **13. Dépendances avec les autres modules** | M08, M09, M12, M15, M16, M17, M19, M36. |
 | **14. Workflows entrants et sortants** | Contenu source → traduction → adaptation culturelle → QA linguistique/audio → variante approuvée. |
@@ -1272,7 +1272,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Repérer des passages candidats, générer variantes et captions en gardant le lien avec le contenu parent. |
 | **9. Agents spécialisés associés** | Clip Finder; Repurposing Planner; Derivative QA (rôles candidats). |
 | **10. Données nécessaires** | repurposing_jobs, source_media, clip_candidates, derived_content, repurpose_variants. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | FFmpeg, transcription locale et parseurs de documents; API externe facultative. |
 | **13. Dépendances avec les autres modules** | M03, M08, M09, M10, M11, M12, M13, M14, M16, M17, M22, M37, M38. |
 | **14. Workflows entrants et sortants** | Source autorisée → transcription/analyse → segments candidats → sélection humaine → variantes → exports. |
@@ -1310,7 +1310,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Adapter les recommandations de format/métadonnées à partir de règles officielles datées et signaler celles qui sont périmées. |
 | **9. Agents spécialisés associés** | Platform Rules Analyst; Format Adapter; Policy Monitor (rôles candidats). |
 | **10. Données nécessaires** | platform_profiles, platform_rules, format_specs, account_profiles, platform_api_records. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Documentation officielle des plateformes et API de lecture autorisées; profils versionnés. |
 | **13. Dépendances avec les autres modules** | M05, M07, M09, M14, M17, M18, M19, M20, M31, M34, M36, M38. |
 | **14. Workflows entrants et sortants** | Profil/règles officielles → vérification/date → adaptation → checklist → publication manuelle. |
@@ -1348,7 +1348,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Composer des packs adaptés, générer métadonnées et signaler les éléments manquants; pas d’auto-publication en V1. |
 | **9. Agents spécialisés associés** | Distribution Planner; Publication Pack QA; Manual Publication Tracker (rôles candidats). |
 | **10. Données nécessaires** | publication_packs, distribution_plans, manual_publications, publication_checklists, publication_history. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Aucune API de publication nécessaire en V1; publication manuelle, APIs de lecture plus tard sous approbation. |
 | **13. Dépendances avec les autres modules** | M07, M09, M14, M16, M18, M19, M21, M31, M33, M38. |
 | **14. Workflows entrants et sortants** | Contenu validé → format/profil → pack → validation → publication utilisateur → URL/statut enregistré. |
@@ -1386,7 +1386,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Identifier thèmes/questions, résumer signaux publics et proposer réponses soumises à validation. |
 | **9. Agents spécialisés associés** | Community Analyst; FAQ Curator; Response Draft Assistant (rôles candidats). |
 | **10. Données nécessaires** | community_sources, comment_samples, comment_themes, faq_items, response_drafts, community_conversations. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | APIs publiques/officialisées de commentaires ou imports utilisateur, sous autorisation; pas de mots de passe sociaux. |
 | **13. Dépendances avec les autres modules** | M05, M16, M17, M19, M20, M26, M33. |
 | **14. Workflows entrants et sortants** | Données autorisées/import → anonymisation si utile → thèmes/FAQ → brouillons → validation humaine. |
@@ -1424,7 +1424,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Analyser les données observées, comparer seulement des métriques compatibles et expliquer l’incertitude. |
 | **9. Agents spécialisés associés** | Performance Analyst; Metrics Validator; Reporting Agent (rôles candidats). |
 | **10. Données nécessaires** | performance_snapshots, metric_definitions, content_performance, campaign_performance, analytics_imports. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Saisie manuelle/CSV d'abord; analytics officielles en lecture seule si OAuth et scopes autorisés. |
 | **13. Dépendances avec les autres modules** | M01, M05, M07, M17, M18, M20, M34, M35, M38. |
 | **14. Workflows entrants et sortants** | Publication/mesures → validation de provenance → normalisation → comparaison → rapport. |
@@ -1462,7 +1462,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Repérer schémas dans données documentées, proposer des tests et ajuster calendriers sans prétendre connaître les algorithmes internes. |
 | **9. Agents spécialisés associés** | Growth Strategist; Experiment Analyst; Learning Planner (rôles candidats). |
 | **10. Données nécessaires** | growth_goals, growth_plans, experiments, experiment_results, learning_items, optimization_recommendations. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Données internes issues des modules 19 et 17; aucune collecte cachée. |
 | **13. Dépendances avec les autres modules** | M05, M07, M17, M19, M21, M26, M32, M33, M34, M35. |
 | **14. Workflows entrants et sortants** | Objectifs/baseline → plan → production/distribution → mesure → expérience → recommandation prudente. |
@@ -1500,7 +1500,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Comparer modèles économiques, préparer propositions et analyser rentabilité à partir des données fournies. |
 | **9. Agents spécialisés associés** | Business Model Analyst; Partnership Assistant; Revenue Analyst (rôles candidats). |
 | **10. Données nécessaires** | monetization_models, offers, leads, partnerships, sponsorships, revenue_records, expense_records, conversions. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Exports/comptabilité déclarative; passerelles de paiement uniquement après éligibilité pays, frais, conformité et accord. |
 | **13. Dépendances avec les autres modules** | M07, M17, M19, M20, M22, M25, M33, M38. |
 | **14. Workflows entrants et sortants** | Marché/offre → prospect/partenaire → proposition → suivi → revenus/dépenses déclarés → bilan. |
@@ -1538,8 +1538,8 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Proposer tags/résumés, dédupliquer, retrouver ressources et signaler les droits ou relations incomplets. |
 | **9. Agents spécialisés associés** | Knowledge Curator; Asset Librarian; Rights Reviewer (rôles candidats). |
 | **10. Données nécessaires** | assets, documents, knowledge_items, prompt_templates, asset_versions, license_records, content_relationships. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
-| **12. API et intégrations nécessaires** | Cloudflare D1/R2 et fichiers locaux; moteurs de recherche locale/sémantique à activer après vérification. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **12. API et intégrations nécessaires** | Supabase PostgreSQL/Storage et fichiers locaux contrôlés; moteurs de recherche locale/sémantique à activer après vérification. |
 | **13. Dépendances avec les autres modules** | M03, M08, M10, M11, M12, M13, M14, M15, M17, M19, M23, M24, M25, M37. |
 | **14. Workflows entrants et sortants** | Import → provenance/droits → indexation → recherche → réutilisation → version/archivage. |
 | **15. Écrans et espaces de travail** | /app/library.; routes indicatives à harmoniser avec le routeur global. |
@@ -1576,7 +1576,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Décomposer des missions, affecter outils autorisés, suivre tâches, reprendre les erreurs et demander approbation humaine. |
 | **9. Agents spécialisés associés** | Workflow Planner; Agent Dispatcher; Approval Coordinator; Recovery Manager (rôles candidats). |
 | **10. Données nécessaires** | agent_definitions, workflows, workflow_runs, workflow_steps, approval_requests, tool_permissions, execution_events. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | Cloudflare Queues/Workflows seulement si requis et autorisés; orchestration interne et journaux. |
 | **13. Dépendances avec les autres modules** | M01, M02, M24, M25 et modules consommateurs. |
 | **14. Workflows entrants et sortants** | Objectif → plan → permissions/budget → approbations → exécution des étapes → vérification → rapport. |
@@ -1614,14 +1614,14 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Classifier les intégrations, expliquer compatibilité et restrictions, suggérer alternatives après vérification. |
 | **9. Agents spécialisés associés** | Integration Curator; API Compatibility Analyst; Connector QA (rôles candidats). |
 | **10. Données nécessaires** | provider_registry, api_endpoints, mcp_servers, integration_configs, integration_tests, provider_limits, license_records, webhooks. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
 | **12. API et intégrations nécessaires** | REST/SDK/MCP/CLI/local, documentations officielles; tous les connecteurs candidats doivent être testés. |
 | **13. Dépendances avec les autres modules** | M02, M23, M25 et tous les modules intégrés. |
 | **14. Workflows entrants et sortants** | Fournisseur candidat → vérification docs/région/coût/licence → configuration → test → statut ACTIVE ou bloqué. |
 | **15. Écrans et espaces de travail** | /app/integrations.; routes indicatives à harmoniser avec le routeur global. |
 | **16. Gestion des erreurs** | Entrée invalide, permission insuffisante, service indisponible, quota dépassé, timeout, stockage échoué ou données incomplètes; conserver les états précédents et afficher une erreur vérifiable. |
 | **17. Permissions** | V1 mono-propriétaire; permissions serveur par workspace et ressource; lecture seule pour les intégrations non nécessaires; approbation explicite pour toute action externe engageante. |
-| **18. Sécurité** | Secrets uniquement dans Cloudflare Worker Secrets; métadonnées dans D1; scopes minimaux; aucune clé dans le navigateur, Git, exports ou journaux. |
+| **18. Sécurité** | Secrets privilégiés uniquement dans Cloudflare Worker Secrets ou un gestionnaire sécurisé; métadonnées dans Supabase PostgreSQL; médias dans le bucket Supabase Storage privé; scopes minimaux; aucune clé secrète ou `service_role` dans le navigateur, la base, le stockage, Git, exports ou journaux. |
 | **19. Coûts et quotas** | Objectif 0 FCFA obligatoire autant que possible; aucun fournisseur payant ou quota facturable activé par défaut; afficher prix, limites et région avant activation. |
 | **20. Solutions gratuites et locales envisageables** | Mode manuel prioritaire; logiciels open source et traitements locaux lorsque compatibles; API gratuites seulement après vérification officielle du quota, de la région, de la licence et de l’usage commercial. |
 | **21. Conditions d’activation** | Contrat API/UI implémenté, stockage persistant, permissions testées, dépendances disponibles; connecteur externe = ACTIVE uniquement après documentation, autorisation, quota, licence et test réel. |
@@ -1652,8 +1652,8 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 | **8. Actions IA** | Détecter anomalies opérationnelles documentées, résumer incidents et proposer diagnostics non destructifs. |
 | **9. Agents spécialisés associés** | Security Auditor; Operations Supervisor; Backup Monitor; Incident Triage (rôles candidats). |
 | **10. Données nécessaires** | users, workspaces, workspace_members, roles, permissions, sessions, audit_events, incidents, backups, system_settings. **Entités logiques candidates; à valider.** |
-| **11. Tables et relations concernées** | Tables D1 candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
-| **12. API et intégrations nécessaires** | Cloudflare Workers/D1/R2, journaux et contrôles internes; aucune ressource Cloudflare préexistante modifiée sans accord. |
+| **11. Tables et relations concernées** | Tables Supabase PostgreSQL candidates issues des entités ci-dessus; relations minimales via workspace_id, owner_id, project_id, asset_id ou source_id selon le cas. Migrations non créées à ce stade. |
+| **12. API et intégrations nécessaires** | Cloudflare Workers, Supabase PostgreSQL/Storage, journaux et contrôles internes; aucune ressource Cloudflare préexistante modifiée sans accord. |
 | **13. Dépendances avec les autres modules** | Tous les modules; dépendance de contrôle avec M01, M02, M23, M24. |
 | **14. Workflows entrants et sortants** | Événements système → contrôles de sécurité/état → alertes → diagnostic → action autorisée → preuve. |
 | **15. Écrans et espaces de travail** | /app/admin.; routes indicatives à harmoniser avec le routeur global. |
@@ -2002,7 +2002,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Permissions :** Les recommandations restent consultatives; validation humaine pour les règles éditoriales durables.
 - **Sécurité :** Traçabilité, accès par espace de travail, rétention limitée et suppression des imports selon la politique.
 - **Coûts et quotas :** Calculs statistiques locaux; IA optionnelle selon quotas.
-- **Solutions gratuites et locales envisageables :** Données structurées D1, exports CSV et analyse locale.
+- **Solutions gratuites et locales envisageables :** Données structurées Supabase PostgreSQL, exports CSV et analyse locale.
 - **Conditions d'activation :** Définitions de métriques versionnées; connecteurs en lecture seule testés; provenance conservée.
 - **Critères de validation :** Toute recommandation renvoie aux données source, période, méthode, limites et correction humaine.
 - **Tests attendus :** Normalisation, comparaison de périodes, données manquantes, métriques incompatibles, suppression et révision des conclusions.
@@ -2054,10 +2054,10 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Dépendances avec les autres modules :** M10 Visual; M11 Video Generation; M13 Media Production; M22 Asset & Knowledge; M25 System Administration; M30 Animation; M31 Packaging.
 - **Workflows entrants et sortants :** Import/recherche → provenance → licence → classification → liaison projet/scène → vérification avant export.
 - **Écrans et espaces de travail :** Media Library avec filtres, aperçu, provenance, licence, usages, versions et alertes.
-- **Gestion des erreurs :** Métadonnées manquantes, fichier corrompu, droits inconnus, doublon ou objet R2 absent; bloquer l'usage commercial non vérifié.
+- **Gestion des erreurs :** Métadonnées manquantes, fichier corrompu, droits inconnus, doublon ou objet Supabase Storage absent; bloquer l'usage commercial non vérifié.
 - **Permissions :** Accès par propriétaire/espace; suppression protégée si la ressource est utilisée dans un projet.
 - **Sécurité :** Validation MIME/type/taille, stockage privé, URL temporaire, antivirus/inspection adaptée et journalisation.
-- **Coûts et quotas :** D1 pour métadonnées, R2 selon quotas; coût de stockage surveillé.
+- **Coûts et quotas :** Supabase PostgreSQL pour métadonnées et Supabase Storage pour les objets; quotas, transfert et coûts surveillés.
 - **Solutions gratuites et locales envisageables :** Fichiers locaux et banques ouvertes; attention aux licences par asset.
 - **Conditions d'activation :** Test upload/download, licence par élément, quotas et accès régionaux vérifiés.
 - **Critères de validation :** Chaque asset a identifiant, source, hash, statut de droits, usages et comportement de suppression documentés.
@@ -2167,7 +2167,7 @@ Chaque agent doit avoir : contrat d'entrée/sortie, outils autorisés, limites, 
 
 ## 8. Cartographie des données et règles de provenance
 
-Les tables ci-dessous sont des entités logiques candidates à intégrer au schéma D1 existant après audit, pas des migrations à exécuter immédiatement.
+Les tables ci-dessous sont des entités logiques candidates à intégrer au schéma Supabase PostgreSQL après audit, pas des migrations à exécuter immédiatement.
 
 - `audience_profiles`, `audience_hypotheses`, `audience_questions`
 - `opportunities`, `opportunity_scores`, `score_dimensions`, `creative_briefs`
@@ -2188,9 +2188,9 @@ Règles :
 2. Chaque métrique conserve sa définition, sa période, son fuseau si connu, sa source (`API`, `MANUAL`, `IMPORT`) et son horodatage.
 3. Une donnée manuelle ne doit jamais être présentée comme une donnée API.
 4. Les données absentes ne sont pas remplacées par des zéros inventés.
-5. Les fichiers binaires restent dans R2 ou dans le stockage local contrôlé; D1 conserve les métadonnées et relations.
+5. Les fichiers binaires restent dans Supabase Storage privé ou dans le stockage local contrôlé; Supabase PostgreSQL conserve les métadonnées et relations.
 6. Les migrations sont versionnées, testées et réversibles lorsque cela est possible.
-7. Aucun secret API ne doit être stocké dans D1 ou R2.
+7. Aucun secret API, clé secrète ou `service_role` ne doit être stocké dans Supabase PostgreSQL ou Supabase Storage; les secrets privilégiés restent dans Cloudflare Worker Secrets ou un gestionnaire dédié.
 
 ## 9. Cartographie des intégrations candidates
 
@@ -2255,7 +2255,7 @@ Un module ne passe pas automatiquement au niveau supérieur. La présence d'un �
 
 Cet ordre est une proposition de dépendances; il ne remplace pas les phases déjà définies dans le document maître. Les prérequis techniques du projet doivent être vérifiés avant de commencer.
 
-1. **Fondations et modèle de données** : vérifier D1/R2/Worker, sécurité, jobs, stockage et contrats API.
+1. **Fondations et modèle de données** : vérifier Supabase Auth/PostgreSQL/Storage, Cloudflare Worker, sécurité, jobs, stockage et contrats API.
 2. **M26 Audience Intelligence** et **M27 Viral Content Engine** : produire des briefs fondés sur des sources et hypothèses explicites.
 3. **M28 Retention Engineering** et **M29 Scene Intelligence** : renforcer script, storyboard et structure.
 4. **M31 Thumbnail & Packaging** et **M36 Localization** : préparer des variantes prêtes à diffuser.
@@ -2631,8 +2631,8 @@ Je recommande de conserver les décisions actuelles compatibles avec le projet :
 |---|---|
 | React + TypeScript + Vite | Interface et espaces de travail |
 | Cloudflare Workers | API et logique serveur |
-| Cloudflare D1 | Données relationnelles |
-| Cloudflare R2 | Stockage des médias |
+| Supabase PostgreSQL | Données relationnelles — source de vérité |
+| Supabase Storage | Stockage privé des médias |
 | Cloudflare Queues | Traitements différés si nécessaires |
 | Windows Local Worker | Traitements multimédias locaux |
 | FFmpeg / FFprobe | Montage, conversion et validation |
@@ -2695,10 +2695,10 @@ Il faudra également prévoir :
 
 - Frontend : React + TypeScript + Vite.
 - Backend/API : Cloudflare Workers + Static Assets.
-- Données : Cloudflare D1; fichiers médias/exports : Cloudflare R2.
+- Données : Supabase PostgreSQL; fichiers médias/exports : Supabase Storage privé.
 - Jobs différés : Cloudflare Queues uniquement si un besoin mesuré le justifie.
 - Traitements lourds : Worker Windows local sécurisé, limité au répertoire autorisé; FFmpeg/FFprobe/Faster-Whisper seulement après contrôle d’installation et de performance.
-- Secrets : Cloudflare Worker Secrets; jamais dans D1, R2, navigateur, Git ou logs.
+- Secrets : Cloudflare Worker Secrets ou gestionnaire dédié; aucune clé secrète ni `service_role` dans Supabase DB/Storage, navigateur, Git ou logs.
 - Publication : manuelle en V1.
 - Services externes : statut par fournisseur; la présence au catalogue n’équivaut pas à l’activation.
 - PC de référence : Windows 11, Intel Core 5, 16 Go RAM, iGPU; mode proxy/performance, un job lourd à la fois par défaut.
