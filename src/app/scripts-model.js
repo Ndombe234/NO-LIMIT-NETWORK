@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const SCRIPT_STORAGE_KEY = "nlmn.scripts.v1";
 export const SCRIPT_FORMATS = ["YouTube long", "Short / Reel", "TikTok", "Podcast", "Publicité", "Autre"];
 export const SCRIPT_STATUSES = [
@@ -17,9 +18,7 @@ export function readScripts(storage = globalThis.localStorage) {
 }
 
 export function persistScripts(items, storage = globalThis.localStorage) {
-  if (!storage) return false;
-  try { storage.setItem(SCRIPT_STORAGE_KEY, JSON.stringify(items)); return true; }
-  catch { return false; }
+  return persistTrackedValue(storage, SCRIPT_STORAGE_KEY, items, { title: "Enregistrer les scripts", category: "scripts" });
 }
 
 export function createScript(items, input, now = Date.now(), id = makeId()) {
