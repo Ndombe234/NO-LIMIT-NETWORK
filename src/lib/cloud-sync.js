@@ -417,6 +417,7 @@ export async function hydrateCloudWorkspace(userId) {
   hydrated = false;
   pendingImports = [];
   revisions.clear();
+  syncFailures.clear();
   emitSyncState("loading", "Lecture de l’espace cloud…");
 
   const outbox = readOutbox();
