@@ -24,6 +24,7 @@ import { readProjects } from "./projects-model.js";
 import { readTasks } from "./inbox-model.js";
 import { readScripts } from "./scripts-model.js";
 import { readCalendarItems } from "./calendar-model.js";
+import { listMediaAssets } from "./media-library-model.js";
 import "./media-library.css";
 import "./projects.css";
 import "./command-palette.css";
@@ -57,6 +58,7 @@ export default function AppShell() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mediaSearchResults, setMediaSearchResults] = useState([]);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
   const [helpQuery, setHelpQuery] = useState("");
@@ -113,6 +115,40 @@ export default function AppShell() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  useEffect(() => {
+    const query = search.trim().toLocaleLowerCase("fr");
+    if (!query) {
+      setMediaSearchResults([]);
+      return undefined;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const assets = await listMediaAssets();
+        if (cancelled) return;
+        const matches = assets
+          .filter((asset) => `${asset.name} ${asset.type || ""} ${asset.notes || ""}`.toLocaleLowerCase("fr").includes(query))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          .slice(0, 5)
+          .map((asset) => ({
+            id: `media:${asset.id}`,
+            label: asset.name,
+            detail: `Media · ${asset.type || "Fichier"}`,
+            path: "/library/media-assets",
+            kind: "Media",
+            haystack: `${asset.name} ${asset.type || ""} ${asset.notes || ""}`
+          }));
+        setMediaSearchResults(matches);
+      } catch {
+        if (!cancelled) setMediaSearchResults([]);
+      }
+    }, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [search]);
+
   const route = ROUTES.find((item) => item.path === path) || ROUTES[0];
   const isDashboard = path === "/dashboard";
   const searchResults = useMemo(() => {
@@ -140,10 +176,10 @@ export default function AppShell() {
         haystack: `${item.title} ${item.platform || ""} ${item.notes || ""} ${item.date}`
       }))
     ];
-    return [...localRecords, ...routes].filter((item) =>
+    return [...localRecords, ...mediaSearchResults, ...routes].filter((item) =>
       item.haystack.toLocaleLowerCase("fr").includes(query)
     ).slice(0, 10);
-  }, [search]);
+  }, [search, mediaSearchResults]);
 
   const commandItems = useMemo(() => {
     const actions = [
@@ -210,8 +246,8 @@ export default function AppShell() {
             onKeyDown={(event) => {
               if (event.key === "Enter" && searchResults[0]) navigate(searchResults[0].path);
             }}
-            placeholder="Rechercher un espace ou un outil…"
-            aria-label="Recherche globale des espaces"
+            placeholder="Rechercher dans votre workspace…"
+            aria-label="Recherche globale du workspace"
             aria-expanded={searchOpen}
           />
           <kbd>Ctrl K</kbd>
