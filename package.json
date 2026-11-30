@@ -27,7 +27,8 @@
     "test:claims": "node --test tests/claims-sources-model.test.mjs",
     "test:topics": "node --test tests/topic-explorer-model.test.mjs",
     "test:security:two-user": "node --env-file=.env.test.local tests/security/two-user-isolation.mjs",
-    "test:security:syntax": "node --check tests/security/two-user-isolation.mjs"
+    "test:security:syntax": "node --check tests/security/two-user-isolation.mjs",
+    "test:e2e:auth": "playwright test --config=playwright.auth.config.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
