@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   CLOUD_MODULE_KEYS,
   getCloudSyncState,
+  getPendingCloudWrites,
   getPendingLocalImports,
   isCloudWorkspaceReady,
   scheduleCloudSync
@@ -11,6 +12,7 @@ import {
 test("cloud sync stays inactive when public Supabase configuration is absent", () => {
   assert.equal(isCloudWorkspaceReady(), false);
   assert.deepEqual(getPendingLocalImports(), []);
+  assert.deepEqual(getPendingCloudWrites(), []);
   assert.equal(scheduleCloudSync("nlmn.projects.v1", []), undefined);
   assert.equal(getCloudSyncState().status, "offline");
 });
