@@ -195,7 +195,7 @@ export default function DashboardWorkspace({ onNavigate, settings = {} }) {
               ))}
             </ul>
           ) : <p className="nlmn-dashboard-empty">Aucun traitement récent enregistré.</p>}
-          <p className="nlmn-dashboard-footnote">Suivi actuellement instrumenté : import et suppression des médias locaux. Les autres traitements ne sont pas encore suivis. Historique local limité aux 30 dernières opérations.</p>
+          <p className="nlmn-dashboard-footnote">Suivi actuellement instrumenté : sauvegardes locales des projets, tâches, scripts, calendrier et notifications, ainsi que l’import et la suppression des médias. Les rendus et traitements multimédias avancés ne sont pas encore suivis. Historique local limité aux 30 dernières opérations.</p>
         </section>}
       </div>}
       <div className="nlmn-dashboard-lower">
