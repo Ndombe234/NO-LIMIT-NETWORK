@@ -65,5 +65,5 @@ test("command center shows locally stored priorities, overdue state, and recent 
   await expect(page.locator(".nlmn-dashboard-alert-list")).toContainText("Tâche ajoutée");
   await expect(page.locator(".nlmn-dashboard-alert-list")).toContainText("Ancienne notification");
   await taskRows.nth(0).click();
-  await expect(page).toHaveURL(/\\/inbox$/);
+  await expect(page).toHaveURL(/\/inbox$/);
 });
