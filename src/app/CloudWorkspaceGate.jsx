@@ -93,7 +93,7 @@ export default function CloudWorkspaceGate() {
     setMessage("");
     try {
       if (authMode === "signup") {
-        const { data, error: authError } = await client.auth.signUp({ email: email.trim(), password });
+        const { data, error: authError } = await client.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin } });
         if (authError) throw authError;
         if (data.session) {
           setSession(data.session);
