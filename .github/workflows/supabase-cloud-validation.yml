@@ -30,6 +30,13 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Archive generated npm lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nlmn-generated-package-lock
+          path: package-lock.json
+          if-no-files-found: warn
       - name: Report dependency audit
         shell: bash
         run: |
