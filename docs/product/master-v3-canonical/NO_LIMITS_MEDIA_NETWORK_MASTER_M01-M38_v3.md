@@ -720,7 +720,7 @@ Ce module permettra à NLMN de devenir une véritable application maintenable, e
 
 Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision approuvée (`Texte collé(9).txt`). Les champs techniques marqués **PROPOSITION À CONFIRMER** sont des éléments de conception à valider; ils ne signifient ni qu'une table, un agent, un écran ou une intégration existent déjà.
 
-## M01 — COMMAND CENTER
+### Contrat détaillé — M01 — COMMAND CENTER
 
 ### Fiche source — vision validée
 
@@ -758,7 +758,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M02 — AI CONTROL CENTER
+### Contrat détaillé — M02 — AI CONTROL CENTER
 
 ### Fiche source — vision validée
 
@@ -796,7 +796,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M03 — RESEARCH & INTELLIGENCE ENGINE
+### Contrat détaillé — M03 — RESEARCH & INTELLIGENCE ENGINE
 
 ### Fiche source — vision validée
 
@@ -834,7 +834,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M04 — DISCOVERY INTELLIGENCE
+### Contrat détaillé — M04 — DISCOVERY INTELLIGENCE
 
 ### Fiche source — vision validée
 
@@ -872,7 +872,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M05 — MARKET & AUDIENCE INTELLIGENCE
+### Contrat détaillé — M05 — MARKET & AUDIENCE INTELLIGENCE
 
 ### Fiche source — vision validée
 
@@ -910,7 +910,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M06 — VIRAL & OPPORTUNITY LAB
+### Contrat détaillé — M06 — VIRAL & OPPORTUNITY LAB
 
 ### Fiche source — vision validée
 
@@ -948,7 +948,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M07 — STRATEGY & PLANNING
+### Contrat détaillé — M07 — STRATEGY & PLANNING
 
 ### Fiche source — vision validée
 
@@ -986,7 +986,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M08 — SCRIPT & STORY STUDIO
+### Contrat détaillé — M08 — SCRIPT & STORY STUDIO
 
 ### Fiche source — vision validée
 
@@ -1024,7 +1024,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M09 — CONTENT FACTORY
+### Contrat détaillé — M09 — CONTENT FACTORY
 
 ### Fiche source — vision validée
 
@@ -1062,7 +1062,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M10 — VISUAL INTELLIGENCE & IMAGE STUDIO
+### Contrat détaillé — M10 — VISUAL INTELLIGENCE & IMAGE STUDIO
 
 ### Fiche source — vision validée
 
@@ -1100,7 +1100,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M11 — VIDEO GENERATION ENGINE
+### Contrat détaillé — M11 — VIDEO GENERATION ENGINE
 
 ### Fiche source — vision validée
 
@@ -1138,7 +1138,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M12 — AUDIO & VOICE INTELLIGENCE
+### Contrat détaillé — M12 — AUDIO & VOICE INTELLIGENCE
 
 ### Fiche source — vision validée
 
@@ -1176,7 +1176,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M13 — MEDIA PRODUCTION FACTORY
+### Contrat détaillé — M13 — MEDIA PRODUCTION FACTORY
 
 ### Fiche source — vision validée
 
@@ -1214,7 +1214,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M14 — LOCALIZATION & GLOBAL CONTENT
+### Contrat détaillé — M14 — LOCALIZATION & GLOBAL CONTENT
 
 ### Fiche source — vision validée
 
@@ -1252,7 +1252,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M15 — REPURPOSING ENGINE
+### Contrat détaillé — M15 — REPURPOSING ENGINE
 
 ### Fiche source — vision validée
 
@@ -1290,7 +1290,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M16 — PLATFORM INTELLIGENCE
+### Contrat détaillé — M16 — PLATFORM INTELLIGENCE
 
 ### Fiche source — vision validée
 
@@ -1328,7 +1328,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M17 — DISTRIBUTION & PUBLISHING CENTER
+### Contrat détaillé — M17 — DISTRIBUTION & PUBLISHING CENTER
 
 ### Fiche source — vision validée
 
@@ -1366,7 +1366,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M18 — COMMUNITY & ENGAGEMENT INTELLIGENCE
+### Contrat détaillé — M18 — COMMUNITY & ENGAGEMENT INTELLIGENCE
 
 ### Fiche source — vision validée
 
@@ -1404,7 +1404,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M19 — ANALYTICS & PERFORMANCE INTELLIGENCE
+### Contrat détaillé — M19 — ANALYTICS & PERFORMANCE INTELLIGENCE
 
 ### Fiche source — vision validée
 
@@ -1442,7 +1442,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M20 — GROWTH & OPTIMIZATION ENGINE
+### Contrat détaillé — M20 — GROWTH & OPTIMIZATION ENGINE
 
 ### Fiche source — vision validée
 
@@ -1480,7 +1480,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M21 — BUSINESS & MONETIZATION ENGINE
+### Contrat détaillé — M21 — BUSINESS & MONETIZATION ENGINE
 
 ### Fiche source — vision validée
 
@@ -1518,7 +1518,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M22 — ASSET & KNOWLEDGE MANAGEMENT
+### Contrat détaillé — M22 — ASSET & KNOWLEDGE MANAGEMENT
 
 ### Fiche source — vision validée
 
@@ -1556,7 +1556,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M23 — WORKFLOW & AI AGENT ORCHESTRATOR
+### Contrat détaillé — M23 — WORKFLOW & AI AGENT ORCHESTRATOR
 
 ### Fiche source — vision validée
 
@@ -1594,7 +1594,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M24 — INTEGRATION & EXTENSION HUB
+### Contrat détaillé — M24 — INTEGRATION & EXTENSION HUB
 
 ### Fiche source — vision validée
 
@@ -1632,7 +1632,7 @@ Chaque module ci-dessous conserve d'abord la fiche fonctionnelle de la vision ap
 
 ---
 
-## M25 — SYSTEM ADMINISTRATION, SECURITY & OPERATIONS
+### Contrat détaillé — M25 — SYSTEM ADMINISTRATION, SECURITY & OPERATIONS
 
 ### Fiche source — vision validée
 
@@ -1730,7 +1730,7 @@ La viralité n'est jamais garantie. Tout score de potentiel est une heuristique 
 Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions de spécification demandées dans la vision initiale. Les API et outils cités sont des candidats, pas des intégrations réputées actives.
 
 
-## M26 — AUDIENCE INTELLIGENCE ENGINE
+### Contrat détaillé — M26 — AUDIENCE INTELLIGENCE ENGINE
 **Mission :** Comprendre les audiences et leurs intérêts observables afin d'aider à choisir des sujets, des angles et des formats pertinents, sans inférer de caractéristiques sensibles ni prétendre connaître les intentions privées des personnes.
 - **Identifiant unique :** M26
 - **Nom officiel :** AUDIENCE INTELLIGENCE ENGINE
@@ -1758,7 +1758,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; aucun connecteur réputé actif.
 
 
-## M27 — VIRAL CONTENT ENGINE
+### Contrat détaillé — M27 — VIRAL CONTENT ENGINE
 **Mission :** Orchestrer l'identification et l'évaluation d'opportunités de contenus vidéo à fort potentiel d'intérêt et de partage, avec une méthode transparente et sans promesse de viralité.
 - **Identifiant unique :** M27
 - **Nom officiel :** VIRAL CONTENT ENGINE
@@ -1786,7 +1786,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; score heuristique, non prédictif.
 
 
-## M28 — RETENTION ENGINEERING
+### Contrat détaillé — M28 — RETENTION ENGINEERING
 **Mission :** Améliorer la clarté, la progression narrative et le rythme d'une vidéo en repérant les passages susceptibles de perdre l'attention, sans utiliser de manipulation trompeuse.
 - **Identifiant unique :** M28
 - **Nom officiel :** RETENTION ENGINEERING
@@ -1814,7 +1814,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; estimation éditoriale, pas mesure de rétention.
 
 
-## M29 — SCENE INTELLIGENCE ENGINE
+### Contrat détaillé — M29 — SCENE INTELLIGENCE ENGINE
 **Mission :** Transformer scripts et concepts en plans de scènes audiovisuels exécutables et maintenir la cohérence entre narration, visuels, son, durée et ressources.
 - **Identifiant unique :** M29
 - **Nom officiel :** SCENE INTELLIGENCE ENGINE
@@ -1842,7 +1842,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-## M30 — ANIMATION & MOTION STUDIO
+### Contrat détaillé — M30 — ANIMATION & MOTION STUDIO
 **Mission :** Créer ou assembler des animations, motion graphics, visualizers et séquences graphiques pour enrichir les vidéos, dans les limites du matériel et des licences disponibles.
 - **Identifiant unique :** M30
 - **Nom officiel :** ANIMATION & MOTION STUDIO
@@ -1870,7 +1870,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; dépend fortement du matériel et des outils installés.
 
 
-## M31 — THUMBNAIL & CONTENT PACKAGING STUDIO
+### Contrat détaillé — M31 — THUMBNAIL & CONTENT PACKAGING STUDIO
 **Mission :** Optimiser la présentation d'un contenu avant sa diffusion grâce aux miniatures, titres, descriptions et éléments de marque cohérents et honnêtes.
 - **Identifiant unique :** M31
 - **Nom officiel :** THUMBNAIL & CONTENT PACKAGING STUDIO
@@ -1898,7 +1898,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-## M32 — CONTENT SERIES UNIVERSE
+### Contrat détaillé — M32 — CONTENT SERIES UNIVERSE
 **Mission :** Développer des séries, franchises éditoriales et univers cohérents avec épisodes, personnages, thèmes, continuité et calendrier de production.
 - **Identifiant unique :** M32
 - **Nom officiel :** CONTENT SERIES UNIVERSE
@@ -1926,7 +1926,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-## M33 — AUDIENCE GROWTH ENGINE
+### Contrat détaillé — M33 — AUDIENCE GROWTH ENGINE
 **Mission :** Aider à développer une audience durable par une stratégie éditoriale cohérente, une cadence réaliste, des séries, une identité reconnaissable et des appels à l'action non trompeurs.
 - **Identifiant unique :** M33
 - **Nom officiel :** AUDIENCE GROWTH ENGINE
@@ -1954,7 +1954,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; aucun résultat de croissance garanti.
 
 
-## M34 — CREATIVE EXPERIMENTATION ENGINE
+### Contrat détaillé — M34 — CREATIVE EXPERIMENTATION ENGINE
 **Mission :** Organiser des expérimentations contrôlées sur les éléments créatifs afin d'apprendre ce qui fonctionne dans un contexte précis.
 - **Identifiant unique :** M34
 - **Nom officiel :** CREATIVE EXPERIMENTATION ENGINE
@@ -1982,7 +1982,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-## M35 — CONTENT LEARNING INTELLIGENCE
+### Contrat détaillé — M35 — CONTENT LEARNING INTELLIGENCE
 **Mission :** Transformer les résultats réels et les retours éditoriaux en enseignements réutilisables pour les projets futurs, sans prétendre entraîner automatiquement un modèle propriétaire.
 - **Identifiant unique :** M35
 - **Nom officiel :** CONTENT LEARNING INTELLIGENCE
@@ -2010,7 +2010,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-## M36 — LOCALIZATION & CULTURAL ADAPTATION ENGINE
+### Contrat détaillé — M36 — LOCALIZATION & CULTURAL ADAPTATION ENGINE
 **Mission :** Adapter un contenu à plusieurs langues, régions et contextes culturels sans se limiter à une traduction littérale et sans déformer les faits.
 - **Identifiant unique :** M36
 - **Nom officiel :** LOCALIZATION & CULTURAL ADAPTATION ENGINE
@@ -2038,7 +2038,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-## M37 — CREATIVE ASSET INTELLIGENCE
+### Contrat détaillé — M37 — CREATIVE ASSET INTELLIGENCE
 **Mission :** Centraliser, retrouver, qualifier et réutiliser les ressources créatives en conservant leur provenance, leurs droits, leur version et leur lien avec les productions.
 - **Identifiant unique :** M37
 - **Nom officiel :** CREATIVE ASSET INTELLIGENCE
@@ -2066,7 +2066,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-## M38 — DISTRIBUTION INTELLIGENCE ENGINE
+### Contrat détaillé — M38 — DISTRIBUTION INTELLIGENCE ENGINE
 **Mission :** Préparer une stratégie de diffusion par plateforme et produire des packs adaptés, tout en maintenant la publication manuelle dans la première version.
 - **Identifiant unique :** M38
 - **Nom officiel :** DISTRIBUTION INTELLIGENCE ENGINE
