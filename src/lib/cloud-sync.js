@@ -438,6 +438,7 @@ export async function hydrateCloudWorkspace(userId) {
   const remoteConflictBackup = {};
   const actions = [];
   const retryModules = [];
+  const conflictModules = [];
   let hasConflict = false;
 
   for (const [storageKey, moduleKey] of Object.entries(MODULES)) {
@@ -450,6 +451,7 @@ export async function hydrateCloudWorkspace(userId) {
       const expectedRevision = Number(pending.expectedRevision) || 0;
       if (currentRevision !== expectedRevision) {
         hasConflict = true;
+        conflictModules.push(moduleKey);
         if (hasContent(localValue) && JSON.stringify(localValue) !== JSON.stringify(pending.payload)) {
           localBackup[storageKey] = localValue;
         }
@@ -503,10 +505,20 @@ export async function hydrateCloudWorkspace(userId) {
   }
 
   if (pendingImports.length) {
-    emitSyncState(
-      "migration-required",
-      pendingImports.length + " module(s) local(aux) attendent une validation d’import."
-    );
+    if (hasConflict) {
+      for (const moduleKey of conflictModules) {
+        emitSyncState(
+          "conflict",
+          "Conflit pour " + moduleKey + ". Les deux versions sont archivées; choisis explicitement laquelle conserver.",
+          moduleKey
+        );
+      }
+    } else {
+      emitSyncState(
+        "migration-required",
+        pendingImports.length + " module(s) local(aux) attendent une validation d’import."
+      );
+    }
     return {
       pendingImports: getPendingLocalImports(),
       remoteDocuments: remoteDocuments.size,
@@ -516,10 +528,13 @@ export async function hydrateCloudWorkspace(userId) {
 
   hydrated = true;
   if (hasConflict) {
-    emitSyncState(
-      "conflict",
-      "Certaines données locales et distantes ont divergé. Les deux versions sont archivées; aucune n’a été écrasée."
-    );
+    for (const moduleKey of conflictModules) {
+      emitSyncState(
+        "conflict",
+        "Conflit pour " + moduleKey + ". Les deux versions sont archivées; choisis explicitement laquelle conserver.",
+        moduleKey
+      );
+    }
   } else if (retryModules.length) {
     emitSyncState("syncing", "Reprise des sauvegardes cloud en attente…");
   } else {
