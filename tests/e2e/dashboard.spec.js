@@ -225,3 +225,46 @@ test("Command Center panel preferences are saved and restored locally", async ({
   await page.getByRole("checkbox", { name: "Afficher l'état des connexions" }).check();
   await expect(page.getByTestId("dashboard-connections")).toBeVisible();
 });
+
+
+test("full user journey creates local work, adds media, and verifies it in Command Center", async ({ page }) => {
+  await page.goto("/dashboard");
+
+  await page.getByRole("button", { name: "Projects", exact: true }).click();
+  await page.getByRole("button", { name: "Nouveau projet" }).click();
+  await page.getByLabel("Nom du projet").fill("NLMN parcours utilisateur");
+  await page.getByLabel("Description").fill("Projet créé pendant le parcours de validation M01.");
+  await page.getByRole("button", { name: "Créer le projet" }).click();
+  await expect(page.getByRole("heading", { name: "NLMN parcours utilisateur" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Inbox / tâches récentes", exact: true }).click();
+  await page.getByRole("button", { name: "Nouvelle tâche" }).click();
+  await page.getByLabel("Titre").fill("Vérifier le pack de publication");
+  await page.getByLabel("Description").fill("Contrôle final du parcours utilisateur.");
+  await page.getByLabel("Priorité").selectOption("high");
+  await page.getByRole("button", { name: "Créer la tâche" }).click();
+  await expect(page.getByRole("button", { name: "Vérifier le pack de publication", exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Media Assets", exact: true }).click();
+  await page.locator('input[aria-label="Sélectionner des fichiers médias"]').setInputFiles({
+    name: "nlmn-parcours-validation.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p8sAAAAASUVORK5CYII=", "base64")
+  });
+  await expect(page.getByText("nlmn-parcours-validation.png")).toBeVisible();
+
+  await page.getByRole("button", { name: "Dashboard", exact: true }).click();
+  await expect(page.getByTestId("dashboard-workspace")).toBeVisible();
+  await expect(page.locator(".nlmn-dashboard-metric").nth(0)).toContainText("1");
+  await expect(page.locator(".nlmn-dashboard-metric").nth(1)).toContainText("1");
+  await expect(page.locator(".nlmn-dashboard-metric").nth(4)).toContainText("1");
+  await expect(page.locator(".nlmn-dashboard-task-list")).toContainText("Vérifier le pack de publication");
+
+  const search = page.getByRole("textbox", { name: "Recherche globale du workspace" });
+  await search.fill("NLMN parcours utilisateur");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("NLMN parcours utilisateur");
+  await search.fill("Vérifier le pack de publication");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Vérifier le pack de publication");
+  await search.fill("nlmn-parcours-validation");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("nlmn-parcours-validation.png");
+});
