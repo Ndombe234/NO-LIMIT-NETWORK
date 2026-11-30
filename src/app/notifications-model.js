@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const NOTIFICATIONS_KEY = "nlmn.notifications.v1";
 const makeId = () => globalThis.crypto?.randomUUID?.() || `notice-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
 export function readNotifications(storage = globalThis.localStorage) {
@@ -5,7 +6,7 @@ export function readNotifications(storage = globalThis.localStorage) {
   catch { return []; }
 }
 export function persistNotifications(items, storage = globalThis.localStorage) {
-  try { if (!storage) return false; storage.setItem(NOTIFICATIONS_KEY, JSON.stringify(items.slice(0,100))); return true; } catch { return false; }
+  return persistTrackedValue(storage, NOTIFICATIONS_KEY, items.slice(0, 100), { title: "Enregistrer les notifications", category: "notifications" });
 }
 export function addNotification(items, input, now = Date.now(), id = makeId()) {
   const title = String(input.title || "").trim(); if (!title) throw new Error("Le titre de la notification est obligatoire.");
