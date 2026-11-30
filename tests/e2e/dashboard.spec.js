@@ -121,6 +121,27 @@ test("global workspace search finds actual local projects, tasks, scripts, and p
     localStorage.setItem("nlmn.content-calendar.v1", JSON.stringify([
       { id: "search-calendar", title: "Publication bande-annonce", date: "2026-12-05", platform: "YouTube", status: "scheduled", notes: "Teaser documentaire" }
     ]));
+    localStorage.setItem("nlmn.notifications.v1", JSON.stringify([
+      { id: "search-notification", title: "Alerte planning", message: "Vérifier la date de diffusion", createdAt: 3, read: false }
+    ]));
+    localStorage.setItem("nlmn.trend-radar.v1", JSON.stringify([
+      { id: "search-trend", topic: "Formats éducatifs océans", platform: "YouTube", evidence: "Progression observée manuellement" }
+    ]));
+    localStorage.setItem("nlmn.topic-explorer.v1", JSON.stringify([
+      { id: "search-topic", title: "Biodiversité marine", description: "Recherche sur les récifs" }
+    ]));
+    localStorage.setItem("nlmn.claims-sources.v1", JSON.stringify([
+      { id: "search-claim", claim: "Les océans régulent le climat", sources: [{ title: "Rapport scientifique", publisher: "Institut", excerpt: "Résumé des observations" }] }
+    ]));
+    localStorage.setItem("nlmn.campaigns.v1", JSON.stringify([
+      { id: "search-campaign", title: "Campagne bleue", objective: "Sensibiliser au littoral", content: [{ title: "Capsule sur les mangroves" }] }
+    ]));
+    localStorage.setItem("nlmn.production-briefs.v1", JSON.stringify([
+      { id: "search-brief", title: "Brief série marine", deliverables: "Trois épisodes" }
+    ]));
+    localStorage.setItem("nlmn.storyboards.v1", JSON.stringify([
+      { id: "search-storyboard", title: "Storyboard des récifs", scenes: [{ title: "Plongée initiale", narration: "Découverte du récif" }] }
+    ]));
   });
   await page.reload();
 
@@ -140,6 +161,22 @@ test("global workspace search finds actual local projects, tasks, scripts, and p
 
   await search.fill("bande-annonce");
   await expect(page.locator(".nlmn-search-popover")).toContainText("Publication · YouTube");
+
+  await search.fill("planning");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Alerte planning");
+
+  await search.fill("éducatifs");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Formats éducatifs océans");
+  await search.fill("biodiversité");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Biodiversité marine");
+  await search.fill("régulent le climat");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Les océans régulent le climat");
+  await search.fill("Campagne bleue");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Campaign Factory");
+  await search.fill("Trois épisodes");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Brief série marine");
+  await search.fill("Plongée initiale");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Storyboard des récifs");
 });
 
 
