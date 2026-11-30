@@ -39,3 +39,31 @@ test("dashboard aggregates real local workspace records without inventing platfo
   await page.locator(".nlmn-dashboard-metric").nth(0).click();
   await expect(page).toHaveURL(/\/projects$/);
 });
+
+test("command center shows locally stored priorities, overdue state, and recent alerts", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.evaluate(() => {
+    localStorage.setItem("nlmn.workspace-settings.v1", JSON.stringify({ language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: false }));
+    localStorage.setItem("nlmn.inbox.v1", JSON.stringify([
+      { id: "urgent", title: "Finaliser le montage", status: "doing", priority: "high", dueDate: "2020-01-01", updatedAt: 3 },
+      { id: "normal", title: "Préparer la description", status: "todo", priority: "normal", dueDate: "2099-12-31", updatedAt: 2 },
+      { id: "done", title: "Tâche terminée", status: "done", priority: "high", dueDate: "2020-01-01", updatedAt: 4 }
+    ]));
+    localStorage.setItem("nlmn.notifications.v1", JSON.stringify([
+      { id: "new-alert", title: "Tâche ajoutée", message: "Finaliser le montage", createdAt: 200, read: false },
+      { id: "old-alert", title: "Ancienne notification", message: "Archive", createdAt: 100, read: true }
+    ]));
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Priorités à traiter" })).toBeVisible();
+  const taskRows = page.locator(".nlmn-dashboard-task");
+  await expect(taskRows).toHaveCount(2);
+  await expect(taskRows.nth(0)).toContainText("Finaliser le montage");
+  await expect(taskRows.nth(0)).toContainText("En retard");
+  await expect(taskRows.nth(1)).toContainText("Préparer la description");
+  await expect(page.getByRole("heading", { name: "Alertes récentes" })).toBeVisible();
+  await expect(page.locator(".nlmn-dashboard-alert-list")).toContainText("Tâche ajoutée");
+  await expect(page.locator(".nlmn-dashboard-alert-list")).toContainText("Ancienne notification");
+  await taskRows.nth(0).click();
+  await expect(page).toHaveURL(/\\/inbox$/);
+});
