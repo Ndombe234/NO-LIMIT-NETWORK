@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AudioLines, FileImage, FileVideo, FolderOpen, Search, Trash2, Upload, X } from "lucide-react";
 import { deleteMediaAsset, filterMedia, formatBytes, listMediaAssets, mediaKind, saveMediaAsset } from "./media-library-model.js";
+import { finishOperation, startOperation } from "./operations-model.js";
 import "./media-library.css";
 
 export default function MediaLibraryWorkspace() {
@@ -52,11 +53,17 @@ export default function MediaLibraryWorkspace() {
     let added = 0;
     const failures = [];
     for (const file of files) {
+      let operation = null;
       try {
+        operation = startOperation({ title: "Importer · " + file.name, category: "media" });
         await saveMediaAsset(file, notes);
         added += 1;
+        if (operation) finishOperation(operation.id, "succeeded", "Fichier ajouté à IndexedDB local.");
       } catch (err) {
-        failures.push(file.name + ": " + err.message);
+        const message = err.message || "Échec de l'import.";
+        const blocked = /format non pris en charge|fichier est vide|dépasse la limite/i.test(message);
+        if (operation) finishOperation(operation.id, blocked ? "blocked" : "failed", message);
+        failures.push(file.name + ": " + message);
       }
     }
     await refresh();
@@ -69,13 +76,18 @@ export default function MediaLibraryWorkspace() {
 
   async function removeAsset(asset) {
     if (!window.confirm("Supprimer « " + asset.name + " » de cette bibliothèque locale ?")) return;
+    let operation = null;
     try {
+      operation = startOperation({ title: "Supprimer · " + asset.name, category: "media" });
       await deleteMediaAsset(asset.id);
+      if (operation) finishOperation(operation.id, "succeeded", "Fichier retiré d’IndexedDB local.");
       await refresh();
       setMessage("Fichier supprimé de la bibliothèque locale.");
       setError("");
     } catch (err) {
-      setError(err.message || "La suppression a échoué.");
+      const message = err.message || "La suppression a échoué.";
+      if (operation) finishOperation(operation.id, "failed", message);
+      setError(message);
     }
   }
 
