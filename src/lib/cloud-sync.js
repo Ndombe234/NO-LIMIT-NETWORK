@@ -70,7 +70,7 @@ function hasContent(value) {
 function payloadPreview(value, limit = 1600) {
   const serialized = JSON.stringify(value, null, 2) ?? "null";
   return {
-    text: serialized.length > limit ? serialized.slice(0, limit) + "\\n… (aperçu tronqué)" : serialized,
+    text: serialized.length > limit ? serialized.slice(0, limit) + "\n… (aperçu tronqué)" : serialized,
     truncated: serialized.length > limit
   };
 }
