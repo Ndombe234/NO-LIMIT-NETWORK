@@ -67,3 +67,29 @@ test("command center shows locally stored priorities, overdue state, and recent 
   await taskRows.nth(0).click();
   await expect(page).toHaveURL(/\/inbox$/);
 });
+
+test("global workspace search opens the matching route with keyboard navigation", async ({ page }) => {
+  await page.goto("/dashboard");
+  const search = page.getByRole("textbox", { name: "Recherche globale des espaces" });
+  await page.keyboard.press("Control+k");
+  await expect(search).toBeFocused();
+  await search.fill("Campaign Factory");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Campaign Factory");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\\/factory\\/campaign-factory$/);
+  await expect(page.getByRole("heading", { name: "Campaign Factory" })).toBeVisible();
+});
+
+test("command center presents honest empty states when no local tasks or alerts exist", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.evaluate(() => {
+    localStorage.setItem("nlmn.workspace-settings.v1", JSON.stringify({ language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: false }));
+    localStorage.setItem("nlmn.inbox.v1", JSON.stringify([]));
+    localStorage.setItem("nlmn.notifications.v1", JSON.stringify([]));
+  });
+  await page.reload();
+  await expect(page.getByText("Aucune tâche ouverte.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Aucune notification locale pour le moment.", { exact: false })).toBeVisible();
+  await expect(page.locator(".nlmn-dashboard-task")).toHaveCount(0);
+  await expect(page.locator(".nlmn-dashboard-alert-list")).toHaveCount(0);
+});
