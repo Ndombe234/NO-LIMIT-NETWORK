@@ -3,7 +3,14 @@ export const OPERATION_STATUSES = ["running", "succeeded", "failed", "blocked"];
 export const MAX_OPERATION_RECORDS = 30;
 
 function safeText(value, limit = 180) {
-  return String(value ?? "").replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, limit);
+  return Array.from(String(value ?? ""))
+    .filter((character) => {
+      const code = character.charCodeAt(0);
+      return code > 0x1f && code !== 0x7f;
+    })
+    .join(" ")
+    .trim()
+    .slice(0, limit);
 }
 
 function announce() {
