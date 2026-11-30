@@ -158,8 +158,8 @@ Windows Local Worker (facultatif, sécurisé)
 
 ### Cloudflare Workers
 - Exposer les routes API.
-- Authentifier les sessions.
-- Appliquer les autorisations côté serveur.
+- Valider les jetons Supabase Auth.
+- Appliquer les autorisations côté serveur et préserver les politiques RLS.
 - Valider et normaliser les entrées.
 - Communiquer avec Supabase via l'identité de l'utilisateur et les politiques RLS, avec Queues et les fournisseurs autorisés. Les opérations privilégiées restent exclusivement côté serveur et sont limitées au besoin.
 - Limiter le débit, la taille des requêtes et les coûts.
@@ -221,19 +221,17 @@ Les objets doivent être privés par défaut. Les politiques Storage doivent vé
 - CI/build/tests avant déploiement.
 - Ne pas écraser le dépôt sans audit.
 
-## 2.3 Authentification et sécurité de zéro
+## 2.3 Authentification et sécurité avec Supabase
 
-L'authentification doit être conçue et implémentée côté serveur, sans Firebase :
-- Inscription/connexion si nécessaire au périmètre de l'application.
-- Hashage de mots de passe avec algorithme moderne et paramètres sûrs, jamais stockage en clair.
-- Sessions aléatoires, cookies `HttpOnly`, `Secure` en production, `SameSite` approprié.
-- Rotation et révocation de session.
-- Protection CSRF selon le modèle retenu.
-- Limitation des tentatives et mécanisme anti-abus.
-- Réinitialisation sécurisée du mot de passe seulement après conception du flux de récupération.
-- Permissions vérifiées à chaque route API.
-- Tests négatifs : accès anonyme, identifiant d'un autre utilisateur, session expirée, rôle insuffisant.
-- Ne pas créer de système d'authentification artisanal fragile sous prétexte de « construire de zéro » : utiliser des primitives cryptographiques éprouvées et des bibliothèques maintenues après vérification.
+Supabase Auth est l'autorité d'identité et de session pour NLMN; aucun système de mot de passe ou de session artisanal ne doit être créé en parallèle :
+- Inscription, connexion, confirmation e-mail, récupération et déconnexion via les flux Supabase Auth configurés.
+- Utiliser les jetons de session Supabase et leur cycle de vie documenté; ne jamais exposer de clé `service_role` dans le navigateur.
+- Appliquer RLS sur chaque table accessible via l'API; vérifier l'identité et les droits sur chaque opération.
+- Les Workers Cloudflare valident les jetons et les autorisations avant toute action privilégiée; ne pas faire confiance à un identifiant de propriétaire envoyé par le client.
+- Protection contre les abus, limites de débit et validation stricte des entrées.
+- Les URLs de redirection Auth doivent être explicitement autorisées pour les previews et la production.
+- Tests négatifs : accès anonyme, identifiant d'un autre utilisateur, session expirée, rôle insuffisant et accès Storage au dossier d'un autre utilisateur.
+- Ne pas créer un second système de sessions ou un stockage local présenté comme authentification.
 
 ## 2.4 Supabase PostgreSQL — modèle de données initial à concevoir
 
@@ -480,7 +478,7 @@ Le découpage ci-dessous est l'ordre de construction. Chaque module sera traité
 - Réponses JSON cohérentes.
 - Versionnement `/api/v1`.
 
-### Module 2.2 — Base D1
+### Module 2.2 — Base Supabase PostgreSQL
 - Création de la base après confirmation du périmètre Cloudflare.
 - Migrations versionnées.
 - Schéma initial.
