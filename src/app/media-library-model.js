@@ -1,7 +1,11 @@
+import { getSupabaseClient } from "../lib/supabase.js";
+import { isCloudWorkspaceReady } from "../lib/cloud-sync.js";
+
 export const MEDIA_DB_NAME = "nlmn-media-library";
 export const MEDIA_STORE_NAME = "assets";
 export const MAX_MEDIA_BYTES = 100 * 1024 * 1024;
 export const ALLOWED_MEDIA_TYPES = ["image/", "video/", "audio/"];
+const MEDIA_BUCKET = "nlmn-media";
 
 export function validateMediaFile(file) {
   if (!file || typeof file.name !== "string") throw new Error("Fichier invalide.");
@@ -69,12 +73,106 @@ async function withStore(mode, action) {
   }
 }
 
-export async function listMediaAssets() {
+async function listLocalMediaAssets() {
   return withStore("readonly", (store) => store.getAll());
+}
+
+async function currentCloudUser(supabase) {
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  if (!data?.user) throw new Error("La session Supabase a expiré. Reconnecte-toi.");
+  return data.user;
+}
+
+async function listCloudMediaAssets(supabase) {
+  const { data, error } = await supabase
+    .from("workspace_media_assets")
+    .select("id,object_path,file_name,mime_type,byte_size,notes,created_at")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+
+  return Promise.all((data || []).map(async (asset) => {
+    const { data: signed, error: signedError } = await supabase.storage
+      .from(MEDIA_BUCKET)
+      .createSignedUrl(asset.object_path, 600);
+    if (signedError) throw signedError;
+    return {
+      id: asset.id,
+      name: asset.file_name,
+      type: asset.mime_type,
+      size: Number(asset.byte_size),
+      notes: asset.notes || "",
+      createdAt: Date.parse(asset.created_at) || Date.now(),
+      previewUrl: signed.signedUrl,
+      objectPath: asset.object_path,
+      storageKind: "supabase"
+    };
+  }));
+}
+
+export async function listMediaAssets() {
+  const supabase = getSupabaseClient();
+  if (supabase && isCloudWorkspaceReady()) {
+    const cloudAssets = await listCloudMediaAssets(supabase);
+    let localAssets = [];
+    try {
+      localAssets = (await listLocalMediaAssets()).map((asset) => ({ ...asset, storageKind: "indexeddb" }));
+    } catch {
+      // Cloud files remain usable even when the browser's legacy media database is unavailable.
+    }
+    return [...cloudAssets, ...localAssets].sort((a, b) => b.createdAt - a.createdAt);
+  }
+  return listLocalMediaAssets();
 }
 
 export async function saveMediaAsset(file, notes = "") {
   validateMediaFile(file);
+  const supabase = getSupabaseClient();
+
+  if (supabase && isCloudWorkspaceReady()) {
+    const user = await currentCloudUser(supabase);
+    const id = globalThis.crypto?.randomUUID?.() || "asset-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 140) || "media";
+    const objectPath = user.id + "/" + id + "/" + safeName;
+
+    const { error: uploadError } = await supabase.storage
+      .from(MEDIA_BUCKET)
+      .upload(objectPath, file, { contentType: file.type, upsert: false, cacheControl: "3600" });
+    if (uploadError) throw uploadError;
+
+    const { error: metadataError } = await supabase.from("workspace_media_assets").insert({
+      id,
+      owner_id: user.id,
+      object_path: objectPath,
+      file_name: file.name,
+      mime_type: file.type,
+      byte_size: file.size,
+      notes: String(notes).slice(0, 300)
+    });
+
+    if (metadataError) {
+      await supabase.storage.from(MEDIA_BUCKET).remove([objectPath]);
+      throw metadataError;
+    }
+
+    const { data: signed, error: signedError } = await supabase.storage
+      .from(MEDIA_BUCKET)
+      .createSignedUrl(objectPath, 600);
+    if (signedError) throw signedError;
+
+    return {
+      id,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      notes: String(notes).slice(0, 300),
+      createdAt: Date.now(),
+      previewUrl: signed.signedUrl,
+      objectPath,
+      storageKind: "supabase"
+    };
+  }
+
   const asset = {
     id: globalThis.crypto?.randomUUID?.() || "asset-" + Date.now() + "-" + Math.random().toString(16).slice(2),
     name: file.name,
@@ -82,16 +180,52 @@ export async function saveMediaAsset(file, notes = "") {
     size: file.size,
     createdAt: Date.now(),
     notes: String(notes).slice(0, 300),
-    blob: file
+    blob: file,
+    storageKind: "indexeddb"
   };
   await withStore("readwrite", (store) => store.add(asset));
   return { ...asset, blob: undefined };
 }
 
 export async function deleteMediaAsset(id) {
+  const supabase = getSupabaseClient();
+  if (supabase && isCloudWorkspaceReady()) {
+    const { data: asset, error: readError } = await supabase
+      .from("workspace_media_assets")
+      .select("object_path")
+      .eq("id", id)
+      .maybeSingle();
+    if (readError) throw readError;
+
+    if (asset) {
+      const { error: storageError } = await supabase.storage.from(MEDIA_BUCKET).remove([asset.object_path]);
+      if (storageError) throw storageError;
+      const { error: metadataError } = await supabase
+        .from("workspace_media_assets")
+        .delete()
+        .eq("id", id);
+      if (metadataError) throw metadataError;
+      return true;
+    }
+  }
+
   return withStore("readwrite", (store) => store.delete(id));
 }
 
 export async function readMediaBlob(id) {
+  const supabase = getSupabaseClient();
+  if (supabase && isCloudWorkspaceReady()) {
+    const { data: asset, error: readError } = await supabase
+      .from("workspace_media_assets")
+      .select("object_path,file_name,mime_type")
+      .eq("id", id)
+      .maybeSingle();
+    if (readError) throw readError;
+    if (asset) {
+      const { data, error } = await supabase.storage.from(MEDIA_BUCKET).download(asset.object_path);
+      if (error) throw error;
+      return { id, name: asset.file_name, type: asset.mime_type, blob: data, storageKind: "supabase" };
+    }
+  }
   return withStore("readonly", (store) => store.get(id));
 }
