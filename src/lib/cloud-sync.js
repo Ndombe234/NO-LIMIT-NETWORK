@@ -67,6 +67,14 @@ function hasContent(value) {
   return value !== null && value !== undefined && value !== "";
 }
 
+function payloadPreview(value, limit = 1600) {
+  const serialized = JSON.stringify(value, null, 2) ?? "null";
+  return {
+    text: serialized.length > limit ? serialized.slice(0, limit) + "\\n… (aperçu tronqué)" : serialized,
+    truncated: serialized.length > limit
+  };
+}
+
 function errorText(error) {
   const text = String(error?.message || error || "Erreur inconnue");
   return text.length > 240 ? text.slice(0, 237) + "..." : text;
@@ -245,7 +253,10 @@ export function getCloudConflicts() {
 
     return Object.entries(backup.modules).map(([moduleKey, remote]) => {
       const pending = outbox.documents[moduleKey];
-      const storageKey = LOCAL_KEYS[moduleKey];
+      const localPreview = payloadPreview(pending?.payload ?? null);
+      const remotePreview = remote?.deleted
+        ? { text: "Document supprimé dans Supabase.", truncated: false }
+        : payloadPreview(remote?.payload ?? null);
       return {
         moduleKey,
         label: moduleKey.replaceAll("_", " "),
@@ -258,9 +269,12 @@ export function getCloudConflicts() {
         remoteRevision: Number(remote?.revision) || 0,
         remoteUpdatedAt: remote?.updatedAt || null,
         remoteDeleted: Boolean(remote?.deleted),
+        localPreview: localPreview.text,
+        remotePreview: remotePreview.text,
+        previewTruncated: localPreview.truncated || remotePreview.truncated,
         hasLocalVersion: Boolean(pending),
         hasRemoteVersion: Boolean(remote && !remote.deleted),
-        hasStorageKey: Boolean(storageKey)
+        hasStorageKey: Boolean(LOCAL_KEYS[moduleKey])
       };
     }).filter((entry) => entry.hasLocalVersion);
   } catch {
