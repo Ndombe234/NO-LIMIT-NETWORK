@@ -75,6 +75,13 @@ export async function hydrateCloudWorkspace(userId) {
   const supabase = getSupabaseClient();
   if (!supabase || !userId) throw new Error("Configuration Supabase ou compte utilisateur manquant.");
 
+  const previousOwner = window.localStorage.getItem("nlmn.cloud-user-id.v1");
+  if (previousOwner && previousOwner !== userId) {
+    const message = "Ce navigateur est déjà associé à un autre compte NLMN. Les données locales sont protégées ; utilise le compte initial ou un profil de navigateur distinct pour éviter tout mélange entre comptes.";
+    emitSyncState("error", message);
+    throw new Error(message);
+  }
+
   activeUserId = userId;
   hydrated = false;
   pendingImports = [];
@@ -91,10 +98,15 @@ export async function hydrateCloudWorkspace(userId) {
   }
 
   const remoteDocuments = new Map((data || []).map((row) => [row.module_key, row]));
+  const localBackup = {};
 
   for (const [storageKey, moduleKey] of Object.entries(MODULES)) {
     const remote = remoteDocuments.get(moduleKey);
     if (remote) {
+      const localValue = parseLocalValue(storageKey);
+      if (hasContent(localValue) && JSON.stringify(localValue) !== JSON.stringify(remote.payload)) {
+        localBackup[storageKey] = localValue;
+      }
       window.localStorage.setItem(storageKey, JSON.stringify(remote.payload));
       revisions.set(moduleKey, Number(remote.revision));
       continue;
@@ -108,6 +120,14 @@ export async function hydrateCloudWorkspace(userId) {
     }
   }
 
+  if (Object.keys(localBackup).length) {
+    window.localStorage.setItem("nlmn.pre-cloud-local-backup.v1", JSON.stringify({
+      userId,
+      savedAt: new Date().toISOString(),
+      modules: localBackup
+    }));
+  }
+
   if (pendingImports.length) {
     emitSyncState(
       "migration-required",
@@ -117,6 +137,7 @@ export async function hydrateCloudWorkspace(userId) {
   }
 
   hydrated = true;
+  window.localStorage.setItem("nlmn.cloud-user-id.v1", userId);
   emitSyncState("connected", "Espace cloud synchronisé.");
   return { pendingImports: [], remoteDocuments: remoteDocuments.size };
 }
@@ -153,6 +174,7 @@ export async function importPendingLocalData() {
 
   pendingImports = [];
   hydrated = true;
+  window.localStorage.setItem("nlmn.cloud-user-id.v1", activeUserId);
   emitSyncState("connected", imported + " module(s) importé(s) dans Supabase.");
   return { imported };
 }
