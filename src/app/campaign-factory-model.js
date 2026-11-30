@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const CAMPAIGNS_KEY = "nlmn.campaigns.v1";
 export const CAMPAIGN_STATUSES = ["planning", "active", "paused", "completed"];
 export const CAMPAIGN_CONTENT_STATUSES = ["idea", "planned", "in-production", "ready", "published"];
@@ -26,8 +27,7 @@ export function readCampaigns(storage = globalThis.localStorage) {
   catch { return []; }
 }
 export function persistCampaigns(items, storage = globalThis.localStorage) {
-  if (!storage) return false;
-  try { storage.setItem(CAMPAIGNS_KEY, JSON.stringify(items)); return true; } catch { return false; }
+  return persistTrackedValue(storage, CAMPAIGNS_KEY, items, { title: "Enregistrer les campagnes", category: "campaigns" });
 }
 export function createCampaign(items, input, now = Date.now(), id = makeId()) { return [{ id, ...normalize(input), createdAt: now, updatedAt: now }, ...items]; }
 export function updateCampaign(items, id, input, now = Date.now()) {
