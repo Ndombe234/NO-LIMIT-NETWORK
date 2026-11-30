@@ -52,3 +52,18 @@ test("deletes a media asset only after confirmation", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Ta bibliothèque est vide")).toBeVisible();
 });
+
+
+test("global workspace search finds media assets stored in IndexedDB", async ({ page }) => {
+  await page.locator('input[aria-label="Sélectionner des fichiers médias"]').setInputFiles({
+    name: "campaign-thumbnail-search.png",
+    mimeType: "image/png",
+    buffer: png
+  });
+  await expect(page.getByText("campaign-thumbnail-search.png")).toBeVisible();
+
+  const search = page.getByRole("textbox", { name: "Recherche globale du workspace" });
+  await search.fill("campaign-thumbnail-search");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("campaign-thumbnail-search.png");
+  await expect(page.locator(".nlmn-search-popover")).toContainText("Media · image/png");
+});
