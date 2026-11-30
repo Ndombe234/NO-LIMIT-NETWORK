@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - feature/supabase-cloud-foundation
+    paths-ignore:
+      - package-lock.json
   pull_request:
     branches:
       - phase-1/m01-command-center-rebuild
@@ -15,7 +17,7 @@ on:
       - "supabase/migrations/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate:
@@ -29,7 +31,8 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
       - name: Archive generated npm lockfile
         if: always()
         uses: actions/upload-artifact@v4
@@ -50,3 +53,16 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: End-to-end tests
         run: npm run test:e2e
+      - name: Commit generated dependency lockfile
+        if: success()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency lockfile already up to date."
+          else
+            git commit -m "Add reproducible npm dependency lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
