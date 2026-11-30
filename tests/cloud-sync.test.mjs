@@ -11,7 +11,7 @@ import {
   scheduleCloudSync
 } from "../src/lib/cloud-sync.js";
 
-test("cloud sync stays inactive when public Supabase configuration is absent", () => {
+test("cloud sync stays inactive when public Supabase configuration is absent", async () => {
   assert.equal(isCloudWorkspaceReady(), false);
   assert.deepEqual(getPendingLocalImports(), []);
   assert.deepEqual(getPendingCloudWrites(), []);
