@@ -37,12 +37,13 @@ Do not deploy a production build until the preview has been tested with two sepa
 - `public.workspace_media_assets`: media metadata, including the private Storage object path.
 - `storage.buckets.nlmn-media`: private media objects.
 - `public.save_nlnm_workspace_document(...)`: an authenticated, SECURITY INVOKER function that uses an expected revision. A revision mismatch is returned as a conflict; the client does not silently overwrite the other device's document.
+- `nlmn.cloud-outbox.v1`: a local, account-bound write queue. A write is removed from the outbox only after Supabase confirms the new revision. A transient network failure survives reload and can be retried. A stale revision preserves both the pending local payload and a local copy of the remote version; neither is silently selected.
 
 Every exposed table has RLS enabled. Read, insert, update, and delete policies bind rows to `auth.uid()`. The Storage policies require the first folder in every object path to equal the authenticated user's UUID.
 
 ## Existing media
 
-Existing files in IndexedDB are intentionally not uploaded automatically. Their contents may be large, and an automatic upload would consume storage and bandwidth. New imports use the private Supabase bucket when the cloud session is ready. Existing IndexedDB files remain visible on the current browser and need a separate, deliberate migration flow.
+Existing files in IndexedDB are intentionally not uploaded automatically. Their contents may be large, and an automatic upload would consume storage and bandwidth. New imports use the private Supabase bucket when the cloud session is ready. The Media Library provides an explicit **Migrer les médias locaux vers Supabase** action when legacy IndexedDB files exist. Each local copy is removed only after its upload and metadata record have been confirmed. Files rejected by size/type limits or failed uploads remain local and are reported.
 
 ## Acceptance and security checks
 
@@ -53,7 +54,8 @@ Before marking the cloud foundation fully validated:
 3. Verify user A cannot read, update, or delete user B's document by guessing its ID or module name.
 4. Repeat the isolation test for media metadata and private Storage objects.
 5. Reload in the same browser and sign in on a second device; verify projects, tasks, scripts, calendar, notifications, and other persisted modules load from Supabase.
-6. Simulate a stale revision from a second client and verify the conflict is shown while neither version is silently overwritten.
-7. Verify a signed media URL expires and that an unauthenticated request cannot read a private object.
+6. Simulate a temporary network failure during save, reload, and verify the durable outbox retries without losing local edits.
+7. Simulate a stale revision from a second client and verify the conflict is shown while neither version is silently overwritten.
+8. Verify a signed media URL expires and that an unauthenticated request cannot read a private object.
 
 The browser code intentionally does not create administrator roles. API Manager, owner bootstrap, and privileged API-key controls remain separate transversal-security work tracked by issue #6.
