@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const CALENDAR_STORAGE_KEY = "nlmn.content-calendar.v1";
 export const CALENDAR_PLATFORMS = ["YouTube", "TikTok", "Instagram", "Facebook", "X", "Threads", "Pinterest", "LinkedIn", "Autre"];
 export const CALENDAR_STATUSES = [
@@ -21,9 +22,7 @@ export function readCalendarItems(storage = globalThis.localStorage) {
 }
 
 export function persistCalendarItems(items, storage = globalThis.localStorage) {
-  if (!storage) return false;
-  try { storage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(items)); return true; }
-  catch { return false; }
+  return persistTrackedValue(storage, CALENDAR_STORAGE_KEY, items, { title: "Enregistrer le calendrier éditorial", category: "calendar" });
 }
 
 export function createCalendarItem(items, input, id = makeId()) {
