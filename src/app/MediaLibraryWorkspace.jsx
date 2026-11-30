@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AudioLines, FileImage, FileVideo, FolderOpen, Search, Trash2, Upload, X } from "lucide-react";
-import { deleteMediaAsset, filterMedia, formatBytes, listMediaAssets, mediaKind, saveMediaAsset } from "./media-library-model.js";
+import { deleteMediaAsset, filterMedia, formatBytes, listMediaAssets, mediaKind, migrateLocalMediaAssets, saveMediaAsset } from "./media-library-model.js";
+import { isCloudWorkspaceReady } from "../lib/cloud-sync.js";
 import { finishOperation, startOperation } from "./operations-model.js";
 import "./media-library.css";
 
@@ -13,6 +14,8 @@ export default function MediaLibraryWorkspace() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [urls, setUrls] = useState({});
+  const [migrationBusy, setMigrationBusy] = useState(false);
+  const [migrationProgress, setMigrationProgress] = useState(null);
   const inputRef = useRef(null);
 
   async function refresh() {
@@ -37,6 +40,8 @@ export default function MediaLibraryWorkspace() {
   }, [assets]);
 
   const visible = useMemo(() => filterMedia(assets, filter, query), [assets, filter, query]);
+  const localAssetsCount = assets.filter((asset) => asset.storageKind !== "supabase").length;
+  const cloudReady = isCloudWorkspaceReady();
   const counts = useMemo(() => ({
     all: assets.length,
     image: assets.filter((item) => mediaKind(item.type) === "image").length,
@@ -74,6 +79,45 @@ export default function MediaLibraryWorkspace() {
     event.target.value = "";
     if (added) setMessage(added + " fichier(s) ajouté(s). " + cloudAdded + " dans le cloud privé Supabase ; " + (added - cloudAdded) + " en stockage local.");
     if (failures.length) setError(failures.join(" · "));
+  }
+
+  async function migrateLocalAssets() {
+    if (!cloudReady || !localAssetsCount || migrationBusy) return;
+    const approved = window.confirm(
+      "Envoyer " + localAssetsCount + " média(s) de ce navigateur vers le stockage privé Supabase ? " +
+      "La copie locale ne sera retirée qu’après confirmation de l’enregistrement cloud."
+    );
+    if (!approved) return;
+
+    const operation = startOperation({
+      title: "Migrer les médias locaux vers Supabase",
+      category: "media"
+    });
+    setMigrationBusy(true);
+    setMigrationProgress({ current: 0, total: localAssetsCount, name: "", status: "starting" });
+    setError("");
+    setMessage("");
+
+    try {
+      const report = await migrateLocalMediaAssets(setMigrationProgress);
+      await refresh();
+      if (report.failed.length) {
+        finishOperation(operation.id, "failed", report.uploaded + " fichier(s) envoyé(s); " + report.failed.length + " problème(s), copies locales conservées.");
+        setError(report.failed.map((item) => item.name + " : " + item.message).join(" · "));
+      } else {
+        finishOperation(operation.id, "succeeded", report.uploaded + " fichier(s) transféré(s) et vérifié(s) dans Supabase.");
+      }
+      setMessage(
+        report.uploaded + " média(s) envoyé(s) dans Supabase; " +
+        report.removedFromLocal + " copie(s) locale(s) retirée(s) après confirmation."
+      );
+    } catch (migrationError) {
+      finishOperation(operation.id, "failed", migrationError.message || "La migration média a échoué.");
+      setError(migrationError.message || "Impossible de migrer les médias locaux.");
+    } finally {
+      setMigrationBusy(false);
+      setMigrationProgress(null);
+    }
   }
 
   async function removeAsset(asset) {
@@ -126,6 +170,19 @@ export default function MediaLibraryWorkspace() {
 
       {message && <p className="nlmn-media-message" role="status">{message}</p>}
       {error && <p className="nlmn-media-error" role="alert">{error}</p>}
+
+      {cloudReady && localAssetsCount > 0 && (
+        <div className="nlmn-media-migration-panel">
+          <div>
+            <strong>{localAssetsCount} média(s) encore stocké(s) sur cet appareil</strong>
+            <span>Transfère-les vers le bucket privé Supabase. Chaque copie locale est conservée tant que l’envoi distant n’a pas été confirmé.</span>
+            {migrationProgress && <small>{migrationProgress.current}/{migrationProgress.total} · {migrationProgress.name} · {migrationProgress.status === "failed" ? "Échec" : migrationProgress.status === "migrated" ? "Migré" : "Transfert en cours"}</small>}
+          </div>
+          <button className="nlmn-secondary-button" type="button" onClick={migrateLocalAssets} disabled={migrationBusy}>
+            {migrationBusy ? "Migration en cours…" : "Migrer les médias locaux vers Supabase"}
+          </button>
+        </div>
+      )}
 
       <div className="nlmn-media-toolbar">
         <div className="nlmn-media-tabs" role="group" aria-label="Filtrer les médias">
