@@ -200,6 +200,9 @@ test("Command Center shows verified local integration limits and tracked inciden
   await expect(connections).toContainText("Non mesurés");
   await expect(connections).toContainText("Publication sociale");
   await expect(connections).toContainText("Manuelle");
+  await expect(connections).toContainText("Planification et exécution automatique");
+  await expect(connections).toContainText("aucun moteur ne lance les tâches ou publications");
+  await expect(page.locator(".nlmn-dashboard-integrity")).toContainText("Les dates du calendrier sont éditoriales");
   await expect(connections).toContainText("IndexedDB");
 
   const operations = page.getByTestId("dashboard-operations");
