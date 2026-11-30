@@ -18,6 +18,7 @@ export default function CloudWorkspaceGate() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState([]);
@@ -82,7 +83,7 @@ export default function CloudWorkspaceGate() {
     });
 
     return () => { cancelled = true; };
-  }, [client, session?.user?.id]);
+  }, [client, session?.user?.id, retryToken]);
 
   async function submitAuth(event) {
     event.preventDefault();
@@ -199,7 +200,7 @@ export default function CloudWorkspaceGate() {
             <>
               <p>Chargement des données de ton compte Supabase…</p>
               {error && <p className="nlmn-gate-error" role="alert">{error}</p>}
-              <button className="nlmn-gate-link" type="button" onClick={() => { hydratedUser.current = null; setSession({ ...session }); }}>Réessayer</button>
+              <button className="nlmn-gate-link" type="button" onClick={() => { hydratedUser.current = null; setRetryToken((value) => value + 1); }}>Réessayer</button>
               <button className="nlmn-gate-link" type="button" onClick={signOut}>Se déconnecter</button>
             </>
           )}
