@@ -415,15 +415,31 @@ function enqueueCloudWrite(moduleKey) {
   return next;
 }
 
+export function assertCloudAccountOwnership(previousOwner, outboxUserId, userId) {
+  if (!userId) {
+    throw new Error("Un identifiant de compte cloud est requis.");
+  }
+  if (previousOwner && previousOwner !== userId) {
+    throw new Error("Ce navigateur est déjà associé à un autre compte NLMN. Les données locales sont protégées; utilise le compte initial ou un profil de navigateur distinct pour éviter tout mélange entre comptes.");
+  }
+  if (outboxUserId && outboxUserId !== userId) {
+    throw new Error("Une file de synchronisation d’un autre compte est présente. Les données sont préservées et l’accès est bloqué pour éviter tout mélange.");
+  }
+}
+
 export async function hydrateCloudWorkspace(userId) {
   const supabase = getSupabaseClient();
   if (!supabase || !userId) throw new Error("Configuration Supabase ou compte utilisateur manquant.");
 
+  // Validate both ownership markers before changing the browser's active owner.
+  // This prevents a rejected account switch from permanently relabelling the cache.
   const previousOwner = window.localStorage.getItem(OWNER_KEY);
-  if (previousOwner && previousOwner !== userId) {
-    const message = "Ce navigateur est déjà associé à un autre compte NLMN. Les données locales sont protégées; utilise le compte initial ou un profil de navigateur distinct pour éviter tout mélange entre comptes.";
-    emitSyncState("error", message);
-    throw new Error(message);
+  const outbox = readOutbox();
+  try {
+    assertCloudAccountOwnership(previousOwner, outbox.userId, userId);
+  } catch (ownershipError) {
+    emitSyncState("error", errorText(ownershipError));
+    throw ownershipError;
   }
 
   window.localStorage.setItem(OWNER_KEY, userId);
@@ -433,11 +449,6 @@ export async function hydrateCloudWorkspace(userId) {
   revisions.clear();
   syncFailures.clear();
   emitSyncState("loading", "Lecture de l’espace cloud…");
-
-  const outbox = readOutbox();
-  if (outbox.userId && outbox.userId !== userId) {
-    throw new Error("Une file de synchronisation d’un autre compte est présente. Les données sont préservées et l’accès est bloqué pour éviter tout mélange.");
-  }
 
   const { data, error } = await supabase
     .from("workspace_documents")
