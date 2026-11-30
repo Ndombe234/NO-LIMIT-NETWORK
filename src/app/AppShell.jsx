@@ -22,6 +22,7 @@ import TopicExplorerWorkspace from "./TopicExplorerWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
 import "./media-library.css";
 import "./projects.css";
+import "./command-palette.css";
 
 const ICONS = {
   home: Home, compass: Compass, target: Target, file: FileText, layers: Layers3,
@@ -52,10 +53,13 @@ export default function AppShell() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState("");
   const [helpQuery, setHelpQuery] = useState("");
   const [notifications, setNotifications] = useState(() => readNotifications());
   const [utilityPanel, setUtilityPanel] = useState(null);
   const searchRef = useRef(null);
+  const commandRef = useRef(null);
 
   useEffect(() => {
     const onPopState = () => setPath(currentPath());
@@ -84,8 +88,10 @@ export default function AppShell() {
     const onKeyDown = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        searchRef.current?.focus();
-        setSearchOpen(true);
+        setCommandOpen(true);
+        setCommandQuery("");
+        setSearchOpen(false);
+        setUtilityPanel(null);
       }
       if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
         event.preventDefault();
@@ -94,6 +100,7 @@ export default function AppShell() {
       }
       if (event.key === "Escape") {
         setSearchOpen(false);
+        setCommandOpen(false);
         setUtilityPanel(null);
         setMobileNavOpen(false);
       }
@@ -112,12 +119,26 @@ export default function AppShell() {
     ).slice(0, 9);
   }, [search]);
 
+  const commandItems = useMemo(() => {
+    const actions = [
+      { id: "go-dashboard", label: "Ouvrir le Command Center", detail: "Navigation", action: () => navigate("/dashboard") },
+      { id: "open-settings", label: "Ouvrir les paramètres", detail: "Préférences du workspace", action: () => { setUtilityPanel("settings"); setCommandOpen(false); } },
+      { id: "open-notifications", label: "Ouvrir les notifications", detail: "Alertes locales", action: () => { setUtilityPanel("notifications"); setCommandOpen(false); } },
+      { id: "open-help", label: "Ouvrir le centre d'aide", detail: "Guides et informations", action: () => { setUtilityPanel("help"); setCommandOpen(false); } }
+    ];
+    const routes = ROUTES.map((item) => ({ id: item.path, label: item.label, detail: item.groupLabel, action: () => navigate(item.path) }));
+    const all = [...actions, ...routes];
+    const query = commandQuery.trim().toLowerCase();
+    return query ? all.filter((item) => (item.label + " " + item.detail + " " + item.id).toLowerCase().includes(query)).slice(0, 12) : all.slice(0, 10);
+  }, [commandQuery]);
+
   function navigate(nextPath) {
     if (!ROUTES.some((item) => item.path === nextPath)) return;
     window.history.pushState({}, "", nextPath);
     setPath(nextPath);
     setSearch("");
     setSearchOpen(false);
+    setCommandOpen(false);
     setUtilityPanel(null);
     setMobileNavOpen(false);
   }
@@ -301,6 +322,23 @@ export default function AppShell() {
           </aside>
         )}
       </div>
+
+      {commandOpen && (
+        <div className="nlmn-command-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
+          <section className="nlmn-command-dialog" role="dialog" aria-modal="true" aria-label="Palette de commandes">
+            <div className="nlmn-command-search"><Search size={17} /><input ref={commandRef} autoFocus value={commandQuery} onChange={(event) => setCommandQuery(event.target.value)} placeholder="Rechercher une page ou une action…" aria-label="Rechercher une commande" onKeyDown={(event) => { if (event.key === "Enter" && commandItems[0]) commandItems[0].action(); }} /><kbd>ESC</kbd></div>
+            <div className="nlmn-command-caption">COMMANDES DISPONIBLES</div>
+            <div className="nlmn-command-results">
+              {commandItems.length ? commandItems.map((item) => (
+                <button type="button" className="nlmn-command-item" key={item.id} onClick={item.action}>
+                  <span><strong>{item.label}</strong><small>{item.detail}</small></span><ChevronRight size={15} />
+                </button>
+              )) : <p className="nlmn-command-empty">Aucune commande correspondante.</p>}
+            </div>
+            <footer className="nlmn-command-footer"><span>Navigation et actions locales uniquement</span><span>Ctrl K · Échap</span></footer>
+          </section>
+        </div>
+      )}
 
       {utilityPanel && (
         <div className="nlmn-utility-popover" role="dialog" aria-label="Panneau d'information">
