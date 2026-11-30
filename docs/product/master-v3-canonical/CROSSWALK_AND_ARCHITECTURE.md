@@ -9,7 +9,7 @@
 
 ## 2. Dépendances transversales M26–M38
 
-## 5. Cartographie actualisée vers les 25 modules principaux
+### Cartographie M26–M38 vers les modules parents
 
 Cette cartographie remplace les références numériques de l'ancienne architecture. Les noms M01–M25 ci-dessous sont ceux de la vision validée dans `Texte collé(9).txt`. M26–M38 restent des capacités transversales identifiées pour le suivi; elles ne deviennent pas automatiquement 13 applications ou entrées de navigation séparées.
 
@@ -35,7 +35,7 @@ Cette cartographie remplace les références numériques de l'ancienne architect
 
 ## 3. Systèmes communs obligatoires
 
-# PARTIE II — LES CAPACITÉS TRANSVERSALES OBLIGATOIRES
+## 3.1 Capacités transversales obligatoires
 
 Les 25 modules ne doivent surtout pas fonctionner comme 25 applications indépendantes.
 
@@ -163,7 +163,7 @@ Un contenu dont les droits commerciaux ne sont pas établis ne devra pas être p
 
 ---
 
-# PARTIE III — LES GRANDS SYSTÈMES INTELLIGENTS À AJOUTER
+## 3.2 Grands systèmes intelligents à ajouter
 
 Je veux aller encore plus loin que les modules traditionnels.
 
@@ -207,7 +207,7 @@ Les performances documentées permettent d'améliorer les recommandations future
 
 ---
 
-# PARTIE IV — LES GRANDES CHAÎNES DE PRODUCTION
+## 3.3 Grandes chaînes de production
 
 Voici quelques exemples de ce que la plateforme finale devra permettre.
 
@@ -294,7 +294,7 @@ Voici quelques exemples de ce que la plateforme finale devra permettre.
 
 ---
 
-# PARTIE V — L'ARCHITECTURE TECHNIQUE À FAIRE ÉVOLUER
+## 3.4 Architecture technique à faire évoluer
 
 La vision doit aussi être ambitieuse techniquement, mais réaliste.
 
