@@ -71,3 +71,22 @@ export function finishOperation(id, status, message = "", now = Date.now()) {
   announce();
   return updated;
 }
+
+export function persistTrackedValue(storage, key, value, details) {
+  if (!storage) return false;
+  let operation = null;
+  try {
+    if (typeof globalThis.localStorage !== "undefined" && storage === globalThis.localStorage) {
+      operation = startOperation({
+        title: details?.title || "Enregistrer les données locales",
+        category: details?.category || "workspace"
+      });
+    }
+    storage.setItem(key, JSON.stringify(value));
+    if (operation) finishOperation(operation.id, "succeeded", "Données enregistrées localement.");
+    return true;
+  } catch {
+    if (operation) finishOperation(operation.id, "failed", "Échec de l'enregistrement local.");
+    return false;
+  }
+}
