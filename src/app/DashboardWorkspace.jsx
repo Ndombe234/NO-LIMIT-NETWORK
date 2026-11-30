@@ -21,7 +21,14 @@ const dateLabel = (value) => {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(year, month - 1, day));
 };
 
-export default function DashboardWorkspace({ onNavigate }) {
+export default function DashboardWorkspace({ onNavigate, settings = {} }) {
+  const visibility = {
+    showDashboardPriorities: true,
+    showDashboardAlerts: true,
+    showDashboardConnections: true,
+    showDashboardOperations: true,
+    ...settings
+  };
   const [summary, setSummary] = useState(EMPTY);
   const [loading, setLoading] = useState(true);
   const [mediaError, setMediaError] = useState(false);
