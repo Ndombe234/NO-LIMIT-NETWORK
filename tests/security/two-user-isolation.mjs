@@ -35,6 +35,7 @@ let userA;
 let userB;
 let objectPath;
 let uploadedByA = false;
+let foreignObjectPath;
 
 async function signIn(client, email, password, label) {
   const { data, error } = await client.auth.signInWithPassword({ email, password });
@@ -115,6 +116,12 @@ async function run() {
   if (visibleBError) throw visibleBError;
   assert.equal(visibleB?.payload?.owner, "B");
 
+  await expectNoRows(
+    clientA.from("workspace_documents").select("module_key,payload")
+      .eq("owner_id", userB.id).eq("module_key", moduleKey),
+    "User A must not read user B's document."
+  );
+
   const { error: staleError } = await clientA.rpc("save_nlnm_workspace_document", {
     p_module_key: moduleKey,
     p_payload: { ...payloadA, stale: true },
@@ -160,6 +167,13 @@ async function run() {
   });
   assert.ok(foreignMetadataInsert, "User B must not insert media metadata for user A.");
 
+  foreignObjectPath = userA.id + "/" + probeId + "/foreign-from-b.txt";
+  const { error: foreignUploadError } = await clientB.storage.from("nlmn-media").upload(foreignObjectPath, file, {
+    contentType: "text/plain",
+    upsert: false
+  });
+  assert.ok(foreignUploadError, "User B must not upload into user A's storage folder.");
+
   const { data: deniedDownload, error: deniedDownloadError } = await clientB.storage
     .from("nlmn-media").download(objectPath);
   assert.ok(deniedDownloadError || !deniedDownload, "User B must not download user A's private media object.");
@@ -175,9 +189,11 @@ async function run() {
 
 async function cleanup() {
   if (userA) {
-    if (uploadedByA && objectPath) {
-      await clientA.storage.from("nlmn-media").remove([objectPath]).catch(() => undefined);
+    const ownedPaths = [uploadedByA ? objectPath : null, foreignObjectPath].filter(Boolean);
+    if (ownedPaths.length) {
+      await clientA.storage.from("nlmn-media").remove(ownedPaths).catch(() => undefined);
     }
+    await clientA.from("workspace_media_assets").delete().eq("id", "foreign-" + mediaId).catch(() => undefined);
     await clientA.from("workspace_media_assets").delete().eq("id", mediaId).catch(() => undefined);
     await clientA.from("workspace_documents").delete().eq("module_key", moduleKey).catch(() => undefined);
   }
