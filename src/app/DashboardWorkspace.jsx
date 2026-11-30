@@ -6,6 +6,7 @@ import { readScripts } from "./scripts-model.js";
 import { readCalendarItems } from "./calendar-model.js";
 import { readNotifications, unreadNotificationCount } from "./notifications-model.js";
 import { listMediaAssets, mediaKind } from "./media-library-model.js";
+import { readOperations } from "./operations-model.js";
 import "./dashboard.css";
 
 const EMPTY = { projects: 0, archivedProjects: 0, tasks: 0, doneTasks: 0, scripts: 0, draftScripts: 0, plannedPosts: 0, publishedPosts: 0, media: 0, images: 0, videos: 0, audio: 0, unread: 0 };
@@ -26,6 +27,7 @@ export default function DashboardWorkspace({ onNavigate }) {
   const [mediaError, setMediaError] = useState(false);
   const [priorityTasks, setPriorityTasks] = useState([]);
   const [recentNotifications, setRecentNotifications] = useState([]);
+  const [operations, setOperations] = useState([]);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -34,6 +36,7 @@ export default function DashboardWorkspace({ onNavigate }) {
     const scripts = readScripts();
     const calendar = readCalendarItems();
     const notifications = readNotifications();
+    const operationHistory = readOperations();
     let media = [];
     let failed = false;
     try { media = await listMediaAssets(); } catch { failed = true; }
@@ -62,6 +65,7 @@ export default function DashboardWorkspace({ onNavigate }) {
       .slice(0, 5)
       .map((task) => ({ ...task, overdue: Boolean(task.dueDate && task.dueDate < today) })));
     setRecentNotifications(notifications.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 4));
+    setOperations(operationHistory);
     setMediaError(failed);
     setLoading(false);
   }, []);
@@ -71,9 +75,11 @@ export default function DashboardWorkspace({ onNavigate }) {
     const onStorage = () => refresh();
     window.addEventListener("storage", onStorage);
     window.addEventListener("nlmn:notifications-updated", onStorage);
+    window.addEventListener("nlmn:operations-updated", onStorage);
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("nlmn:notifications-updated", onStorage);
+      window.removeEventListener("nlmn:operations-updated", onStorage);
     };
   }, [refresh]);
 
@@ -146,6 +152,40 @@ export default function DashboardWorkspace({ onNavigate }) {
             </ul>
           ) : <p className="nlmn-dashboard-empty">Aucune notification locale pour le moment.</p>}
           <p className="nlmn-dashboard-footnote">Aucune activité d'agent, intégration externe ou tâche distante n'est déclarée active sans connexion vérifiée.</p>
+        </section>
+      </div>
+      <div className="nlmn-dashboard-health-grid">
+        <section className="nlmn-dashboard-panel" data-testid="dashboard-connections" aria-labelledby="dashboard-connections-title">
+          <div className="nlmn-section-heading">
+            <div><span className="nlmn-eyebrow">CONNECTIVITÉ</span><h2 id="dashboard-connections-title">État des connexions</h2></div>
+            <span className="nlmn-dashboard-count">État observé dans cette interface</span>
+          </div>
+          <div className="nlmn-dashboard-connection-list">
+            <div><span><strong>Fournisseurs IA et API</strong><small>Aucune connexion externe vérifiable depuis ce workspace.</small></span><b className="is-disconnected">Non connecté</b></div>
+            <div><span><strong>Publication sociale</strong><small>Préparation des contenus et publication manuelle en V1.</small></span><b className="is-manual">Manuelle</b></div>
+            <div><span><strong>Bibliothèque média</strong><small>Stockage IndexedDB dans ce navigateur.</small></span><b className="is-local">Local</b></div>
+            <div><span><strong>Synchronisation cloud</strong><small>Aucune synchronisation distante active dans cette interface.</small></span><b className="is-disconnected">Indisponible</b></div>
+          </div>
+          <p className="nlmn-dashboard-footnote">Ces indicateurs décrivent les capacités visibles de la version actuelle. Ils ne remplacent pas un test réseau, un état de fournisseur ou le futur API Manager. Aucune clé secrète n'est exposée ici.</p>
+        </section>
+
+        <section className="nlmn-dashboard-panel" data-testid="dashboard-operations" aria-labelledby="dashboard-operations-title">
+          <div className="nlmn-section-heading">
+            <div><span className="nlmn-eyebrow">OBSERVABILITÉ LOCALE</span><h2 id="dashboard-operations-title">Traitements & incidents</h2></div>
+            <span className="nlmn-dashboard-count">{operations.filter((item) => item.status === "failed" || item.status === "blocked").length} incident(s) dans l’historique</span>
+          </div>
+          {operations.length ? (
+            <ul className="nlmn-dashboard-operation-list">
+              {operations.slice(0, 5).map((item) => (
+                <li key={item.id}>
+                  <span className={"nlmn-dashboard-operation-state is-" + item.status} aria-label={item.status} />
+                  <span><strong>{item.title}</strong><small>{item.message || item.category || "Opération locale"} · {new Date(item.updatedAt || item.createdAt).toLocaleString("fr-FR")}</small></span>
+                  <b className={"is-" + item.status}>{item.status === "running" ? "En cours" : item.status === "succeeded" ? "Réussi" : item.status === "blocked" ? "Bloqué" : "Échec"}</b>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="nlmn-dashboard-empty">Aucun traitement récent enregistré.</p>}
+          <p className="nlmn-dashboard-footnote">Suivi actuellement instrumenté : import et suppression des médias locaux. Les autres traitements ne sont pas encore suivis. Historique local limité aux 30 dernières opérations.</p>
         </section>
       </div>
       <div className="nlmn-dashboard-lower">
