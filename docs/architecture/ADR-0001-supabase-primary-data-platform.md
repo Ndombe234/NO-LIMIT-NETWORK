@@ -71,6 +71,7 @@ L'objectif du projet reste de privilégier les options gratuites et de ne pas ac
 
 Le premier socle a été appliqué sur le projet Supabase identifié ci-dessus :
 - migration `20261130203708_nlnm_cloud_core`;
+- additive migration `20261130222000_nlnm_media_migration_idempotency`, adding the owner-scoped `local_source_id` mapping and unique index so retries cannot duplicate a successfully uploaded legacy file;
 - tables `public.workspace_documents` et `public.workspace_media_assets`;
 - RLS et politiques Storage par utilisateur;
 - bucket privé `nlmn-media`;
