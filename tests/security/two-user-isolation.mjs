@@ -131,9 +131,9 @@ async function run() {
   assert.equal(staleError.code, "40001", "A stale revision should return the documented serialization conflict.");
 
   const file = new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0])], { type: "image/png" });
-  objectPath = userA.id + "/" + probeId + "/probe.txt";
+  objectPath = userA.id + "/" + probeId + "/probe.png";
   const { error: uploadError } = await clientA.storage.from("nlmn-media").upload(objectPath, file, {
-    contentType: "text/plain",
+    contentType: "image/png",
     upsert: false
   });
   if (uploadError) throw uploadError;
@@ -173,9 +173,9 @@ async function run() {
   });
   assert.ok(foreignMetadataInsert, "User B must not insert media metadata for user A.");
 
-  foreignObjectPath = userA.id + "/" + probeId + "/foreign-from-b.txt";
+  foreignObjectPath = userA.id + "/" + probeId + "/foreign-from-b.png";
   const { error: foreignUploadError } = await clientB.storage.from("nlmn-media").upload(foreignObjectPath, file, {
-    contentType: "text/plain",
+    contentType: "image/png",
     upsert: false
   });
   assert.ok(foreignUploadError, "User B must not upload into user A's storage folder.");
