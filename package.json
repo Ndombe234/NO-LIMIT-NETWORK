@@ -11,9 +11,10 @@
     "test:navigation": "node scripts/validate-navigation.mjs",
     "preview:cloudflare": "wrangler preview",
     "test:projects": "node --test tests/projects-model.test.mjs",
-    "test": "npm run test:tokens && npm run test:navigation && npm run test:operations && npm run test:projects && npm run test:media && npm run test:calendar && npm run test:scripts && npm run test:inbox && npm run test:notifications && npm run test:campaigns && npm run test:claims && npm run test:trends && npm run test:topics",
+    "test": "npm run test:tokens && npm run test:navigation && npm run test:operations && npm run test:cloud-sync && npm run test:projects && npm run test:media && npm run test:calendar && npm run test:scripts && npm run test:inbox && npm run test:notifications && npm run test:campaigns && npm run test:claims && npm run test:trends && npm run test:topics",
     "test:e2e": "playwright test",
     "test:operations": "node --test tests/operations-model.test.mjs",
+    "test:cloud-sync": "node --test tests/cloud-sync.test.mjs",
     "test:media": "node --test tests/media-library-model.test.mjs",
     "test:calendar": "node --test tests/calendar-model.test.mjs",
     "test:scripts": "node --test tests/scripts-model.test.mjs",
@@ -27,6 +28,7 @@
     "test:topics": "node --test tests/topic-explorer-model.test.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
