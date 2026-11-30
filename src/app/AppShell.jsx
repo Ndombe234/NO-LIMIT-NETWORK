@@ -20,7 +20,7 @@ import ClaimsSourcesWorkspace from "./ClaimsSourcesWorkspace.jsx";
 import TrendRadarWorkspace from "./TrendRadarWorkspace.jsx";
 import TopicExplorerWorkspace from "./TopicExplorerWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
-import { scheduleCloudSync } from "../lib/cloud-sync.js";
+import { isCloudWorkspaceReady, scheduleCloudSync } from "../lib/cloud-sync.js";
 import { readProjects } from "./projects-model.js";
 import { readTasks } from "./inbox-model.js";
 import { readScripts } from "./scripts-model.js";
@@ -468,7 +468,7 @@ export default function AppShell() {
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardAlerts !== false} onChange={(event) => saveSettings({ showDashboardAlerts: event.target.checked })} /> Afficher les alertes récentes</label>
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardConnections !== false} onChange={(event) => saveSettings({ showDashboardConnections: event.target.checked })} /> Afficher l'état des connexions</label>
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardOperations !== false} onChange={(event) => saveSettings({ showDashboardOperations: event.target.checked })} /> Afficher les traitements et incidents</label>
-              <p className="nlmn-settings-note">Préférences stockées localement sur cet appareil. Aucun compte ni serveur distant n'est connecté.</p>
+              <p className="nlmn-settings-note">{isCloudWorkspaceReady() ? "Préférences synchronisées avec Supabase; le navigateur conserve un cache local." : "Préférences stockées localement sur cet appareil; aucune synchronisation cloud active."}</p>
             </div>
           ) : utilityPanel === "help" ? (
             <div className="nlmn-help-center">
