@@ -8,16 +8,17 @@ Cette arborescence contient la reconstruction propre du référentiel produit **
 - [Rapport d’audit](AUDIT_REPORT.md) — anomalie de contamination identifiée dans la version GitHub précédente et portée de la correction.
 - [Baseline d’exécution propre](BASELINE_EXECUTION_BLUEPRINT_CLEAN.md) — extrait des lignes 1–1 947 du Master source, sans annexes contaminées/historiques.
 - [Cartographie et architecture intégrée](CROSSWALK_AND_ARCHITECTURE.md) — correspondance actualisée entre M26–M38 et M01–M25, graphes/dépendances et systèmes communs.
+- [ADR-0001 — Supabase comme plateforme de données principale](ADR-0001-SUPABASE-PRIMARY-DATA-PLATFORM.md) — amendement approuvé le 30 novembre 2026.
 
 ## Règles
 
 - M01–M25 = modules principaux.
 - M26–M38 = systèmes transversaux identifiés, intégrés aux modules parents; pas 13 nouvelles applications par défaut.
-- Firebase interdit; stack cible React + TypeScript + Vite, Cloudflare Workers, D1, R2 et worker local si nécessaire.
+- Firebase interdit. Stack cible : React + TypeScript + Vite; Cloudflare Workers + Static Assets; Supabase PostgreSQL/Auth/Storage comme plateforme de données principale; worker local si nécessaire. D1/R2 ne sont pas des sources de vérité parallèles.
 - Publication sociale manuelle en V1.
 - Zéro dépense obligatoire au démarrage; pas d’API payante activée sans accord.
 - Aucun élément n’est déclaré développé ou actif sans preuve.
 
 ## État
 
-Documentation reconstruite et déposée sur une branche isolée pour revue. Aucun code applicatif, schéma D1, connecteur, rendu ou déploiement n’est déclaré terminé par cette livraison documentaire.
+Documentation reconstruite et déposée sur une branche isolée pour revue. Cette livraison documentaire ne déclare aucun nouveau module applicatif, connecteur, rendu ou déploiement comme terminé. L’intégration M01 Supabase est suivie séparément dans la PR #7.
