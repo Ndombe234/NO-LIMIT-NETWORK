@@ -94,7 +94,7 @@ export default function DashboardWorkspace({ onNavigate, settings = {} }) {
     { key: "projects", label: "Projets actifs", value: summary.projects, detail: summary.archivedProjects + " archivés", icon: FolderKanban, path: "/projects" },
     { key: "tasks", label: "Tâches ouvertes", value: summary.tasks, detail: summary.doneTasks + " terminées", icon: ListTodo, path: "/inbox" },
     { key: "scripts", label: "Scripts", value: summary.scripts, detail: summary.draftScripts + " brouillons", icon: FileText, path: "/scripts/editor" },
-    { key: "calendar", label: "Publications planifiées", value: summary.plannedPosts, detail: summary.publishedPosts + " publiées", icon: CalendarDays, path: "/publishing/calendar" },
+    { key: "calendar", label: "Publications au calendrier", value: summary.plannedPosts, detail: summary.publishedPosts + " publiées", icon: CalendarDays, path: "/publishing/calendar" },
     { key: "media", label: "Fichiers média", value: summary.media, detail: summary.images + " images · " + summary.videos + " vidéos · " + summary.audio + " audio", icon: Image, path: "/library/media-assets" },
     { key: "notifications", label: "Notifications non lues", value: summary.unread, detail: "Alertes locales", icon: Bell, path: null }
   ];
@@ -172,6 +172,7 @@ export default function DashboardWorkspace({ onNavigate, settings = {} }) {
             <div><span><strong>Agents IA</strong><small>Aucune activité d'agent connectée ou vérifiée dans cette interface.</small></span><b className="is-disconnected">Inactifs ici</b></div>
             <div><span><strong>Quotas & consommation API</strong><small>Aucun appel fournisseur ou quota distant mesuré.</small></span><b className="is-disconnected">Non mesurés</b></div>
             <div><span><strong>Publication sociale</strong><small>Préparation des contenus et publication manuelle en V1.</small></span><b className="is-manual">Manuelle</b></div>
+            <div><span><strong>Planification et exécution automatique</strong><small>Le calendrier conserve des dates éditoriales; aucun moteur ne lance les tâches ou publications à une heure donnée.</small></span><b className="is-disconnected">Non disponible</b></div>
             <div><span><strong>Bibliothèque média</strong><small>Stockage IndexedDB dans ce navigateur.</small></span><b className="is-local">Local</b></div>
             <div><span><strong>Traitements multimédias</strong><small>Import et suppression suivis; pas de conversion ou rendu distant.</small></span><b className="is-local">Partiels</b></div>
             <div><span><strong>Synchronisation cloud</strong><small>Aucune synchronisation distante active dans cette interface.</small></span><b className="is-disconnected">Indisponible</b></div>
@@ -213,7 +214,7 @@ export default function DashboardWorkspace({ onNavigate, settings = {} }) {
           <p><CheckCircle2 size={15} /> Les compteurs sont calculés depuis les modules présents dans ce navigateur.</p>
           <p><Bell size={15} /> Les notifications sont locales et liées aux tâches Inbox.</p>
           {mediaError && <p className="is-warning"><Image size={15} /> La bibliothèque média n'a pas pu être lue dans ce navigateur.</p>}
-          <p className="nlmn-dashboard-footnote">Les vues, abonnés, revenus et performances sociales ne sont pas disponibles sans intégrations analytiques vérifiées.</p>
+          <p className="nlmn-dashboard-footnote">Les dates du calendrier sont éditoriales et ne déclenchent aucune exécution automatique. Les vues, abonnés, revenus et performances sociales ne sont pas disponibles sans intégrations analytiques vérifiées.</p>
         </div>
       </div>
     </section>
