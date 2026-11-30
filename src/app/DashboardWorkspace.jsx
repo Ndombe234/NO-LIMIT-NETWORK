@@ -116,8 +116,8 @@ export default function DashboardWorkspace({ onNavigate }) {
           );
         })}
       </div>
-      <div className="nlmn-dashboard-operations">
-        <section className="nlmn-dashboard-panel" aria-labelledby="dashboard-priority-title">
+      {(visibility.showDashboardPriorities || visibility.showDashboardAlerts) && <div className="nlmn-dashboard-operations">
+        {visibility.showDashboardPriorities && <section className="nlmn-dashboard-panel" aria-labelledby="dashboard-priority-title">
           <div className="nlmn-section-heading">
             <div><span className="nlmn-eyebrow">PILOTAGE</span><h2 id="dashboard-priority-title">Priorités à traiter</h2></div>
             <button type="button" className="nlmn-dashboard-text-action" onClick={() => onNavigate("/inbox")}>Ouvrir l'Inbox <ArrowUpRight size={14} /></button>
@@ -135,8 +135,8 @@ export default function DashboardWorkspace({ onNavigate }) {
               ))}
             </ul>
           ) : <p className="nlmn-dashboard-empty">Aucune tâche ouverte. Les nouvelles tâches créées dans l'Inbox apparaîtront ici.</p>}
-        </section>
-        <section className="nlmn-dashboard-panel" aria-labelledby="dashboard-alerts-title">
+        </section>}
+        {visibility.showDashboardAlerts && <section className="nlmn-dashboard-panel" aria-labelledby="dashboard-alerts-title">
           <div className="nlmn-section-heading">
             <div><span className="nlmn-eyebrow">ACTIVITÉ LOCALE</span><h2 id="dashboard-alerts-title">Alertes récentes</h2></div>
             <span className="nlmn-dashboard-count">{summary.unread} non lue(s)</span>
@@ -152,10 +152,10 @@ export default function DashboardWorkspace({ onNavigate }) {
             </ul>
           ) : <p className="nlmn-dashboard-empty">Aucune notification locale pour le moment.</p>}
           <p className="nlmn-dashboard-footnote">Aucune activité d'agent, intégration externe ou tâche distante n'est déclarée active sans connexion vérifiée.</p>
-        </section>
-      </div>
-      <div className="nlmn-dashboard-health-grid">
-        <section className="nlmn-dashboard-panel" data-testid="dashboard-connections" aria-labelledby="dashboard-connections-title">
+        </section>}
+      </div>}
+      {(visibility.showDashboardConnections || visibility.showDashboardOperations) && <div className="nlmn-dashboard-health-grid">
+        {visibility.showDashboardConnections && <section className="nlmn-dashboard-panel" data-testid="dashboard-connections" aria-labelledby="dashboard-connections-title">
           <div className="nlmn-section-heading">
             <div><span className="nlmn-eyebrow">CONNECTIVITÉ</span><h2 id="dashboard-connections-title">État des connexions</h2></div>
             <span className="nlmn-dashboard-count">État observé dans cette interface</span>
@@ -167,9 +167,9 @@ export default function DashboardWorkspace({ onNavigate }) {
             <div><span><strong>Synchronisation cloud</strong><small>Aucune synchronisation distante active dans cette interface.</small></span><b className="is-disconnected">Indisponible</b></div>
           </div>
           <p className="nlmn-dashboard-footnote">Ces indicateurs décrivent les capacités visibles de la version actuelle. Ils ne remplacent pas un test réseau, un état de fournisseur ou le futur API Manager. Aucune clé secrète n'est exposée ici.</p>
-        </section>
+        </section>}
 
-        <section className="nlmn-dashboard-panel" data-testid="dashboard-operations" aria-labelledby="dashboard-operations-title">
+        {visibility.showDashboardOperations && <section className="nlmn-dashboard-panel" data-testid="dashboard-operations" aria-labelledby="dashboard-operations-title">
           <div className="nlmn-section-heading">
             <div><span className="nlmn-eyebrow">OBSERVABILITÉ LOCALE</span><h2 id="dashboard-operations-title">Traitements & incidents</h2></div>
             <span className="nlmn-dashboard-count">{operations.filter((item) => item.status === "failed" || item.status === "blocked").length} incident(s) dans l’historique</span>
@@ -186,8 +186,8 @@ export default function DashboardWorkspace({ onNavigate }) {
             </ul>
           ) : <p className="nlmn-dashboard-empty">Aucun traitement récent enregistré.</p>}
           <p className="nlmn-dashboard-footnote">Suivi actuellement instrumenté : import et suppression des médias locaux. Les autres traitements ne sont pas encore suivis. Historique local limité aux 30 dernières opérations.</p>
-        </section>
-      </div>
+        </section>}
+      </div>}
       <div className="nlmn-dashboard-lower">
         <div className="nlmn-dashboard-panel">
           <div className="nlmn-section-heading"><div><span className="nlmn-eyebrow">PRODUCTION</span><h2>Reprendre le travail</h2></div></div>
