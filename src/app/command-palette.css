@@ -14,3 +14,7 @@
 .nlmn-command-empty{padding:16px;color:var(--text-muted);font-size:12px}
 .nlmn-command-footer{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--border-subtle);color:var(--text-muted);font-size:9px}
 @media(max-width:600px){.nlmn-command-backdrop{padding:8vh 10px 16px}.nlmn-command-footer{font-size:8px}}
+
+
+.nlmn-settings-divider{height:1px;margin:8px 0;border:0;background:var(--border-subtle)}
+.nlmn-settings-group-title{display:block;margin:4px 0;color:var(--text-primary);font-size:10px;font-weight:700}
