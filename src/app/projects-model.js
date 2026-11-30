@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const PROJECT_STORAGE_KEY = "nlmn.projects.v1";
 
 export const PROJECT_TYPES = ["Vidéo", "Short / Reel", "Musique", "Podcast", "Campagne", "Autre"];
@@ -26,13 +27,7 @@ export function readProjects(storage = globalThis.localStorage) {
 }
 
 export function persistProjects(projects, storage = globalThis.localStorage) {
-  if (!storage) return false;
-  try {
-    storage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(projects));
-    return true;
-  } catch {
-    return false;
-  }
+  return persistTrackedValue(storage, PROJECT_STORAGE_KEY, projects, { title: "Enregistrer les projets", category: "projects" });
 }
 
 export function createProject(projects, input, now = Date.now(), id = createId()) {
