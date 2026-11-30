@@ -141,7 +141,7 @@ export default function CloudWorkspaceGate() {
   if (!isSupabaseConfigured) {
     return (
       <div className="nlmn-gate-root">
-        <div className="nlmn-gate-local-notice" role="status">
+        <div className="nlmn-gate-local-notice" role="note">
           <strong>Mode local — Supabase non configuré</strong>
           <span>Les données restent sur cet appareil. Ajoute les variables Vite documentées dans .env.example pour activer l’espace cloud.</span>
         </div>
