@@ -1,18 +1,31 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, Bell, CalendarDays, CheckCircle2, Clapperboard, FileText, FolderKanban, Image, ListTodo, RefreshCw } from "lucide-react";
+import { Activity, AlertTriangle, ArrowUpRight, Bell, CalendarDays, CheckCircle2, Clapperboard, Clock3, FileText, FolderKanban, Image, ListTodo, RefreshCw } from "lucide-react";
 import { readProjects } from "./projects-model.js";
 import { readTasks } from "./inbox-model.js";
 import { readScripts } from "./scripts-model.js";
 import { readCalendarItems } from "./calendar-model.js";
 import { readNotifications, unreadNotificationCount } from "./notifications-model.js";
 import { listMediaAssets, mediaKind } from "./media-library-model.js";
+import "./dashboard.css";
 
 const EMPTY = { projects: 0, archivedProjects: 0, tasks: 0, doneTasks: 0, scripts: 0, draftScripts: 0, plannedPosts: 0, publishedPosts: 0, media: 0, images: 0, videos: 0, audio: 0, unread: 0 };
+const localDate = () => {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+};
+const priorityRank = { high: 0, normal: 1, low: 2 };
+const dateLabel = (value) => {
+  if (!value) return "Sans échéance";
+  const [year, month, day] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(year, month - 1, day));
+};
 
 export default function DashboardWorkspace({ onNavigate }) {
   const [summary, setSummary] = useState(EMPTY);
   const [loading, setLoading] = useState(true);
   const [mediaError, setMediaError] = useState(false);
+  const [priorityTasks, setPriorityTasks] = useState([]);
+  const [recentNotifications, setRecentNotifications] = useState([]);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -24,10 +37,12 @@ export default function DashboardWorkspace({ onNavigate }) {
     let media = [];
     let failed = false;
     try { media = await listMediaAssets(); } catch { failed = true; }
+    const today = localDate();
+    const openTasks = tasks.filter((item) => item.status !== "done");
     setSummary({
       projects: projects.filter((item) => !item.archived).length,
       archivedProjects: projects.filter((item) => item.archived).length,
-      tasks: tasks.filter((item) => item.status !== "done").length,
+      tasks: openTasks.length,
       doneTasks: tasks.filter((item) => item.status === "done").length,
       scripts: scripts.length,
       draftScripts: scripts.filter((item) => item.status === "draft").length,
@@ -39,6 +54,14 @@ export default function DashboardWorkspace({ onNavigate }) {
       audio: media.filter((item) => mediaKind(item.type) === "audio").length,
       unread: unreadNotificationCount(notifications)
     });
+    setPriorityTasks(openTasks
+      .slice()
+      .sort((a, b) => (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1) ||
+        (a.dueDate || "9999-12-31").localeCompare(b.dueDate || "9999-12-31") ||
+        (b.updatedAt || 0) - (a.updatedAt || 0))
+      .slice(0, 5)
+      .map((task) => ({ ...task, overdue: Boolean(task.dueDate && task.dueDate < today) })));
+    setRecentNotifications(notifications.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 4));
     setMediaError(failed);
     setLoading(false);
   }, []);
@@ -86,6 +109,44 @@ export default function DashboardWorkspace({ onNavigate }) {
             </button>
           );
         })}
+      </div>
+      <div className="nlmn-dashboard-operations">
+        <section className="nlmn-dashboard-panel" aria-labelledby="dashboard-priority-title">
+          <div className="nlmn-section-heading">
+            <div><span className="nlmn-eyebrow">PILOTAGE</span><h2 id="dashboard-priority-title">Priorités à traiter</h2></div>
+            <button type="button" className="nlmn-dashboard-text-action" onClick={() => onNavigate("/inbox")}>Ouvrir l'Inbox <ArrowUpRight size={14} /></button>
+          </div>
+          {loading ? <p className="nlmn-dashboard-empty">Lecture des tâches locales…</p> : priorityTasks.length ? (
+            <ul className="nlmn-dashboard-task-list">
+              {priorityTasks.map((task) => (
+                <li key={task.id}>
+                  <button type="button" className="nlmn-dashboard-task" onClick={() => onNavigate("/inbox")}>
+                    <span className={"nlmn-dashboard-priority-dot is-" + (task.priority || "normal")} />
+                    <span className="nlmn-dashboard-task-copy"><strong>{task.title}</strong><small>{task.status === "doing" ? "En cours" : "À faire"} · {task.priority === "high" ? "Priorité haute" : task.priority === "low" ? "Priorité basse" : "Priorité normale"}</small></span>
+                    <span className={"nlmn-dashboard-due" + (task.overdue ? " is-overdue" : "")}>{task.overdue ? <AlertTriangle size={12} /> : <Clock3 size={12} />}{task.overdue ? "En retard" : dateLabel(task.dueDate)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="nlmn-dashboard-empty">Aucune tâche ouverte. Les nouvelles tâches créées dans l'Inbox apparaîtront ici.</p>}
+        </section>
+        <section className="nlmn-dashboard-panel" aria-labelledby="dashboard-alerts-title">
+          <div className="nlmn-section-heading">
+            <div><span className="nlmn-eyebrow">ACTIVITÉ LOCALE</span><h2 id="dashboard-alerts-title">Alertes récentes</h2></div>
+            <span className="nlmn-dashboard-count">{summary.unread} non lue(s)</span>
+          </div>
+          {loading ? <p className="nlmn-dashboard-empty">Lecture des notifications…</p> : recentNotifications.length ? (
+            <ul className="nlmn-dashboard-alert-list">
+              {recentNotifications.map((notice) => (
+                <li key={notice.id} className={notice.read ? "is-read" : "is-unread"}>
+                  <Bell size={14} />
+                  <span><strong>{notice.title}</strong><small>{notice.message || "Notification locale"}</small></span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="nlmn-dashboard-empty">Aucune notification locale pour le moment.</p>}
+          <p className="nlmn-dashboard-footnote">Aucune activité d'agent, intégration externe ou tâche distante n'est déclarée active sans connexion vérifiée.</p>
+        </section>
       </div>
       <div className="nlmn-dashboard-lower">
         <div className="nlmn-dashboard-panel">
