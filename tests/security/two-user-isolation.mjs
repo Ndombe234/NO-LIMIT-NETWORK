@@ -130,7 +130,7 @@ async function run() {
   assert.ok(staleError, "A stale revision must be rejected.");
   assert.equal(staleError.code, "40001", "A stale revision should return the documented serialization conflict.");
 
-  const file = new Blob(["NLMN private storage isolation probe"], { type: "text/plain" });
+  const file = new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0])], { type: "image/png" });
   objectPath = userA.id + "/" + probeId + "/probe.txt";
   const { error: uploadError } = await clientA.storage.from("nlmn-media").upload(objectPath, file, {
     contentType: "text/plain",
@@ -143,8 +143,8 @@ async function run() {
     id: mediaId,
     owner_id: userA.id,
     object_path: objectPath,
-    file_name: "probe.txt",
-    mime_type: "text/plain",
+    file_name: "probe.png",
+    mime_type: "image/png",
     byte_size: file.size,
     notes: "Temporary two-user RLS test",
     local_source_id: null
@@ -156,12 +156,18 @@ async function run() {
     "User B must not read user A's media metadata."
   );
 
+  await expectNoRows(
+    clientB.from("workspace_media_assets").delete()
+      .eq("owner_id", userA.id).eq("id", mediaId).select("id"),
+    "User B must not delete user A's media metadata."
+  );
+
   const { error: foreignMetadataInsert } = await clientB.from("workspace_media_assets").insert({
     id: "foreign-" + mediaId,
     owner_id: userA.id,
     object_path: objectPath,
-    file_name: "foreign-probe.txt",
-    mime_type: "text/plain",
+    file_name: "foreign-probe.png",
+    mime_type: "image/png",
     byte_size: file.size,
     notes: "Must be rejected by RLS"
   });
@@ -177,6 +183,11 @@ async function run() {
   const { data: deniedDownload, error: deniedDownloadError } = await clientB.storage
     .from("nlmn-media").download(objectPath);
   assert.ok(deniedDownloadError || !deniedDownload, "User B must not download user A's private media object.");
+
+  const { data: deniedDelete, error: deniedDeleteError } = await clientB.storage
+    .from("nlmn-media").remove([objectPath]);
+  assert.ok(deniedDeleteError || !deniedDelete?.some((entry) => entry.name === objectPath.split("/").slice(-1)[0]),
+    "User B must not delete user A's private media object.");
 
   const { data: ownerDownload, error: ownerDownloadError } = await clientA.storage
     .from("nlmn-media").download(objectPath);
