@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AudioLines, FileImage, FileVideo, FolderOpen, Search, Trash2, Upload, X } from "lucide-react";
-import { deleteMediaAsset, filterMedia, formatBytes, listMediaAssets, mediaKind, migrateLocalMediaAssets, saveMediaAsset } from "./media-library-model.js";
+import { CLOUD_PREVIEW_REFRESH_INTERVAL_MS, deleteMediaAsset, filterMedia, formatBytes, listMediaAssets, mediaKind, migrateLocalMediaAssets, saveMediaAsset } from "./media-library-model.js";
 import { isCloudWorkspaceReady } from "../lib/cloud-sync.js";
 import { finishOperation, startOperation } from "./operations-model.js";
 import "./media-library.css";
@@ -17,18 +17,50 @@ export default function MediaLibraryWorkspace() {
   const [migrationBusy, setMigrationBusy] = useState(false);
   const [migrationProgress, setMigrationProgress] = useState(null);
   const inputRef = useRef(null);
+  const lastRefreshAtRef = useRef(0);
+  const refreshInFlightRef = useRef(null);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
+    if (refreshInFlightRef.current) return refreshInFlightRef.current;
+
+    const request = (async () => {
+      try {
+        const stored = await listMediaAssets();
+        setAssets(stored);
+        setError("");
+        lastRefreshAtRef.current = Date.now();
+      } catch (err) {
+        setError(err.message || "Impossible de lire la bibliothèque.");
+      }
+    })();
+
+    refreshInFlightRef.current = request;
     try {
-      const stored = await listMediaAssets();
-      setAssets(stored);
-      setError("");
-    } catch (err) {
-      setError(err.message || "Impossible de lire la bibliothèque.");
+      await request;
+    } finally {
+      if (refreshInFlightRef.current === request) refreshInFlightRef.current = null;
     }
-  }
+  }, []);
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    const refreshExpiredPreviews = () => {
+      if (document.visibilityState === "hidden" || !isCloudWorkspaceReady()) return;
+      if (Date.now() - lastRefreshAtRef.current < CLOUD_PREVIEW_REFRESH_INTERVAL_MS) return;
+      void refresh();
+    };
+
+    const timer = window.setInterval(refreshExpiredPreviews, 60 * 1000);
+    window.addEventListener("focus", refreshExpiredPreviews);
+    document.addEventListener("visibilitychange", refreshExpiredPreviews);
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshExpiredPreviews);
+      document.removeEventListener("visibilitychange", refreshExpiredPreviews);
+    };
+  }, [refresh]);
 
   useEffect(() => {
     const next = {};
