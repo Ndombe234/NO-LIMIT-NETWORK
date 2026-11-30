@@ -997,6 +997,7 @@ kilo/deepseek/deepseek-v3.1-terminus
 kilo/deepseek/deepseek-v3.2
 
 kilo/deepseek/deepseek-v3.2-exp
+
 kilo/deepseek/deepseek-v4-flash
 
 kilo/deepseek/deepseek-v4-flash-0731
@@ -1996,6 +1997,7 @@ Docker version 29.9.2, build a82e528
 C:\Users\MADAME TITI>docker compose version
 
 Docker Compose version v5.6.1
+
 C:\Users\MADAME TITI>docker info
 
 Client:
@@ -2995,6 +2997,7 @@ openpost  | {"timestamp":"2026-11-26T23:06:38.024201019Z","severity":"INFO","eve
 openpost  | {"timestamp":"2026-11-26T23:06:38.062204831Z","severity":"INFO","event":"legacy_log","service":"openpost","revision":"d30a756ae079c482843daa9a1bdb65375cef9ddc","message":"[Worker worker-c92ffd32-d063-43ac-b677-29c43d25596d] job 411f5567-fc51-43d5-aad5-d39b88939504 completed successfully"}
 
 openpost  | {"timestamp":"2026-11-26T23:06:41.29395638Z","severity":"INFO","event":"http_request","service":"openpost","revision":"d30a756ae079c482843daa9a1bdb65375cef9ddc","method":"GET","path":"/api/v1/health","route":"/api/v1/health","consumer":"api","status":200,"latency_ms":0,"bytes_out":98,"remote_ip":"::1","request_id":"RFjjdVuqRXtrXCCYtumUyzFMhxnPGrPc","error":null}
+
 openpost  | {"timestamp":"2026-11-26T23:07:12.260539663Z","severity":"INFO","event":"http_request","service":"openpost","revision":"d30a756ae079c482843daa9a1bdb65375cef9ddc","method":"GET","path":"/api/v1/health","route":"/api/v1/health","consumer":"api","status":200,"latency_ms":0,"bytes_out":98,"remote_ip":"::1","request_id":"sVPMpQbLgOBtcabPBJyEHdurEsztpIHP","error":null}
 
 openpost  | {"timestamp":"2026-11-26T23:07:14.912527278Z","severity":"INFO","event":"legacy_log","service":"openpost","revision":"d30a756ae079c482843daa9a1bdb65375cef9ddc","message":"[Worker worker-af48f619-1ebb-4f4d-bc00-0c3b564b1b40] processing job: b5c2f03c-5c39-4efd-943b-ec1fea86f367 (Type: workflow_sweep)"}
@@ -3994,6 +3997,7 @@ Commands:
   kilo upgrade [target]    upgrade kilo to the latest or a specific version
 
   kilo uninstall           uninstall kilo and remove all related files
+
   kilo serve               starts a headless kilo server
 
   kilo models [provider]   list all available models
@@ -4993,6 +4997,7 @@ C:\NO_LIMITS_MEDIA_NETWORK\postiz>      --replay-limit  cap visible mini replay 
 '--replay-limit' n’est pas reconnu en tant que commande interne
 
 ou externe, un programme exécutable ou un fichier de commandes.
+
 C:\NO_LIMITS_MEDIA_NETWORK\postiz>
 
 C:\NO_LIMITS_MEDIA_NETWORK\postiz>C:\NO_LIMITS_MEDIA_NETWORK\postiz>kilo mcp --help
@@ -5992,7 +5997,8 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Agents spécialisés associés :** Growth Strategist Agent; Editorial Planner Agent; Community Agent; Performance Analyst Agent.
 - **Données nécessaires :** growth_plans, channel_baselines, publishing_calendar, audience_journeys, growth_reviews, cta_variants.
 - **API et intégrations nécessaires :** API analytiques autorisées en lecture seule si approuvées; sinon saisie manuelle et exports.
-- **Dépendances avec les autres modules :** M26 Audience; M32 Series; M34 Experiments; M35 Learning; M38 Distribution.- **Workflows entrants et sortants :** Objectifs → état de départ → stratégie → calendrier → production → publication manuelle → mesure → révision.
+- **Dépendances avec les autres modules :** M26 Audience; M32 Series; M34 Experiments; M35 Learning; M38 Distribution.
+- **Workflows entrants et sortants :** Objectifs → état de départ → stratégie → calendrier → production → publication manuelle → mesure → révision.
 - **Écrans et espaces de travail :** Growth workspace avec objectifs, calendrier, progression réelle, hypothèses et revue périodique.
 - **Gestion des erreurs :** Données insuffisantes, métriques non comparables ou période incomplète; afficher la limite et ne pas extrapoler.
 - **Permissions :** Aucun achat publicitaire, abonnement ou action de compte sans approbation explicite.
