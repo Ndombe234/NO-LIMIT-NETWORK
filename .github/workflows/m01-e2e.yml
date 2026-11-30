@@ -1,0 +1,38 @@
+name: M01 full validation
+
+on:
+  pull_request:
+    branches:
+      - phase-1/module-1-1-clean-start
+    paths:
+      - "src/app/**"
+      - "tests/**"
+      - "playwright.config.js"
+      - "package.json"
+      - ".github/workflows/m01-e2e.yml"
+  push:
+    branches:
+      - phase-1/m01-command-center-rebuild
+
+permissions:
+  contents: read
+
+jobs:
+  m01-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run unit and static validation
+        run: npm test
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run end-to-end tests
+        run: npm run test:e2e
