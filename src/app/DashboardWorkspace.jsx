@@ -165,7 +165,7 @@ export default function DashboardWorkspace({ onNavigate, settings = {} }) {
                 </li>
               ))}
             </ul>
-          ) : <p className="nlmn-dashboard-empty">Aucune notification pour le moment.</p>}
+          ) : <p className="nlmn-dashboard-empty">{cloudReady ? "Aucune notification pour le moment." : "Aucune notification locale pour le moment."}</p>}
           <p className="nlmn-dashboard-footnote">Aucune activité d'agent, intégration externe ou tâche distante n'est déclarée active sans connexion vérifiée.</p>
         </section>}
       </div>}
