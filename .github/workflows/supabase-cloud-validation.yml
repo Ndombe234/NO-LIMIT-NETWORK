@@ -1,0 +1,45 @@
+name: Supabase cloud foundation validation
+
+on:
+  push:
+    branches:
+      - feature/supabase-cloud-foundation
+  pull_request:
+    branches:
+      - phase-1/m01-command-center-rebuild
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/supabase-cloud-validation.yml"
+      - "supabase/migrations/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Report dependency audit
+        shell: bash
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node -e 'const fs=require("fs"); const report=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); console.log(JSON.stringify(report.metadata?.vulnerabilities || {}, null, 2));' "$RUNNER_TEMP/npm-audit.json"
+      - name: Unit and static tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run test:e2e
