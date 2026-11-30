@@ -1,5 +1,7 @@
 # NLMN — Supabase cloud workspace
 
+Architecture decision: [ADR-0001 — Supabase as NLMN's primary data platform](../architecture/ADR-0001-supabase-primary-data-platform.md).
+
 ## Project
 
 - Supabase project: `NO LIMIT NETWORK`
@@ -34,7 +36,7 @@ Do not deploy a production build until the preview has been tested with two sepa
 ## Data model
 
 - `public.workspace_documents`: one JSON document per user and module. The module whitelist is enforced by a database CHECK constraint.
-- `public.workspace_media_assets`: media metadata, including the private Storage object path.
+- `public.workspace_media_assets`: media metadata, including the private Storage object path and optional `local_source_id` for safe, idempotent migration of legacy browser assets.
 - `storage.buckets.nlmn-media`: private media objects.
 - `public.save_nlnm_workspace_document(...)`: an authenticated, SECURITY INVOKER function that uses an expected revision. A revision mismatch is returned as a conflict; the client does not silently overwrite the other device's document.
 - `nlmn.cloud-outbox.v1`: a local, account-bound write queue. A write is removed from the outbox only after Supabase confirms the new revision. A transient network failure survives reload and can be retried. A stale revision preserves both the pending local payload and a local copy of the remote version; neither is silently selected.
@@ -44,7 +46,7 @@ Every exposed table has RLS enabled. Read, insert, update, and delete policies b
 
 ## Existing media
 
-Existing files in IndexedDB are intentionally not uploaded automatically. Their contents may be large, and an automatic upload would consume storage and bandwidth. New imports use the private Supabase bucket when the cloud session is ready. The Media Library provides an explicit **Migrer les médias locaux vers Supabase** action when legacy IndexedDB files exist. Each local copy is removed only after its upload and metadata record have been confirmed. Files rejected by size/type limits or failed uploads remain local and are reported.
+Existing files in IndexedDB are intentionally not uploaded automatically. Their contents may be large, and an automatic upload would consume storage and bandwidth. New imports use the private Supabase bucket when the cloud session is ready. The Media Library provides an explicit **Migrer les médias locaux vers Supabase** action when legacy IndexedDB files exist. Each local copy is removed only after its upload and metadata record have been confirmed. The original IndexedDB id is stored as `local_source_id`, unique per owner, so a retry reuses an existing cloud copy rather than uploading a duplicate. Files rejected by size/type limits or failed uploads remain local and are reported.
 
 ## Acceptance and security checks
 
@@ -57,6 +59,7 @@ Before marking the cloud foundation fully validated:
 5. Reload in the same browser and sign in on a second device; verify projects, tasks, scripts, calendar, notifications, and other persisted modules load from Supabase.
 6. Simulate a temporary network failure during save, reload, and verify the durable outbox retries without losing local edits.
 7. Simulate a stale revision from a second client, verify the two versions are shown separately, and test both explicit resolution choices: use cloud and keep local.
-8. Verify a signed media URL expires and that an unauthenticated request cannot read a private object.
+8. Interrupt legacy media migration after the upload confirmation but before IndexedDB deletion; retry and verify that the existing cloud object is reused, not duplicated.
+9. Verify a signed media URL expires and that an unauthenticated request cannot read a private object.
 
 The browser code intentionally does not create administrator roles. API Manager, owner bootstrap, and privileged API-key controls remain separate transversal-security work tracked by issue #6.
