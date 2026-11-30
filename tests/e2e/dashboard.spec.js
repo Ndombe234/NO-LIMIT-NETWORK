@@ -169,3 +169,18 @@ test("Command Center shows verified local integration limits and tracked inciden
   await expect(operations).toContainText("Réussi");
   await expect(operations).toContainText("Les autres traitements ne sont pas encore suivis");
 });
+
+
+test("Command Center panel preferences are saved and restored locally", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Paramètres" }).click();
+  const showConnections = page.getByRole("checkbox", { name: "Afficher l'état des connexions" });
+  await expect(showConnections).toBeChecked();
+  await showConnections.uncheck();
+  await expect(page.getByTestId("dashboard-connections")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId("dashboard-connections")).toHaveCount(0);
+  await page.getByRole("button", { name: "Paramètres" }).click();
+  await page.getByRole("checkbox", { name: "Afficher l'état des connexions" }).check();
+  await expect(page.getByTestId("dashboard-connections")).toBeVisible();
+});
