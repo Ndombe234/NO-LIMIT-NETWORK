@@ -2,7 +2,7 @@
 
 **Source exacte :** `NO_LIMITS_MEDIA_NETWORK_MASTER_UNIQUE_A_Z.md`  
 **Portion conservée :** lignes 1 à 1 947 incluses.  
-**Pourquoi cette coupure :** les annexes composites commencent à la ligne 1 948; le fichier source contient ensuite des documents historiques hétérogènes, dont des formulations contradictoires et du contenu d’un projet VTX/Unity. Cette copie ne reprend pas ces annexes.
+**Pourquoi cette coupure :** les annexes composites commencent à la ligne 1 948; le fichier source contient ensuite des documents historiques hétérogènes, dont des formulations contradictoires et des annexes provenant d’autres projets. Cette copie ne reprend pas ces annexes.
 
 > Note de lecture : les numéros « Phase X / Module X.Y » de ce baseline sont des tâches/étapes de livraison héritées. Ils ne remplacent pas la taxonomie produit canonique M01–M38 définie dans le Master v3.
 
