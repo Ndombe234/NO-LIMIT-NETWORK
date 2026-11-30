@@ -9,6 +9,7 @@ La version de référence proposée pour revue est désormais **Master canonique
 - [Rapport d’audit documentaire](master-v3-canonical/AUDIT_REPORT.md)
 - [Baseline d’exécution propre](master-v3-canonical/BASELINE_EXECUTION_BLUEPRINT_CLEAN.md)
 - [Cartographie et architecture](master-v3-canonical/CROSSWALK_AND_ARCHITECTURE.md)
+- [ADR-0001 — Supabase comme plateforme de données principale](master-v3-canonical/ADR-0001-SUPABASE-PRIMARY-DATA-PLATFORM.md)
 
 ## Taxonomie
 
