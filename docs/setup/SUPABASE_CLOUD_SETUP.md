@@ -29,7 +29,7 @@ Production Vite builds already have the current public Supabase defaults. Set th
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-Vite replaces these variables at build time. A runtime Worker secret alone does not inject a value into a prebuilt Vite bundle. The sign-up flow redirects email confirmation to the current origin; add the deployed production domain and any Cloudflare Workers Preview domain pattern to Supabase Auth's allowed redirect URLs. The publishable key is designed for public clients; database and Storage security must therefore remain enforced by RLS. Never add a service-role key.
+Vite replaces these variables at build time. A runtime Worker secret alone does not inject a value into a prebuilt Vite bundle. The sign-up flow redirects email confirmation to the current origin. For the current feature preview, add `https://feature-supabase-cloud-foundation-no-limit-network.otakuworld.workers.dev` to Supabase Dashboard → Authentication → URL Configuration → Redirect URLs. Add the final production domain separately before production release. The publishable key is designed for public clients; database and Storage security must therefore remain enforced by RLS. Never add a service-role key.
 
 Do not deploy a production build until the preview has been tested with two separate Auth users and the isolation checks below pass.
 
