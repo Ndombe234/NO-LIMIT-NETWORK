@@ -6,6 +6,7 @@ export const MEDIA_STORE_NAME = "assets";
 export const MAX_MEDIA_BYTES = 100 * 1024 * 1024;
 export const CLOUD_PREVIEW_URL_TTL_SECONDS = 60 * 60;
 export const CLOUD_PREVIEW_REFRESH_INTERVAL_MS = 45 * 60 * 1000;
+export const CLOUD_PREVIEW_REFRESH_RETRY_MS = 5 * 60 * 1000;
 export const ALLOWED_MEDIA_TYPES = ["image/", "video/", "audio/"];
 const MEDIA_BUCKET = "nlmn-media";
 
