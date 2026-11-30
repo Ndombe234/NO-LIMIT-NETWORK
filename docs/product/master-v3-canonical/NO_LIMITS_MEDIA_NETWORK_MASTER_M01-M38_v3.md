@@ -1730,7 +1730,7 @@ La viralité n'est jamais garantie. Tout score de potentiel est une heuristique 
 Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions de spécification demandées dans la vision initiale. Les API et outils cités sont des candidats, pas des intégrations réputées actives.
 
 
-### Contrat détaillé — M26 — AUDIENCE INTELLIGENCE ENGINE
+## M26 — AUDIENCE INTELLIGENCE ENGINE
 **Mission :** Comprendre les audiences et leurs intérêts observables afin d'aider à choisir des sujets, des angles et des formats pertinents, sans inférer de caractéristiques sensibles ni prétendre connaître les intentions privées des personnes.
 - **Identifiant unique :** M26
 - **Nom officiel :** AUDIENCE INTELLIGENCE ENGINE
@@ -1758,7 +1758,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; aucun connecteur réputé actif.
 
 
-### Contrat détaillé — M27 — VIRAL CONTENT ENGINE
+## M27 — VIRAL CONTENT ENGINE
 **Mission :** Orchestrer l'identification et l'évaluation d'opportunités de contenus vidéo à fort potentiel d'intérêt et de partage, avec une méthode transparente et sans promesse de viralité.
 - **Identifiant unique :** M27
 - **Nom officiel :** VIRAL CONTENT ENGINE
@@ -1786,7 +1786,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; score heuristique, non prédictif.
 
 
-### Contrat détaillé — M28 — RETENTION ENGINEERING
+## M28 — RETENTION ENGINEERING
 **Mission :** Améliorer la clarté, la progression narrative et le rythme d'une vidéo en repérant les passages susceptibles de perdre l'attention, sans utiliser de manipulation trompeuse.
 - **Identifiant unique :** M28
 - **Nom officiel :** RETENTION ENGINEERING
@@ -1814,7 +1814,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; estimation éditoriale, pas mesure de rétention.
 
 
-### Contrat détaillé — M29 — SCENE INTELLIGENCE ENGINE
+## M29 — SCENE INTELLIGENCE ENGINE
 **Mission :** Transformer scripts et concepts en plans de scènes audiovisuels exécutables et maintenir la cohérence entre narration, visuels, son, durée et ressources.
 - **Identifiant unique :** M29
 - **Nom officiel :** SCENE INTELLIGENCE ENGINE
@@ -1842,7 +1842,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-### Contrat détaillé — M30 — ANIMATION & MOTION STUDIO
+## M30 — ANIMATION & MOTION STUDIO
 **Mission :** Créer ou assembler des animations, motion graphics, visualizers et séquences graphiques pour enrichir les vidéos, dans les limites du matériel et des licences disponibles.
 - **Identifiant unique :** M30
 - **Nom officiel :** ANIMATION & MOTION STUDIO
@@ -1870,7 +1870,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; dépend fortement du matériel et des outils installés.
 
 
-### Contrat détaillé — M31 — THUMBNAIL & CONTENT PACKAGING STUDIO
+## M31 — THUMBNAIL & CONTENT PACKAGING STUDIO
 **Mission :** Optimiser la présentation d'un contenu avant sa diffusion grâce aux miniatures, titres, descriptions et éléments de marque cohérents et honnêtes.
 - **Identifiant unique :** M31
 - **Nom officiel :** THUMBNAIL & CONTENT PACKAGING STUDIO
@@ -1898,7 +1898,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-### Contrat détaillé — M32 — CONTENT SERIES UNIVERSE
+## M32 — CONTENT SERIES UNIVERSE
 **Mission :** Développer des séries, franchises éditoriales et univers cohérents avec épisodes, personnages, thèmes, continuité et calendrier de production.
 - **Identifiant unique :** M32
 - **Nom officiel :** CONTENT SERIES UNIVERSE
@@ -1926,7 +1926,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-### Contrat détaillé — M33 — AUDIENCE GROWTH ENGINE
+## M33 — AUDIENCE GROWTH ENGINE
 **Mission :** Aider à développer une audience durable par une stratégie éditoriale cohérente, une cadence réaliste, des séries, une identité reconnaissable et des appels à l'action non trompeurs.
 - **Identifiant unique :** M33
 - **Nom officiel :** AUDIENCE GROWTH ENGINE
@@ -1954,7 +1954,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED; aucun résultat de croissance garanti.
 
 
-### Contrat détaillé — M34 — CREATIVE EXPERIMENTATION ENGINE
+## M34 — CREATIVE EXPERIMENTATION ENGINE
 **Mission :** Organiser des expérimentations contrôlées sur les éléments créatifs afin d'apprendre ce qui fonctionne dans un contexte précis.
 - **Identifiant unique :** M34
 - **Nom officiel :** CREATIVE EXPERIMENTATION ENGINE
@@ -1982,7 +1982,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-### Contrat détaillé — M35 — CONTENT LEARNING INTELLIGENCE
+## M35 — CONTENT LEARNING INTELLIGENCE
 **Mission :** Transformer les résultats réels et les retours éditoriaux en enseignements réutilisables pour les projets futurs, sans prétendre entraîner automatiquement un modèle propriétaire.
 - **Identifiant unique :** M35
 - **Nom officiel :** CONTENT LEARNING INTELLIGENCE
@@ -2010,7 +2010,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-### Contrat détaillé — M36 — LOCALIZATION & CULTURAL ADAPTATION ENGINE
+## M36 — LOCALIZATION & CULTURAL ADAPTATION ENGINE
 **Mission :** Adapter un contenu à plusieurs langues, régions et contextes culturels sans se limiter à une traduction littérale et sans déformer les faits.
 - **Identifiant unique :** M36
 - **Nom officiel :** LOCALIZATION & CULTURAL ADAPTATION ENGINE
@@ -2038,7 +2038,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-### Contrat détaillé — M37 — CREATIVE ASSET INTELLIGENCE
+## M37 — CREATIVE ASSET INTELLIGENCE
 **Mission :** Centraliser, retrouver, qualifier et réutiliser les ressources créatives en conservant leur provenance, leurs droits, leur version et leur lien avec les productions.
 - **Identifiant unique :** M37
 - **Nom officiel :** CREATIVE ASSET INTELLIGENCE
@@ -2066,7 +2066,7 @@ Les systèmes sont décrits ci-dessous. Chaque fiche utilise les 25 dimensions d
 - **Statut réel de développement :** REQUIREMENT / PLANNED.
 
 
-### Contrat détaillé — M38 — DISTRIBUTION INTELLIGENCE ENGINE
+## M38 — DISTRIBUTION INTELLIGENCE ENGINE
 **Mission :** Préparer une stratégie de diffusion par plateforme et produire des packs adaptés, tout en maintenant la publication manuelle dans la première version.
 - **Identifiant unique :** M38
 - **Nom officiel :** DISTRIBUTION INTELLIGENCE ENGINE
