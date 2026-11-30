@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const STORYBOARD_STORAGE_KEY = "nlmn.storyboards.v1";
 export const SHOT_TYPES = ["Plan général", "Plan moyen", "Gros plan", "Détail", "Capture d’écran", "B-roll", "Animation"];
 const makeId = () => globalThis.crypto?.randomUUID?.() || "scene-" + Date.now() + "-" + Math.random().toString(36).slice(2,8);
@@ -6,7 +7,7 @@ export function readStoryboards(storage = globalThis.localStorage) {
   catch { return []; }
 }
 export function persistStoryboards(items, storage = globalThis.localStorage) {
-  if (!storage) return false; try { storage.setItem(STORYBOARD_STORAGE_KEY,JSON.stringify(items)); return true; } catch { return false; }
+  return persistTrackedValue(storage, STORYBOARD_STORAGE_KEY, items, { title: "Enregistrer les storyboards", category: "storyboards" });
 }
 export function createStoryboard(items,input,now=Date.now(),id=makeId()) {
   const title=String(input.title||"").trim(); if(!title) throw new Error("Le titre du projet est obligatoire.");
