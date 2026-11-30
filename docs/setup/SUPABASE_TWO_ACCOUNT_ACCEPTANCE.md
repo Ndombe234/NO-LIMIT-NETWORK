@@ -25,12 +25,12 @@ NLMN_TEST_USER_B_PASSWORD=REPLACE_ME
 Puis lancer avec Node 22 :
 
 ```bash
-node --env-file=.env.test.local tests/security/two-user-isolation.mjs
+npm run test:security:two-user
 ```
 
-Le script signe deux clients Auth séparés, crée un document temporaire pour A, vérifie que B ne peut ni le lire, ni le modifier, ni le supprimer, puis crée un document indépendant pour B. Il vérifie aussi que les révisions obsolètes sont rejetées avec `40001`, que B ne peut pas lire les métadonnées ou télécharger l'objet privé de A, et que A peut lire son propre objet.
+Le script signe deux clients Auth séparés, crée un document temporaire pour A, vérifie que B ne peut ni le lire, ni le modifier, ni le supprimer, puis crée un document indépendant pour B. Il vérifie aussi que A et B ne peuvent pas lire les documents l'un de l'autre, que B ne peut pas téléverser dans le dossier Storage de A, lire ses métadonnées, télécharger ou supprimer son objet, que A peut lire son propre objet et que les révisions obsolètes sont rejetées avec `40001`.
 
-Le script nettoie ses documents, métadonnées, objet de test et sessions à la fin. Si le processus est interrompu avant la phase de nettoyage, ne relance pas le test avec les mêmes comptes avant d'avoir vérifié les données temporaires dans Supabase.
+Le script nettoie ses documents, métadonnées, objets de test et sessions à la fin. Si le processus est interrompu avant la phase de nettoyage, ne relance pas le test avec les mêmes comptes avant d'avoir vérifié les données temporaires dans Supabase.
 
 ## 3. Ce que ce test ne couvre pas
 
