@@ -1,0 +1,73 @@
+export const OPERATIONS_STORAGE_KEY = "nlmn.operations.v1";
+export const OPERATION_STATUSES = ["running", "succeeded", "failed", "blocked"];
+export const MAX_OPERATION_RECORDS = 30;
+
+function safeText(value, limit = 180) {
+  return String(value ?? "").replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, limit);
+}
+
+function announce() {
+  if (typeof globalThis.window !== "undefined" && typeof globalThis.CustomEvent === "function") {
+    globalThis.window.dispatchEvent(new CustomEvent("nlmn:operations-updated"));
+  }
+}
+
+export function readOperations(storage = globalThis.localStorage) {
+  try {
+    const value = JSON.parse(storage?.getItem(OPERATIONS_STORAGE_KEY) || "[]");
+    if (!Array.isArray(value)) return [];
+    return value.filter((item) =>
+      item && typeof item.id === "string" &&
+      typeof item.title === "string" &&
+      OPERATION_STATUSES.includes(item.status) &&
+      typeof item.createdAt === "number"
+    ).sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_OPERATION_RECORDS);
+  } catch {
+    return [];
+  }
+}
+
+export function persistOperations(items, storage = globalThis.localStorage) {
+  if (!storage) return false;
+  try {
+    storage.setItem(OPERATIONS_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_OPERATION_RECORDS)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function startOperation(input, now = Date.now(), id = globalThis.crypto?.randomUUID?.() || `op-${now}-${Math.random().toString(36).slice(2, 8)}`) {
+  const title = safeText(input?.title, 100);
+  if (!title) throw new Error("Le nom de l’opération est obligatoire.");
+  const item = {
+    id,
+    title,
+    category: safeText(input?.category || "workspace", 40),
+    status: "running",
+    message: safeText(input?.message, 220),
+    createdAt: now,
+    updatedAt: now
+  };
+  const next = [item, ...readOperations()].slice(0, MAX_OPERATION_RECORDS);
+  persistOperations(next);
+  announce();
+  return item;
+}
+
+export function finishOperation(id, status, message = "", now = Date.now()) {
+  if (!OPERATION_STATUSES.includes(status) || status === "running") {
+    throw new Error("État final d’opération invalide.");
+  }
+  const current = readOperations();
+  let updated = null;
+  const next = current.map((item) => {
+    if (item.id !== id) return item;
+    updated = { ...item, status, message: safeText(message, 220), updatedAt: now };
+    return updated;
+  });
+  if (!updated) return null;
+  persistOperations(next);
+  announce();
+  return updated;
+}
