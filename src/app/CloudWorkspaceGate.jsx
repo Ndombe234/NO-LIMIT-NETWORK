@@ -46,8 +46,14 @@ export default function CloudWorkspaceGate() {
       setAuthReady(true);
     });
 
-    const { data } = client.auth.onAuthStateChange((_event, nextSession) => {
+    const { data } = client.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
+      if (event === "PASSWORD_RECOVERY") {
+        setAuthMode("updatePassword");
+        setPassword("");
+        setError("");
+        setMessage("Choisis un nouveau mot de passe pour terminer la récupération.");
+      }
       setSession(nextSession || null);
       if (!nextSession) {
         hydratedUser.current = null;
@@ -75,7 +81,7 @@ export default function CloudWorkspaceGate() {
 
   useEffect(() => {
     const userId = session?.user?.id;
-    if (!client || !userId || hydratedUser.current === userId) return undefined;
+    if (!client || !userId || authMode === "updatePassword" || hydratedUser.current === userId) return undefined;
     let cancelled = false;
     hydratedUser.current = userId;
     setWorkspaceReady(false);
@@ -95,7 +101,7 @@ export default function CloudWorkspaceGate() {
     });
 
     return () => { cancelled = true; };
-  }, [client, session?.user?.id, retryToken]);
+  }, [client, session?.user?.id, retryToken, authMode]);
 
   async function submitAuth(event) {
     event.preventDefault();
@@ -121,6 +127,48 @@ export default function CloudWorkspaceGate() {
       }
     } catch (authError) {
       setError(authError.message || "Authentification impossible.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+
+  async function sendPasswordReset(event) {
+    event.preventDefault();
+    if (!client) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const { error: resetError } = await client.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin
+      });
+      if (resetError) throw resetError;
+      setMessage("Si cette adresse correspond à un compte, un lien de réinitialisation vient d’être envoyé.");
+    } catch (resetError) {
+      setError(resetError.message || "Impossible d’envoyer le lien de réinitialisation.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveRecoveredPassword(event) {
+    event.preventDefault();
+    if (!client) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const { error: updateError } = await client.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      const { error: signOutError } = await client.auth.signOut();
+      if (signOutError) throw signOutError;
+      setSession(null);
+      setPassword("");
+      setAuthMode("signin");
+      setMessage("Mot de passe mis à jour. Connecte-toi avec ton nouveau mot de passe.");
+    } catch (updateError) {
+      setError(updateError.message || "Impossible de modifier le mot de passe.");
     } finally {
       setBusy(false);
     }
@@ -199,6 +247,56 @@ export default function CloudWorkspaceGate() {
     return <main className="nlmn-gate-screen"><section className="nlmn-gate-card"><span className="nlmn-gate-kicker">NO LIMITS MEDIA NETWORK</span><h1>Connexion à l’espace cloud</h1><p>Vérification de ta session sécurisée…</p></section></main>;
   }
 
+  if (authMode === "updatePassword") {
+    if (!session) {
+      return (
+        <main className="nlmn-gate-screen">
+          <section className="nlmn-gate-card">
+            <span className="nlmn-gate-kicker">NO LIMITS MEDIA NETWORK</span>
+            <h1>Lien de récupération invalide</h1>
+            <p>Le lien a expiré ou a déjà été utilisé. Demande un nouveau lien pour continuer.</p>
+            {error && <p className="nlmn-gate-error" role="alert">{error}</p>}
+            <button className="nlmn-gate-link" type="button" onClick={() => { setAuthMode("recovery"); setError(""); setMessage(""); }}>Demander un nouveau lien</button>
+          </section>
+        </main>
+      );
+    }
+
+    return (
+      <main className="nlmn-gate-screen">
+        <section className="nlmn-gate-card">
+          <span className="nlmn-gate-kicker">ESPACE CLOUD SÉCURISÉ</span>
+          <h1>Choisir un nouveau mot de passe</h1>
+          <p>Utilise un mot de passe unique d’au moins 8 caractères.</p>
+          <form className="nlmn-gate-form" onSubmit={saveRecoveredPassword}>
+            <label>Nouveau mot de passe<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+            {error && <p className="nlmn-gate-error" role="alert">{error}</p>}
+            <button className="nlmn-gate-primary" disabled={busy}>{busy ? "Mise à jour…" : "Enregistrer le nouveau mot de passe"}</button>
+          </form>
+        </section>
+      </main>
+    );
+  }
+
+  if (authMode === "recovery") {
+    return (
+      <main className="nlmn-gate-screen">
+        <section className="nlmn-gate-card">
+          <span className="nlmn-gate-kicker">NO LIMITS MEDIA NETWORK</span>
+          <h1>Réinitialiser le mot de passe</h1>
+          <p>Indique l’adresse e-mail du compte. Si elle existe, un lien sécurisé sera envoyé.</p>
+          <form className="nlmn-gate-form" onSubmit={sendPasswordReset}>
+            <label>Adresse e-mail<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+            {error && <p className="nlmn-gate-error" role="alert">{error}</p>}
+            {message && <p className="nlmn-gate-message" role="status">{message}</p>}
+            <button className="nlmn-gate-primary" disabled={busy}>{busy ? "Envoi…" : "Envoyer le lien de réinitialisation"}</button>
+          </form>
+          <button className="nlmn-gate-link" type="button" onClick={() => { setAuthMode("signin"); setError(""); setMessage(""); }}>Retour à la connexion</button>
+        </section>
+      </main>
+    );
+  }
+
   if (!session) {
     return (
       <main className="nlmn-gate-screen">
@@ -213,7 +311,12 @@ export default function CloudWorkspaceGate() {
             {message && <p className="nlmn-gate-message" role="status">{message}</p>}
             <button className="nlmn-gate-primary" disabled={busy}>{busy ? "Traitement…" : authMode === "signup" ? "Créer le compte" : "Se connecter"}</button>
           </form>
-          <button className="nlmn-gate-link" type="button" onClick={() => { setAuthMode(authMode === "signup" ? "signin" : "signup"); setError(""); setMessage(""); }}>
+          {authMode === "signin" ? (
+            <button className="nlmn-gate-link" type="button" onClick={() => { setAuthMode("recovery"); setPassword(""); setError(""); setMessage(""); }}>
+              Mot de passe oublié ?
+            </button>
+          ) : null}
+          <button className="nlmn-gate-link" type="button" onClick={() => { setAuthMode(authMode === "signup" ? "signin" : "signup"); setError(""); setMessage(""); setPassword(""); }}>
             {authMode === "signup" ? "J’ai déjà un compte" : "Créer un compte"}
           </button>
           <small>Les droits d’accès aux données sont contrôlés par PostgreSQL RLS. Aucun rôle administrateur n’est attribué automatiquement.</small>
