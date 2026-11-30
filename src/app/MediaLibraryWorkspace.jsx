@@ -51,14 +51,16 @@ export default function MediaLibraryWorkspace() {
     setError("");
     setMessage("");
     let added = 0;
+    let cloudAdded = 0;
     const failures = [];
     for (const file of files) {
       let operation = null;
       try {
         operation = startOperation({ title: "Importer · " + file.name, category: "media" });
-        await saveMediaAsset(file, notes);
+        const savedAsset = await saveMediaAsset(file, notes);
         added += 1;
-        if (operation) finishOperation(operation.id, "succeeded", "Fichier ajouté à IndexedDB local.");
+        if (savedAsset.storageKind === "supabase") cloudAdded += 1;
+        if (operation) finishOperation(operation.id, "succeeded", savedAsset.storageKind === "supabase" ? "Fichier envoyé dans le stockage privé Supabase." : "Fichier ajouté à IndexedDB local.");
       } catch (err) {
         const message = err.message || "Échec de l'import.";
         const blocked = /format non pris en charge|fichier est vide|dépasse la limite/i.test(message);
@@ -70,7 +72,7 @@ export default function MediaLibraryWorkspace() {
     setBusy(false);
     setNotes("");
     event.target.value = "";
-    if (added) setMessage(added + " fichier(s) ajouté(s) à la bibliothèque locale.");
+    if (added) setMessage(added + " fichier(s) ajouté(s). " + cloudAdded + " dans le cloud privé Supabase ; " + (added - cloudAdded) + " en stockage local.");
     if (failures.length) setError(failures.join(" · "));
   }
 
@@ -80,7 +82,7 @@ export default function MediaLibraryWorkspace() {
     try {
       operation = startOperation({ title: "Supprimer · " + asset.name, category: "media" });
       await deleteMediaAsset(asset.id);
-      if (operation) finishOperation(operation.id, "succeeded", "Fichier retiré d’IndexedDB local.");
+      if (operation) finishOperation(operation.id, "succeeded", "Fichier retiré du stockage correspondant.");
       await refresh();
       setMessage("Fichier supprimé de la bibliothèque locale.");
       setError("");
@@ -92,7 +94,7 @@ export default function MediaLibraryWorkspace() {
   }
 
   function preview(asset) {
-    const src = urls[asset.id];
+    const src = urls[asset.id] || asset.previewUrl;
     if (!src) return <div className="nlmn-media-file-icon"><FolderOpen size={23} /></div>;
     if (mediaKind(asset.type) === "image") return <img src={src} alt={asset.name} loading="lazy" />;
     if (mediaKind(asset.type) === "video") return <video src={src} controls preload="metadata" aria-label={"Aperçu " + asset.name} />;
@@ -135,11 +137,11 @@ export default function MediaLibraryWorkspace() {
       {visible.length ? <div className="nlmn-media-grid">
         {visible.map((asset) => <article className="nlmn-media-card" key={asset.id}>
           <div className={"nlmn-media-preview kind-" + mediaKind(asset.type)}>{preview(asset)}</div>
-          <div className="nlmn-media-card-info"><div className="nlmn-media-name" title={asset.name}>{asset.name}</div><div className="nlmn-media-meta"><span>{mediaKind(asset.type).toUpperCase()}</span><span>{formatBytes(asset.size)}</span></div>{asset.notes && <p>{asset.notes}</p>}<div className="nlmn-media-card-actions"><span>{new Date(asset.createdAt).toLocaleDateString("fr-FR")}</span><button className="nlmn-icon-button" type="button" aria-label={"Supprimer " + asset.name} onClick={() => removeAsset(asset)}><Trash2 size={15} /></button></div></div>
+          <div className="nlmn-media-card-info"><div className="nlmn-media-name" title={asset.name}>{asset.name}</div><div className="nlmn-media-meta"><span>{mediaKind(asset.type).toUpperCase()}</span><span>{asset.storageKind === "supabase" ? "CLOUD PRIVÉ" : "LOCAL"}</span><span>{formatBytes(asset.size)}</span></div>{asset.notes && <p>{asset.notes}</p>}<div className="nlmn-media-card-actions"><span>{new Date(asset.createdAt).toLocaleDateString("fr-FR")}</span><button className="nlmn-icon-button" type="button" aria-label={"Supprimer " + asset.name} onClick={() => removeAsset(asset)}><Trash2 size={15} /></button></div></div>
         </article>)}
       </div> : <div className="nlmn-media-empty"><span><FileImage size={23} /></span><h2>{query ? "Aucun média trouvé" : assets.length ? "Aucun fichier dans cette catégorie" : "Ta bibliothèque est vide"}</h2><p>{query ? "Essaie un autre nom de fichier ou une autre note." : "Importe tes premiers fichiers pour les retrouver et les prévisualiser ici."}</p>{!query && !assets.length && <button className="nlmn-primary-button" type="button" onClick={() => inputRef.current?.click()}><Upload size={15} /> Importer un média</button>}</div>}
 
-      <p className="nlmn-media-storage-note">Stockage IndexedDB local à ce navigateur · Pas de synchronisation cloud ni de partage entre appareils. La suppression retire définitivement le fichier de cette bibliothèque locale.</p>
+      <p className="nlmn-media-storage-note">Médias nouveaux stockés dans le bucket privé Supabase. Les anciens fichiers IndexedDB restent sur cet appareil jusqu’à leur migration dédiée. Les URL d’aperçu cloud sont temporaires et protégées.</p>
     </section>
   );
 }
