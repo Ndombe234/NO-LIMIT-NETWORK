@@ -28,3 +28,10 @@
 .nlmn-gate-cloud-bar button:disabled{opacity:.5}
 .nlmn-gate-sync-warning,.nlmn-gate-sync-message{margin:8px 16px}
 @media(max-width:640px){.nlmn-gate-local-notice{align-items:flex-start;flex-direction:column;gap:4px}.nlmn-gate-cloud-bar{gap:8px;padding-inline:9px}.nlmn-gate-card{padding:24px}}
+
+.nlmn-gate-sync-warning{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nlmn-gate-sync-warning span{flex:1;min-width:0}
+.nlmn-gate-sync-warning button{flex:0 0 auto;border:1px solid rgba(220,100,100,.4);border-radius:8px;padding:7px 11px;background:rgba(180,55,55,.14);color:#ffd1d1;font-size:11px;font-weight:700;cursor:pointer}
+.nlmn-gate-sync-warning button:disabled{opacity:.55;cursor:wait}
+.nlmn-gate-sync-warning small{color:#ffd1d1;font-size:10px;line-height:1.4}
+@media(max-width:680px){.nlmn-gate-sync-warning{align-items:stretch;flex-direction:column}}
