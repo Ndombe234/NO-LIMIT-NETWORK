@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   CLOUD_MODULE_KEYS,
+  assertCloudAccountOwnership,
   getCloudConflicts,
   getCloudSyncState,
   getPendingCloudWrites,
@@ -32,4 +33,23 @@ test("cloud storage key mapping covers all persisted workspace modules", () => {
   assert.equal(CLOUD_MODULE_KEYS.claims_sources, "nlmn.claims-sources.v1");
   assert.equal(CLOUD_MODULE_KEYS.trend_radar, "nlmn.trend-radar.v1");
   assert.equal(CLOUD_MODULE_KEYS.topic_explorer, "nlmn.topic-explorer.v1");
+});
+
+
+test("cloud account ownership is validated before the local owner marker can change", () => {
+  assert.doesNotThrow(() => assertCloudAccountOwnership(null, null, "user-a"));
+  assert.doesNotThrow(() => assertCloudAccountOwnership("user-a", "user-a", "user-a"));
+
+  assert.throws(
+    () => assertCloudAccountOwnership("user-a", null, "user-b"),
+    /déjà associé à un autre compte/
+  );
+  assert.throws(
+    () => assertCloudAccountOwnership(null, "user-a", "user-b"),
+    /file de synchronisation d’un autre compte/
+  );
+  assert.throws(
+    () => assertCloudAccountOwnership(null, null, ""),
+    /identifiant de compte cloud est requis/
+  );
 });
