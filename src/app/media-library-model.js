@@ -94,7 +94,7 @@ async function listCloudMediaAssets(supabase) {
   return Promise.all((data || []).map(async (asset) => {
     const { data: signed, error: signedError } = await supabase.storage
       .from(MEDIA_BUCKET)
-      .createSignedUrl(asset.object_path, 600);
+      .createSignedUrl(asset.object_path, 3600);
     if (signedError) throw signedError;
     return {
       id: asset.id,
@@ -157,7 +157,7 @@ export async function saveMediaAsset(file, notes = "") {
 
     const { data: signed, error: signedError } = await supabase.storage
       .from(MEDIA_BUCKET)
-      .createSignedUrl(objectPath, 600);
+      .createSignedUrl(objectPath, 3600);
     if (signedError) throw signedError;
 
     return {
