@@ -141,3 +141,31 @@ test("global workspace search finds actual local projects, tasks, scripts, and p
   await search.fill("bande-annonce");
   await expect(page.locator(".nlmn-search-popover")).toContainText("Publication · YouTube");
 });
+
+
+test("Command Center shows verified local integration limits and tracked incidents", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.evaluate(() => {
+    localStorage.setItem("nlmn.workspace-settings.v1", JSON.stringify({ language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: false }));
+    localStorage.setItem("nlmn.operations.v1", JSON.stringify([
+      { id: "op-failed", title: "Importer · audio-corrompu.mp3", category: "media", status: "failed", message: "Échec de lecture", createdAt: 300, updatedAt: 301 },
+      { id: "op-ok", title: "Importer · couverture.png", category: "media", status: "succeeded", message: "Fichier ajouté", createdAt: 200, updatedAt: 201 }
+    ]));
+  });
+  await page.reload();
+
+  const connections = page.getByTestId("dashboard-connections");
+  await expect(connections).toContainText("Fournisseurs IA et API");
+  await expect(connections).toContainText("Non connecté");
+  await expect(connections).toContainText("Publication sociale");
+  await expect(connections).toContainText("Manuelle");
+  await expect(connections).toContainText("IndexedDB");
+
+  const operations = page.getByTestId("dashboard-operations");
+  await expect(operations).toContainText("1 incident(s)");
+  await expect(operations).toContainText("Importer · audio-corrompu.mp3");
+  await expect(operations).toContainText("Échec");
+  await expect(operations).toContainText("Importer · couverture.png");
+  await expect(operations).toContainText("Réussi");
+  await expect(operations).toContainText("Les autres traitements ne sont pas encore suivis");
+});
