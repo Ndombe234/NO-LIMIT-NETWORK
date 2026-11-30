@@ -82,6 +82,7 @@ export async function hydrateCloudWorkspace(userId) {
     throw new Error(message);
   }
 
+  window.localStorage.setItem("nlmn.cloud-user-id.v1", userId);
   activeUserId = userId;
   hydrated = false;
   pendingImports = [];
@@ -169,6 +170,7 @@ export async function importPendingLocalData() {
     const saved = Array.isArray(data) ? data[0] : data;
     if (!saved) throw new Error("Supabase n’a confirmé aucun enregistrement pour " + item.moduleKey + ".");
     revisions.set(item.moduleKey, Number(saved.revision));
+    pendingImports = pendingImports.filter((pending) => pending.moduleKey !== item.moduleKey);
     imported += 1;
   }
 
