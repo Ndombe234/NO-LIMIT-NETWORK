@@ -77,7 +77,7 @@ test("global workspace search opens the matching route with keyboard navigation"
   await expect(page.locator(".nlmn-search-popover")).toContainText("Campaign Factory");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/factory\/campaign-factory$/);
-  await expect(page.getByRole("heading", { name: "Campaign Factory" })).toBeVisible();
+  await expect(page.locator("h1", { hasText: "Campaign Factory" })).toBeVisible();
 });
 
 test("command center presents honest empty states when no local tasks or alerts exist", async ({ page }) => {
