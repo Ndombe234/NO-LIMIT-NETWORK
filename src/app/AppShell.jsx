@@ -20,6 +20,7 @@ import ClaimsSourcesWorkspace from "./ClaimsSourcesWorkspace.jsx";
 import TrendRadarWorkspace from "./TrendRadarWorkspace.jsx";
 import TopicExplorerWorkspace from "./TopicExplorerWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
+import { scheduleCloudSync } from "../lib/cloud-sync.js";
 import { readProjects } from "./projects-model.js";
 import { readTasks } from "./inbox-model.js";
 import { readScripts } from "./scripts-model.js";
@@ -245,7 +246,7 @@ export default function AppShell() {
   function saveSettings(patch) {
     setSettings((current) => {
       const next = { ...current, ...patch };
-      try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch { /* local storage may be unavailable */ }
+      try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); scheduleCloudSync(SETTINGS_KEY, next); } catch { /* local storage may be unavailable */ }
       return next;
     });
   }
