@@ -13,11 +13,12 @@ on:
       - "src/**"
       - "tests/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/supabase-cloud-validation.yml"
       - "supabase/migrations/**"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   validate:
@@ -26,20 +27,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - name: Archive generated npm lockfile
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nlmn-generated-package-lock
-          path: package-lock.json
-          if-no-files-found: warn
+      - name: Install locked dependencies
+        run: npm ci
       - name: Report dependency audit
         shell: bash
         run: |
@@ -53,16 +48,3 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: End-to-end tests
         run: npm run test:e2e
-      - name: Commit generated dependency lockfile
-        if: success()
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if git diff --cached --quiet; then
-            echo "Dependency lockfile already up to date."
-          else
-            git commit -m "Add reproducible npm dependency lockfile"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
