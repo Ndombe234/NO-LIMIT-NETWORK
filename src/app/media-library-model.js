@@ -7,6 +7,12 @@ export const MAX_MEDIA_BYTES = 100 * 1024 * 1024;
 export const ALLOWED_MEDIA_TYPES = ["image/", "video/", "audio/"];
 const MEDIA_BUCKET = "nlmn-media";
 
+export function localMediaSourceId(assetId) {
+  const sourceId = String(assetId ?? "").trim();
+  if (!sourceId) throw new Error("Identifiant du média local manquant.");
+  return sourceId;
+}
+
 export function validateMediaFile(file) {
   if (!file || typeof file.name !== "string") throw new Error("Fichier invalide.");
   if (!ALLOWED_MEDIA_TYPES.some((prefix) => file.type?.startsWith(prefix))) {
@@ -125,12 +131,51 @@ export async function listMediaAssets() {
   return listLocalMediaAssets();
 }
 
-export async function saveMediaAsset(file, notes = "") {
+async function toCloudMediaAsset(supabase, asset) {
+  const { data: signed, error: signedError } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .createSignedUrl(asset.object_path, 3600);
+  if (signedError) throw signedError;
+
+  return {
+    id: asset.id,
+    name: asset.file_name,
+    type: asset.mime_type,
+    size: Number(asset.byte_size),
+    notes: asset.notes || "",
+    createdAt: Date.parse(asset.created_at) || Date.now(),
+    previewUrl: signed.signedUrl,
+    objectPath: asset.object_path,
+    localSourceId: asset.local_source_id || undefined,
+    storageKind: "supabase"
+  };
+}
+
+async function findMigratedCloudAsset(supabase, localSourceId) {
+  if (!localSourceId) return null;
+  const { data, error } = await supabase
+    .from("workspace_media_assets")
+    .select("id,object_path,file_name,mime_type,byte_size,notes,created_at,local_source_id")
+    .eq("local_source_id", localSourceId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function saveMediaAsset(file, notes = "", options = {}) {
   validateMediaFile(file);
   const supabase = getSupabaseClient();
 
   if (supabase && isCloudWorkspaceReady()) {
     const user = await currentCloudUser(supabase);
+    const localSourceId = options?.localSourceId == null
+      ? null
+      : localMediaSourceId(options.localSourceId);
+
+    // An already-uploaded IndexedDB asset is reused on retry instead of duplicated.
+    const existingAsset = await findMigratedCloudAsset(supabase, localSourceId);
+    if (existingAsset) return toCloudMediaAsset(supabase, existingAsset);
+
     const id = globalThis.crypto?.randomUUID?.() || "asset-" + Date.now() + "-" + Math.random().toString(16).slice(2);
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 140) || "media";
     const objectPath = user.id + "/" + id + "/" + safeName;
@@ -147,11 +192,15 @@ export async function saveMediaAsset(file, notes = "") {
       file_name: file.name,
       mime_type: file.type,
       byte_size: file.size,
-      notes: String(notes).slice(0, 300)
+      notes: String(notes).slice(0, 300),
+      local_source_id: localSourceId
     });
 
     if (metadataError) {
+      // A concurrent/retried migration may have won the unique owner/source key.
+      const racedAsset = await findMigratedCloudAsset(supabase, localSourceId).catch(() => null);
       await supabase.storage.from(MEDIA_BUCKET).remove([objectPath]);
+      if (racedAsset) return toCloudMediaAsset(supabase, racedAsset);
       throw metadataError;
     }
 
@@ -173,6 +222,7 @@ export async function saveMediaAsset(file, notes = "") {
       createdAt: Date.now(),
       previewUrl: signed.signedUrl,
       objectPath,
+      localSourceId: localSourceId || undefined,
       storageKind: "supabase"
     };
   }
@@ -270,7 +320,7 @@ export async function migrateLocalMediaAssets(onProgress = () => {}) {
         type: mimeType,
         lastModified: Number(stored.createdAt) || Date.now()
       });
-      const cloudAsset = await saveMediaAsset(file, stored.notes || "");
+      const cloudAsset = await saveMediaAsset(file, stored.notes || "", { localSourceId: localMediaSourceId(stored.id) });
       if (cloudAsset.storageKind !== "supabase") {
         throw new Error("Supabase n’a pas confirmé le stockage distant.");
       }
