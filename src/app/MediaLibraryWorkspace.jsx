@@ -77,14 +77,14 @@ export default function MediaLibraryWorkspace() {
   }
 
   async function removeAsset(asset) {
-    if (!window.confirm("Supprimer « " + asset.name + " » de cette bibliothèque locale ?")) return;
+    if (!window.confirm("Supprimer « " + asset.name + " » de cette bibliothèque ?")) return;
     let operation = null;
     try {
       operation = startOperation({ title: "Supprimer · " + asset.name, category: "media" });
       await deleteMediaAsset(asset.id);
       if (operation) finishOperation(operation.id, "succeeded", "Fichier retiré du stockage correspondant.");
       await refresh();
-      setMessage("Fichier supprimé de la bibliothèque locale.");
+      setMessage(asset.storageKind === "supabase" ? "Fichier supprimé du stockage cloud privé." : "Fichier supprimé de la bibliothèque locale.");
       setError("");
     } catch (err) {
       const message = err.message || "La suppression a échoué.";
