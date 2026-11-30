@@ -34,7 +34,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.5",
-    "wrangler": "4.135.0",
+    "wrangler": "4.169.1",
     "@playwright/test": "1.56.1"
   }
 }
