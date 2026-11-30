@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const TOPICS_KEY = "nlmn.topic-explorer.v1";
 export const TOPIC_STATUSES = ["idea", "researching", "validated", "archived"];
 const clean = (value, max) => String(value ?? "").trim().slice(0, max);
@@ -36,9 +37,7 @@ export function readTopics(storage = globalThis.localStorage) {
 }
 
 export function persistTopics(items, storage = globalThis.localStorage) {
-  if (!storage) return false;
-  try { storage.setItem(TOPICS_KEY, JSON.stringify(items)); return true; }
-  catch { return false; }
+  return persistTrackedValue(storage, TOPICS_KEY, items, { title: "Enregistrer les sujets Topic Explorer", category: "topic-explorer" });
 }
 
 export function createTopic(items, input, now = Date.now(), id = makeId()) {

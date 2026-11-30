@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const INBOX_STORAGE_KEY = "nlmn.inbox.v1";
 export const TASK_STATUSES = [{ value: "todo", label: "À faire" }, { value: "doing", label: "En cours" }, { value: "done", label: "Terminée" }];
 export const TASK_PRIORITIES = [{ value: "low", label: "Basse" }, { value: "normal", label: "Normale" }, { value: "high", label: "Haute" }];
@@ -10,8 +11,7 @@ export function readTasks(storage = globalThis.localStorage) {
   } catch { return []; }
 }
 export function persistTasks(tasks, storage = globalThis.localStorage) {
-  if (!storage) return false;
-  try { storage.setItem(INBOX_STORAGE_KEY, JSON.stringify(tasks)); return true; } catch { return false; }
+  return persistTrackedValue(storage, INBOX_STORAGE_KEY, tasks, { title: "Enregistrer les tâches", category: "inbox" });
 }
 export function createTask(tasks, input, now = Date.now(), id = makeId()) {
   const title = String(input.title || "").trim();

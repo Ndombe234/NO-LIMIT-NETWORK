@@ -20,8 +20,20 @@ import ClaimsSourcesWorkspace from "./ClaimsSourcesWorkspace.jsx";
 import TrendRadarWorkspace from "./TrendRadarWorkspace.jsx";
 import TopicExplorerWorkspace from "./TopicExplorerWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
+import { readProjects } from "./projects-model.js";
+import { readTasks } from "./inbox-model.js";
+import { readScripts } from "./scripts-model.js";
+import { readCalendarItems } from "./calendar-model.js";
+import { listMediaAssets } from "./media-library-model.js";
+import { readTrends } from "./trend-radar-model.js";
+import { readTopics } from "./topic-explorer-model.js";
+import { readClaims } from "./claims-sources-model.js";
+import { readCampaigns } from "./campaign-factory-model.js";
+import { readProductionBriefs } from "./production-brief-model.js";
+import { readStoryboards } from "./storyboard-model.js";
 import "./media-library.css";
 import "./projects.css";
+import "./command-palette.css";
 
 const ICONS = {
   home: Home, compass: Compass, target: Target, file: FileText, layers: Layers3,
@@ -31,7 +43,9 @@ const ICONS = {
 };
 
 const SETTINGS_KEY = "nlmn.workspace-settings.v1";
-const DEFAULT_SETTINGS = { language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: true };
+const normalizeSearchText = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr");
+
+const DEFAULT_SETTINGS = { language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: true, showDashboardPriorities: true, showDashboardAlerts: true, showDashboardConnections: true, showDashboardOperations: true };
 function readSettings() {
   try { return { ...DEFAULT_SETTINGS, ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || "{}") }; }
   catch { return DEFAULT_SETTINGS; }
@@ -52,10 +66,14 @@ export default function AppShell() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mediaSearchResults, setMediaSearchResults] = useState([]);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState("");
   const [helpQuery, setHelpQuery] = useState("");
   const [notifications, setNotifications] = useState(() => readNotifications());
   const [utilityPanel, setUtilityPanel] = useState(null);
   const searchRef = useRef(null);
+  const commandRef = useRef(null);
 
   useEffect(() => {
     const onPopState = () => setPath(currentPath());
@@ -84,8 +102,10 @@ export default function AppShell() {
     const onKeyDown = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        searchRef.current?.focus();
-        setSearchOpen(true);
+        setCommandOpen(true);
+        setCommandQuery("");
+        setSearchOpen(false);
+        setUtilityPanel(null);
       }
       if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
         event.preventDefault();
@@ -94,6 +114,7 @@ export default function AppShell() {
       }
       if (event.key === "Escape") {
         setSearchOpen(false);
+        setCommandOpen(false);
         setUtilityPanel(null);
         setMobileNavOpen(false);
       }
@@ -102,15 +123,113 @@ export default function AppShell() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  useEffect(() => {
+    const query = normalizeSearchText(search.trim());
+    if (!query) {
+      setMediaSearchResults([]);
+      return undefined;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const assets = await listMediaAssets();
+        if (cancelled) return;
+        const matches = assets
+          .filter((asset) => `${asset.name} ${asset.type || ""} ${asset.notes || ""}`.toLocaleLowerCase("fr").includes(query))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          .slice(0, 5)
+          .map((asset) => ({
+            id: `media:${asset.id}`,
+            label: asset.name,
+            detail: `Media · ${asset.type || "Fichier"}`,
+            path: "/library/media-assets",
+            kind: "Media",
+            haystack: `${asset.name} ${asset.type || ""} ${asset.notes || ""}`
+          }));
+        setMediaSearchResults(matches);
+      } catch {
+        if (!cancelled) setMediaSearchResults([]);
+      }
+    }, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [search]);
+
   const route = ROUTES.find((item) => item.path === path) || ROUTES[0];
   const isDashboard = path === "/dashboard";
-  const filteredRoutes = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return ROUTES.slice(0, 7);
-    return ROUTES.filter((item) =>
-      (item.label + " " + item.groupLabel + " " + item.path).toLowerCase().includes(query)
-    ).slice(0, 9);
-  }, [search]);
+  const searchResults = useMemo(() => {
+    const query = normalizeSearchText(search.trim());
+    const routes = ROUTES.map((item) => ({
+      id: `route:${item.path}`, label: item.label, detail: item.groupLabel,
+      path: item.path, kind: "Espace", haystack: `${item.label} ${item.groupLabel} ${item.path}`
+    }));
+    if (!query) return routes.slice(0, 7);
+    const localRecords = [
+      ...readProjects().map((item) => ({
+        id: `project:${item.id}`, label: item.name, detail: `Projet · ${item.type || "Autre"}`, path: "/projects", kind: "Projet",
+        haystack: `${item.name} ${item.type || ""} ${item.description || ""}`
+      })),
+      ...readTasks().map((item) => ({
+        id: `task:${item.id}`, label: item.title, detail: `Tâche · ${item.status === "done" ? "Terminée" : "Inbox"}`, path: "/inbox", kind: "Tâche",
+        haystack: `${item.title} ${item.description || ""}`
+      })),
+      ...readScripts().map((item) => ({
+        id: `script:${item.id}`, label: item.title, detail: `Script · ${item.format || "Contenu"}`, path: "/scripts/editor", kind: "Script",
+        haystack: `${item.title} ${item.format || ""} ${item.objective || ""} ${item.audience || ""} ${item.hook || ""} ${item.body || ""}`
+      })),
+      ...readCalendarItems().map((item) => ({
+        id: "calendar:" + item.id, label: item.title, detail: "Publication · " + (item.platform || "Autre") + " · " + item.date, path: "/publishing/calendar", kind: "Publication",
+        haystack: [item.title, item.platform, item.notes, item.date].join(" ")
+      })),
+      ...readNotifications().map((item) => ({
+        id: "notification:" + item.id, label: item.title, detail: "Notification locale", path: "/dashboard", kind: "Alerte",
+        haystack: [item.title, item.message, item.type].join(" ")
+      })),
+      ...readTrends().map((item) => ({
+        id: "trend:" + item.id, label: item.topic, detail: "Trend Radar · observation manuelle", path: "/discovery/trend-radar", kind: "Tendance",
+        haystack: [item.topic, item.platform, item.sourceTitle, item.evidence, item.notes].join(" ")
+      })),
+      ...readTopics().map((item) => ({
+        id: "topic:" + item.id, label: item.title, detail: "Topic Explorer · note locale", path: "/discovery/topic-explorer", kind: "Sujet",
+        haystack: [item.title, item.description, item.audience, item.objective, item.keywords, item.questions, item.findings, item.sourceTitle].join(" ")
+      })),
+      ...readClaims().map((item) => ({
+        id: "claim:" + item.id, label: item.claim, detail: "Claims & Sources · revue humaine", path: "/scripts/claims-sources", kind: "Affirmation",
+        haystack: [item.claim, item.context, item.scriptTitle, item.notes, ...(Array.isArray(item.sources) ? item.sources : []).flatMap((source) => source && typeof source === "object" ? [source.title, source.publisher, source.excerpt] : [])].join(" ")
+      })),
+      ...readCampaigns().map((item) => ({
+        id: "campaign:" + item.id, label: item.title, detail: "Campaign Factory · campagne locale", path: "/factory/campaign-factory", kind: "Campagne",
+        haystack: [item.title, item.objective, item.audience, item.message, item.platforms, item.notes, ...(Array.isArray(item.content) ? item.content : []).filter((content) => content && typeof content === "object").map((content) => content.title)].join(" ")
+      })),
+      ...readProductionBriefs().map((item) => ({
+        id: "brief:" + item.id, label: item.title, detail: "Production Brief · brief local", path: "/factory/production-brief", kind: "Brief",
+        haystack: [item.title, item.objective, item.audience, item.message, item.deliverables, item.resources, item.schedule, item.risks].join(" ")
+      })),
+      ...readStoryboards().map((item) => ({
+        id: "storyboard:" + item.id, label: item.title, detail: "Storyboard · production locale", path: "/factory/storyboard", kind: "Storyboard",
+        haystack: [item.title, item.platform, item.notes, ...(Array.isArray(item.scenes) ? item.scenes : []).flatMap((scene) => scene && typeof scene === "object" ? [scene.title, scene.visual, scene.narration, scene.notes] : [])].join(" ")
+      }))
+    ];
+    return [...localRecords, ...mediaSearchResults, ...routes]
+      .filter((item) => normalizeSearchText(item.haystack).includes(query))
+      .sort((a, b) => Number(normalizeSearchText(b.label).includes(query)) - Number(normalizeSearchText(a.label).includes(query)))
+      .slice(0, 10);
+  }, [search, mediaSearchResults]);
+
+  const commandItems = useMemo(() => {
+    const actions = [
+      { id: "go-dashboard", label: "Ouvrir le Command Center", detail: "Navigation", action: () => navigate("/dashboard") },
+      { id: "open-settings", label: "Ouvrir les paramètres", detail: "Préférences du workspace", action: () => { setUtilityPanel("settings"); setCommandOpen(false); } },
+      { id: "open-notifications", label: "Ouvrir les notifications", detail: "Alertes locales", action: () => { setUtilityPanel("notifications"); setCommandOpen(false); } },
+      { id: "open-help", label: "Ouvrir le centre d'aide", detail: "Guides et informations", action: () => { setUtilityPanel("help"); setCommandOpen(false); } }
+    ];
+    const routes = ROUTES.map((item) => ({ id: item.path, label: item.label, detail: item.groupLabel, action: () => navigate(item.path) }));
+    const all = [...actions, ...routes];
+    const query = commandQuery.trim().toLowerCase();
+    return query ? all.filter((item) => (item.label + " " + item.detail + " " + item.id).toLowerCase().includes(query)).slice(0, 12) : all.slice(0, 10);
+  }, [commandQuery]);
 
   function navigate(nextPath) {
     if (!ROUTES.some((item) => item.path === nextPath)) return;
@@ -118,6 +237,7 @@ export default function AppShell() {
     setPath(nextPath);
     setSearch("");
     setSearchOpen(false);
+    setCommandOpen(false);
     setUtilityPanel(null);
     setMobileNavOpen(false);
   }
@@ -161,22 +281,23 @@ export default function AppShell() {
             onChange={(event) => { setSearch(event.target.value); setSearchOpen(true); setUtilityPanel(null); }}
             onFocus={() => setSearchOpen(true)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && filteredRoutes[0]) navigate(filteredRoutes[0].path);
+              if (event.key === "Enter" && searchResults[0]) navigate(searchResults[0].path);
             }}
-            placeholder="Rechercher un espace ou un outil…"
-            aria-label="Recherche globale des espaces"
+            placeholder="Rechercher dans votre workspace…"
+            aria-label="Recherche globale du workspace"
             aria-expanded={searchOpen}
           />
           <kbd>Ctrl K</kbd>
           {searchOpen && (
             <div className="nlmn-search-popover">
               <div className="nlmn-popover-caption">{search.trim() ? "Résultats" : "Accès rapide"}</div>
-              {filteredRoutes.length ? filteredRoutes.map((item) => (
-                <button className="nlmn-search-result" key={item.path} type="button" onClick={() => navigate(item.path)}>
-                  <span><strong>{item.label}</strong><small>{item.groupLabel}</small></span>
+              {searchResults.length ? searchResults.map((item) => (
+                <button className="nlmn-search-result" key={item.id} type="button" onClick={() => navigate(item.path)}>
+                  <span><strong>{item.label}</strong><small>{item.detail}</small></span>
                   <ChevronRight size={15} />
                 </button>
-              )) : <p className="nlmn-popover-empty">Aucun espace ne correspond à cette recherche.</p>}
+              )) : <p className="nlmn-popover-empty">Aucun résultat local ou espace ne correspond à cette recherche.</p>}
+              {search.trim() && <div className="nlmn-popover-caption">Recherche limitée aux données locales de cet appareil et aux espaces disponibles.</div>}
             </div>
           )}
         </div>
@@ -234,7 +355,7 @@ export default function AppShell() {
               <span>{route.groupLabel}</span><ChevronRight size={13} /><strong>{route.label}</strong>
             </div>
             {isDashboard ? (
-              <DashboardWorkspace onNavigate={navigate} />
+              <DashboardWorkspace onNavigate={navigate} settings={settings} />
             ) : path === "/inbox" ? (
               <InboxWorkspace />
             ) : path === "/projects" ? (
@@ -302,6 +423,23 @@ export default function AppShell() {
         )}
       </div>
 
+      {commandOpen && (
+        <div className="nlmn-command-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
+          <section className="nlmn-command-dialog" role="dialog" aria-modal="true" aria-label="Palette de commandes">
+            <div className="nlmn-command-search"><Search size={17} /><input ref={commandRef} autoFocus value={commandQuery} onChange={(event) => setCommandQuery(event.target.value)} placeholder="Rechercher une page ou une action…" aria-label="Rechercher une commande" onKeyDown={(event) => { if (event.key === "Enter" && commandItems[0]) commandItems[0].action(); }} /><kbd>ESC</kbd></div>
+            <div className="nlmn-command-caption">COMMANDES DISPONIBLES</div>
+            <div className="nlmn-command-results">
+              {commandItems.length ? commandItems.map((item) => (
+                <button type="button" className="nlmn-command-item" key={item.id} onClick={item.action}>
+                  <span><strong>{item.label}</strong><small>{item.detail}</small></span><ChevronRight size={15} />
+                </button>
+              )) : <p className="nlmn-command-empty">Aucune commande correspondante.</p>}
+            </div>
+            <footer className="nlmn-command-footer"><span>Navigation et actions locales uniquement</span><span>Ctrl K · Échap</span></footer>
+          </section>
+        </div>
+      )}
+
       {utilityPanel && (
         <div className="nlmn-utility-popover" role="dialog" aria-label="Panneau d'information">
           <div className="nlmn-utility-header">
@@ -323,6 +461,12 @@ export default function AppShell() {
               </label>
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.compactNavigation} onChange={(event) => { const value = event.target.checked; setCollapsed(value); saveSettings({ compactNavigation: value }); }} /> Navigation compacte</label>
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showInspector} onChange={(event) => { const value = event.target.checked; setInspectorOpen(value); saveSettings({ showInspector: value }); }} /> Afficher l'inspecteur</label>
+              <div className="nlmn-settings-divider" />
+              <strong className="nlmn-settings-group-title">Personnaliser le Command Center</strong>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardPriorities !== false} onChange={(event) => saveSettings({ showDashboardPriorities: event.target.checked })} /> Afficher les priorités</label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardAlerts !== false} onChange={(event) => saveSettings({ showDashboardAlerts: event.target.checked })} /> Afficher les alertes récentes</label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardConnections !== false} onChange={(event) => saveSettings({ showDashboardConnections: event.target.checked })} /> Afficher l'état des connexions</label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardOperations !== false} onChange={(event) => saveSettings({ showDashboardOperations: event.target.checked })} /> Afficher les traitements et incidents</label>
               <p className="nlmn-settings-note">Préférences stockées localement sur cet appareil. Aucun compte ni serveur distant n'est connecté.</p>
             </div>
           ) : utilityPanel === "help" ? (

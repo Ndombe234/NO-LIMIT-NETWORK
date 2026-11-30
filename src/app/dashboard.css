@@ -1,0 +1,45 @@
+.nlmn-dashboard-operations{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:12px;margin:0 0 14px}
+.nlmn-dashboard-operations .nlmn-dashboard-panel{min-width:0}
+.nlmn-dashboard-text-action{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--brand-hover);font-size:10px;font-weight:650;cursor:pointer}
+.nlmn-dashboard-count{color:var(--text-muted);font-size:10px}
+.nlmn-dashboard-task-list,.nlmn-dashboard-alert-list{display:flex;flex-direction:column;gap:0;margin:4px 0 0;padding:0;list-style:none}
+.nlmn-dashboard-task-list li+li,.nlmn-dashboard-alert-list li+li{border-top:1px solid var(--border-subtle)}
+.nlmn-dashboard-task{display:flex;width:100%;align-items:center;gap:10px;padding:11px 2px;border:0;background:transparent;text-align:left;cursor:pointer}
+.nlmn-dashboard-task:hover .nlmn-dashboard-task-copy strong{color:var(--brand-hover)}
+.nlmn-dashboard-priority-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--text-muted)}
+.nlmn-dashboard-priority-dot.is-high{background:#d97757}
+.nlmn-dashboard-priority-dot.is-normal{background:#c49b4a}
+.nlmn-dashboard-priority-dot.is-low{background:#6e9b85}
+.nlmn-dashboard-task-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.nlmn-dashboard-task-copy strong,.nlmn-dashboard-alert-list strong{overflow:hidden;color:var(--text-primary);font-size:11px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.nlmn-dashboard-task-copy small,.nlmn-dashboard-alert-list small{color:var(--text-muted);font-size:9px}
+.nlmn-dashboard-due{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--text-muted);font-size:9px}
+.nlmn-dashboard-due.is-overdue{color:#c56e54;font-weight:650}
+.nlmn-dashboard-alert-list li{display:flex;align-items:flex-start;gap:9px;padding:11px 2px;color:var(--text-muted)}
+.nlmn-dashboard-alert-list li>svg{flex:none;margin-top:1px}
+.nlmn-dashboard-alert-list li>span{display:flex;min-width:0;flex-direction:column;gap:3px}
+.nlmn-dashboard-alert-list li.is-unread>svg{color:var(--brand-hover)}
+.nlmn-dashboard-alert-list li.is-read{opacity:.65}
+.nlmn-dashboard-empty{margin:10px 0;color:var(--text-muted);font-size:10px;line-height:1.6}
+@media(max-width:820px){.nlmn-dashboard-operations{grid-template-columns:1fr}}
+@media(max-width:520px){.nlmn-dashboard-task{align-items:flex-start;flex-wrap:wrap}.nlmn-dashboard-due{margin-left:18px}}
+
+
+.nlmn-dashboard-health-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 0 14px}
+.nlmn-dashboard-health-grid .nlmn-dashboard-panel{min-width:0}
+.nlmn-dashboard-connection-list,.nlmn-dashboard-operation-list{display:flex;flex-direction:column;gap:0;margin:4px 0 0;padding:0;list-style:none}
+.nlmn-dashboard-connection-list>div,.nlmn-dashboard-operation-list>li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border-subtle)}
+.nlmn-dashboard-connection-list>div>span,.nlmn-dashboard-operation-list>li>span:nth-child(2){display:flex;min-width:0;flex-direction:column;gap:3px}
+.nlmn-dashboard-connection-list strong,.nlmn-dashboard-operation-list strong{overflow:hidden;color:var(--text-primary);font-size:11px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.nlmn-dashboard-connection-list small,.nlmn-dashboard-operation-list small{color:var(--text-muted);font-size:9px;line-height:1.5}
+.nlmn-dashboard-connection-list b,.nlmn-dashboard-operation-list b{flex:none;border-radius:999px;padding:4px 7px;font-size:9px;font-weight:650}
+.nlmn-dashboard-connection-list .is-disconnected,.nlmn-dashboard-operation-list .is-failed,.nlmn-dashboard-operation-list .is-blocked{background:rgba(197,110,84,.12);color:#c56e54}
+.nlmn-dashboard-connection-list .is-manual{background:rgba(196,155,74,.13);color:#b38a3e}
+.nlmn-dashboard-connection-list .is-local,.nlmn-dashboard-operation-list .is-succeeded{background:rgba(110,155,133,.14);color:#6e9b85}
+.nlmn-dashboard-operation-list .is-running{background:rgba(92,137,190,.13);color:#6d9bc9}
+.nlmn-dashboard-operation-state{width:7px;height:7px;flex:none;border-radius:50%;background:var(--text-muted)}
+.nlmn-dashboard-operation-state.is-succeeded{background:#6e9b85}
+.nlmn-dashboard-operation-state.is-failed,.nlmn-dashboard-operation-state.is-blocked{background:#c56e54}
+.nlmn-dashboard-operation-state.is-running{background:#6d9bc9}
+.nlmn-dashboard-operation-list>li>span:nth-child(2){flex:1}
+@media(max-width:820px){.nlmn-dashboard-health-grid{grid-template-columns:1fr}}

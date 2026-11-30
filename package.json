@@ -11,8 +11,9 @@
     "test:navigation": "node scripts/validate-navigation.mjs",
     "preview:cloudflare": "wrangler preview",
     "test:projects": "node --test tests/projects-model.test.mjs",
-    "test": "npm run test:tokens && npm run test:navigation && npm run test:projects && npm run test:media && npm run test:calendar && npm run test:scripts && npm run test:inbox && npm run test:notifications && npm run test:campaigns && npm run test:claims && npm run test:trends && npm run test:topics",
+    "test": "npm run test:tokens && npm run test:navigation && npm run test:operations && npm run test:projects && npm run test:media && npm run test:calendar && npm run test:scripts && npm run test:inbox && npm run test:notifications && npm run test:campaigns && npm run test:claims && npm run test:trends && npm run test:topics",
     "test:e2e": "playwright test",
+    "test:operations": "node --test tests/operations-model.test.mjs",
     "test:media": "node --test tests/media-library-model.test.mjs",
     "test:calendar": "node --test tests/calendar-model.test.mjs",
     "test:scripts": "node --test tests/scripts-model.test.mjs",
@@ -33,7 +34,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.5",
-    "wrangler": "4.135.0",
+    "wrangler": "4.169.1",
     "@playwright/test": "1.56.1"
   }
 }

@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const CLAIMS_KEY = "nlmn.claims-sources.v1";
 export const CLAIM_STATUSES = ["unreviewed", "needs-source", "supported", "contradicted"];
 export const SOURCE_RELATIONS = ["supports", "contradicts", "context"];
@@ -35,8 +36,7 @@ export function readClaims(storage = globalThis.localStorage) {
   catch { return []; }
 }
 export function persistClaims(items, storage = globalThis.localStorage) {
-  if (!storage) return false;
-  try { storage.setItem(CLAIMS_KEY, JSON.stringify(items)); return true; } catch { return false; }
+  return persistTrackedValue(storage, CLAIMS_KEY, items, { title: "Enregistrer la revue Claims & Sources", category: "claims-sources" });
 }
 export function createClaim(items, input, now = Date.now(), id = makeId()) {
   return [{ id, ...normalizeClaim(input), createdAt: now, updatedAt: now }, ...items];
