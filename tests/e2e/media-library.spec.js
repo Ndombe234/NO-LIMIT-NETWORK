@@ -15,6 +15,9 @@ test("imports an image into IndexedDB and keeps it after reload", async ({ page 
   await expect(page.getByRole("status")).toContainText("1 fichier");
   await expect(page.getByText("cover-test.png")).toBeVisible();
   await expect(page.locator(".nlmn-media-preview img")).toBeVisible();
+  const importOperation = await page.evaluate(() => JSON.parse(localStorage.getItem("nlmn.operations.v1") || "[]")[0]);
+  expect(importOperation.title).toContain("cover-test.png");
+  expect(importOperation.status).toBe("succeeded");
   await page.reload();
   await expect(page.getByText("cover-test.png")).toBeVisible();
   await expect(page.locator(".nlmn-media-preview img")).toBeVisible();
@@ -43,6 +46,9 @@ test("deletes a media asset only after confirmation", async ({ page }) => {
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Supprimer delete-me.png" }).click();
   await expect(page.getByText("delete-me.png")).toHaveCount(0);
+  const deleteOperation = await page.evaluate(() => JSON.parse(localStorage.getItem("nlmn.operations.v1") || "[]")[0]);
+  expect(deleteOperation.title).toContain("delete-me.png");
+  expect(deleteOperation.status).toBe("succeeded");
   await page.reload();
   await expect(page.getByText("Ta bibliothèque est vide")).toBeVisible();
 });
