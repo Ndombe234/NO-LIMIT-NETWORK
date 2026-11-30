@@ -21,6 +21,8 @@ const LOCAL_KEYS = Object.freeze(Object.fromEntries(
 ));
 const OWNER_KEY = "nlmn.cloud-user-id.v1";
 const OUTBOX_KEY = "nlmn.cloud-outbox.v1";
+const CONFLICT_KEY = "nlmn.cloud-conflict-backup.v1";
+const CONFLICT_HISTORY_KEY = "nlmn.cloud-conflict-resolution-history.v1";
 
 let activeUserId = null;
 let hydrated = false;
@@ -130,6 +132,81 @@ function setOutboxExpectedRevision(moduleKey, expectedRevision) {
   writeOutbox(outbox);
 }
 
+function readConflictBackup() {
+  const raw = window.localStorage.getItem(CONFLICT_KEY);
+  if (!raw) return { userId: activeUserId, modules: {} };
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !parsed.modules || typeof parsed.modules !== "object") {
+      throw new Error("format invalide");
+    }
+    return { userId: parsed.userId || null, modules: parsed.modules };
+  } catch {
+    throw new Error("L’archive des conflits cloud est illisible. Les données restent conservées dans le navigateur.");
+  }
+}
+
+function writeConflictBackup(backup) {
+  const modules = backup.modules || {};
+  if (!Object.keys(modules).length) {
+    window.localStorage.removeItem(CONFLICT_KEY);
+    return;
+  }
+  window.localStorage.setItem(CONFLICT_KEY, JSON.stringify({
+    userId: backup.userId || activeUserId,
+    savedAt: new Date().toISOString(),
+    modules
+  }));
+}
+
+function saveRemoteConflict(moduleKey, remote) {
+  const backup = readConflictBackup();
+  if (backup.userId && backup.userId !== activeUserId) {
+    throw new Error("L’archive des conflits appartient à un autre compte.");
+  }
+  backup.modules[moduleKey] = remote;
+  backup.userId = activeUserId;
+  writeConflictBackup(backup);
+}
+
+function clearRemoteConflict(moduleKey) {
+  const backup = readConflictBackup();
+  if (backup.userId && activeUserId && backup.userId !== activeUserId) {
+    throw new Error("L’archive des conflits appartient à un autre compte.");
+  }
+  delete backup.modules[moduleKey];
+  writeConflictBackup(backup);
+}
+
+function archiveConflictResolution(moduleKey, localPending, remoteSnapshot, choice) {
+  const raw = window.localStorage.getItem(CONFLICT_HISTORY_KEY);
+  let history = { userId: activeUserId, entries: [] };
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed?.userId && parsed.userId !== activeUserId) {
+        throw new Error("L’historique des conflits appartient à un autre compte.");
+      }
+      history = { userId: activeUserId, entries: Array.isArray(parsed?.entries) ? parsed.entries : [] };
+    } catch (error) {
+      throw new Error(error.message || "Impossible de lire l’historique de résolution des conflits.");
+    }
+  }
+  history.entries = [
+    {
+      moduleKey,
+      choice,
+      resolvedAt: new Date().toISOString(),
+      localPayload: localPending?.payload ?? null,
+      remotePayload: remoteSnapshot?.payload ?? null,
+      remoteRevision: Number(remoteSnapshot?.revision) || 0,
+      remoteDeleted: Boolean(remoteSnapshot?.deleted)
+    },
+    ...history.entries.filter((entry) => entry.moduleKey !== moduleKey)
+  ].slice(0, 20);
+  window.localStorage.setItem(CONFLICT_HISTORY_KEY, JSON.stringify(history));
+}
+
 export function isCloudWorkspaceReady() {
   return Boolean(isSupabaseConfigured && activeUserId && hydrated);
 }
@@ -159,6 +236,86 @@ export function getPendingCloudWrites() {
   }
 }
 
+export function getCloudConflicts() {
+  try {
+    const outbox = readOutbox();
+    const backup = readConflictBackup();
+    if ((outbox.userId && outbox.userId !== activeUserId) ||
+        (backup.userId && backup.userId !== activeUserId)) return [];
+
+    return Object.entries(backup.modules).map(([moduleKey, remote]) => {
+      const pending = outbox.documents[moduleKey];
+      const storageKey = LOCAL_KEYS[moduleKey];
+      return {
+        moduleKey,
+        label: moduleKey.replaceAll("_", " "),
+        localCount: Array.isArray(pending?.payload)
+          ? pending.payload.length
+          : Object.keys(pending?.payload || {}).length,
+        remoteCount: Array.isArray(remote?.payload)
+          ? remote.payload.length
+          : Object.keys(remote?.payload || {}).length,
+        remoteRevision: Number(remote?.revision) || 0,
+        remoteUpdatedAt: remote?.updatedAt || null,
+        remoteDeleted: Boolean(remote?.deleted),
+        hasLocalVersion: Boolean(pending),
+        hasRemoteVersion: Boolean(remote && !remote.deleted),
+        hasStorageKey: Boolean(storageKey)
+      };
+    }).filter((entry) => entry.hasLocalVersion);
+  } catch {
+    return [];
+  }
+}
+
+export async function resolveCloudConflict(moduleKey, choice) {
+  if (!isCloudWorkspaceReady()) {
+    throw new Error("Connecte-toi à ton espace cloud avant de résoudre un conflit.");
+  }
+  if (!["cloud", "local"].includes(choice) || !LOCAL_KEYS[moduleKey]) {
+    throw new Error("Choix ou module de conflit invalide.");
+  }
+
+  const outbox = readOutbox();
+  const backup = readConflictBackup();
+  const pending = outbox.documents[moduleKey];
+  const remote = backup.modules[moduleKey];
+  if (!pending || !remote) {
+    throw new Error("Les deux versions du conflit ne sont plus disponibles. Recharge l’espace et vérifie les archives locales.");
+  }
+
+  archiveConflictResolution(moduleKey, pending, remote, choice);
+
+  if (choice === "cloud") {
+    if (remote.deleted) {
+      window.localStorage.removeItem(LOCAL_KEYS[moduleKey]);
+    } else {
+      window.localStorage.setItem(LOCAL_KEYS[moduleKey], JSON.stringify(remote.payload));
+    }
+    clearOutboxDocument(moduleKey);
+    clearRemoteConflict(moduleKey);
+    revisions.set(moduleKey, Number(remote.revision) || 0);
+    emitSyncState("connected", "Version cloud retenue pour " + moduleKey + ".", moduleKey);
+    return { choice, moduleKey, synced: true };
+  }
+
+  // Keep the user's local version, but rebase it on the latest remote revision.
+  if (remote.deleted) {
+    setOutboxExpectedRevision(moduleKey, 0);
+  } else {
+    setOutboxExpectedRevision(moduleKey, Number(remote.revision) || 0);
+  }
+  window.localStorage.setItem(LOCAL_KEYS[moduleKey], JSON.stringify(pending.payload));
+  revisions.set(moduleKey, Number(remote.revision) || 0);
+  clearRemoteConflict(moduleKey);
+  emitSyncState("syncing", "Version locale choisie; envoi avec la dernière révision cloud…", moduleKey);
+  const synced = await enqueueCloudWrite(moduleKey);
+  if (!synced) {
+    throw new Error("La version locale est conservée dans la file d’attente, mais Supabase n’a pas encore confirmé l’enregistrement.");
+  }
+  return { choice, moduleKey, synced: true };
+}
+
 async function writeDocument(moduleKey) {
   const supabase = getSupabaseClient();
   if (!supabase || !activeUserId || !hydrated) return false;
@@ -180,10 +337,27 @@ async function writeDocument(moduleKey) {
 
   if (error) {
     const conflict = error.code === "40001" || /NLMN_SYNC_CONFLICT|revision/i.test(error.message || "");
+    if (conflict) {
+      const { data: remote, error: readError } = await supabase
+        .from("workspace_documents")
+        .select("module_key,payload,revision,updated_at")
+        .eq("module_key", moduleKey)
+        .maybeSingle();
+      if (!readError) {
+        try {
+          saveRemoteConflict(moduleKey, remote
+            ? { revision: Number(remote.revision), updatedAt: remote.updated_at, payload: remote.payload, deleted: false }
+            : { revision: 0, updatedAt: null, payload: null, deleted: true });
+        } catch (backupError) {
+          emitSyncState("error", "Conflit détecté, mais l’archive distante n’a pas pu être enregistrée : " + errorText(backupError), moduleKey);
+          return false;
+        }
+      }
+    }
     emitSyncState(
       conflict ? "conflict" : "error",
       conflict
-        ? "Conflit pour " + moduleKey + ". La version locale et la version distante sont conservées; une résolution explicite est nécessaire avant de remplacer l’une par l’autre."
+        ? "Conflit pour " + moduleKey + ". Les deux versions sont conservées; choisis explicitement laquelle garder."
         : "Synchronisation impossible pour " + moduleKey + " : " + errorText(error),
       moduleKey
     );
@@ -279,13 +453,9 @@ export async function hydrateCloudWorkspace(userId) {
         if (hasContent(localValue) && JSON.stringify(localValue) !== JSON.stringify(pending.payload)) {
           localBackup[storageKey] = localValue;
         }
-        if (remote) {
-          remoteConflictBackup[moduleKey] = {
-            revision: currentRevision,
-            updatedAt: remote.updated_at,
-            payload: remote.payload
-          };
-        }
+        remoteConflictBackup[moduleKey] = remote
+          ? { revision: currentRevision, updatedAt: remote.updated_at, payload: remote.payload, deleted: false }
+          : { revision: 0, updatedAt: null, payload: null, deleted: true };
         actions.push({ storageKey, value: pending.payload });
         revisions.set(moduleKey, currentRevision);
         continue;
