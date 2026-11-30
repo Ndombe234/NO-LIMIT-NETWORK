@@ -8,7 +8,7 @@ function safeText(value, limit = 180) {
       const code = character.charCodeAt(0);
       return code > 0x1f && code !== 0x7f;
     })
-    .join(" ")
+    .join("")
     .trim()
     .slice(0, limit);
 }
