@@ -38,6 +38,7 @@ Do not deploy a production build until the preview has been tested with two sepa
 - `storage.buckets.nlmn-media`: private media objects.
 - `public.save_nlnm_workspace_document(...)`: an authenticated, SECURITY INVOKER function that uses an expected revision. A revision mismatch is returned as a conflict; the client does not silently overwrite the other device's document.
 - `nlmn.cloud-outbox.v1`: a local, account-bound write queue. A write is removed from the outbox only after Supabase confirms the new revision. A transient network failure survives reload and can be retried. A stale revision preserves both the pending local payload and a local copy of the remote version; neither is silently selected.
+- The conflict panel now lets the owner explicitly **use the cloud version** or **keep the local version** for each conflicted module. Choosing local rebases the pending write onto the latest remote revision; it is sent again and removed from the outbox only after confirmation. Choosing cloud restores the remote document and clears that module's pending local write. A local, account-bound resolution history retains the two versions and the selected action.
 
 Every exposed table has RLS enabled. Read, insert, update, and delete policies bind rows to `auth.uid()`. The Storage policies require the first folder in every object path to equal the authenticated user's UUID.
 
@@ -55,7 +56,7 @@ Before marking the cloud foundation fully validated:
 4. Repeat the isolation test for media metadata and private Storage objects.
 5. Reload in the same browser and sign in on a second device; verify projects, tasks, scripts, calendar, notifications, and other persisted modules load from Supabase.
 6. Simulate a temporary network failure during save, reload, and verify the durable outbox retries without losing local edits.
-7. Simulate a stale revision from a second client and verify the conflict is shown while neither version is silently overwritten.
+7. Simulate a stale revision from a second client, verify the two versions are shown separately, and test both explicit resolution choices: use cloud and keep local.
 8. Verify a signed media URL expires and that an unauthenticated request cannot read a private object.
 
 The browser code intentionally does not create administrator roles. API Manager, owner bootstrap, and privileged API-key controls remain separate transversal-security work tracked by issue #6.
