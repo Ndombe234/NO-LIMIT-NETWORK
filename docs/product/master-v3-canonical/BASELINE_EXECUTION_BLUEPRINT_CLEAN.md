@@ -1954,3 +1954,20 @@ Les annexes ci-dessous sont les contenus récupérés depuis la Bibliothèque Ch
 - **NO_LIMITS_MEDIA_NETWORK_MASTER_INTEGRAL_A_Z.docx** — 683,211 caractères récupérés.
 
 ---
+
+
+---
+
+# AMENDEMENT D'ARCHITECTURE — 30 NOVEMBRE 2026
+
+Cette décision postérieure complète et remplace les formulations D1/R2 et « Supabase NEXA distinct » de la portion historique conservée ci-dessus, uniquement pour la plateforme de données, l'identité et le stockage de NLMN.
+
+- Le propriétaire a clarifié que le projet Supabase nommé **NO LIMIT NETWORK** (`lhucctcndriwonpxewqa`, région `eu-west-1`) est bien destiné à NLMN; la mention historique NEXA était une erreur de dénomination.
+- Supabase PostgreSQL devient la source de vérité pour les données relationnelles et les documents persistants.
+- Supabase Auth gère les identités et sessions; Supabase Storage conserve les médias dans des buckets privés.
+- Cloudflare Workers + Static Assets restent la couche d'hébergement, d'API et d'orchestration serveur.
+- Le navigateur reste un cache et une file d'attente hors ligne; il ne remplace pas le backend distant.
+- D1 et R2 ne doivent pas être déployés comme seconde source de vérité pour les mêmes données. Un usage futur distinct exige une ADR qui définit propriété, synchronisation, coûts, rétention et tests.
+- Les anciens médias locaux ne sont migrés qu'après validation explicite; la migration doit être idempotente et ne retirer la copie locale qu'après confirmation distante.
+
+Référence normative : [ADR-0001 — Supabase comme plateforme de données principale](ADR-0001-SUPABASE-PRIMARY-DATA-PLATFORM.md). En cas de conflit, cette ADR et l'amendement du Master v3 prévalent sur les passages historiques D1/R2 du présent extrait. Les autres règles du blueprint restent applicables.
