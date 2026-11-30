@@ -68,16 +68,26 @@ test("command center shows locally stored priorities, overdue state, and recent 
   await expect(page).toHaveURL(/\/inbox$/);
 });
 
-test("global workspace search opens the matching route with keyboard navigation", async ({ page }) => {
+test("Ctrl+K opens the command palette and can navigate to a workspace", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Palette de commandes" });
+  await expect(palette).toBeVisible();
+  const commandSearch = page.getByRole("textbox", { name: "Rechercher une commande" });
+  await commandSearch.fill("Campaign Factory");
+  await expect(palette).toContainText("Campaign Factory");
+  await commandSearch.press("Enter");
+  await expect(page).toHaveURL(/\/factory\/campaign-factory$/);
+  await expect(page.locator("h1", { hasText: "Campaign Factory" })).toBeVisible();
+});
+
+test("workspace search still filters navigation routes", async ({ page }) => {
   await page.goto("/dashboard");
   const search = page.getByRole("textbox", { name: "Recherche globale des espaces" });
-  await page.keyboard.press("Control+k");
-  await expect(search).toBeFocused();
   await search.fill("Campaign Factory");
   await expect(page.locator(".nlmn-search-popover")).toContainText("Campaign Factory");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/factory\/campaign-factory$/);
-  await expect(page.locator("h1", { hasText: "Campaign Factory" })).toBeVisible();
 });
 
 test("command center presents honest empty states when no local tasks or alerts exist", async ({ page }) => {
