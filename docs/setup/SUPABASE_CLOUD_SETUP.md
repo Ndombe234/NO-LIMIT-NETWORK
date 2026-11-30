@@ -1,0 +1,59 @@
+# NLMN — Supabase cloud workspace
+
+## Project
+
+- Supabase project: `NO LIMIT NETWORK`
+- Project reference: `lhucctcndriwonpxewqa`
+- Region: `eu-west-1`
+- Database: PostgreSQL
+- Bucket: `nlmn-media` (private)
+
+The browser client uses only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Never put a Supabase secret key or `service_role` key in Vite variables, source code, GitHub, or the browser.
+
+## Local setup
+
+1. Copy `.env.example` to `.env.local`.
+2. Keep the project URL as shown and paste the project's active `sb_publishable_...` key into `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. Install dependencies and run `npm run dev`.
+4. Create or sign in to a Supabase Auth account. If email confirmation is enabled, confirm the address first.
+5. On the first sign-in, NLMN checks for existing local records. It displays the modules that contain data and imports them only after the user explicitly chooses **Importer ces données dans mon compte**.
+
+Without the two Vite variables, the app remains in clearly labelled local-development mode. It does not pretend that local changes have reached Supabase.
+
+## Cloudflare build configuration
+
+Set these two variables in the build environment for the NLMN Cloudflare application before building:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Vite replaces these variables at build time. A runtime Worker secret alone does not inject a value into a prebuilt Vite bundle. The publishable key is designed for public clients; database and Storage security must therefore remain enforced by RLS. Never add a service-role key.
+
+Do not deploy a production build until the preview has been tested with two separate Auth users and the isolation checks below pass.
+
+## Data model
+
+- `public.workspace_documents`: one JSON document per user and module. The module whitelist is enforced by a database CHECK constraint.
+- `public.workspace_media_assets`: media metadata, including the private Storage object path.
+- `storage.buckets.nlmn-media`: private media objects.
+- `public.save_nlnm_workspace_document(...)`: an authenticated, SECURITY INVOKER function that uses an expected revision. A revision mismatch is returned as a conflict; the client does not silently overwrite the other device's document.
+
+Every exposed table has RLS enabled. Read, insert, update, and delete policies bind rows to `auth.uid()`. The Storage policies require the first folder in every object path to equal the authenticated user's UUID.
+
+## Existing media
+
+Existing files in IndexedDB are intentionally not uploaded automatically. Their contents may be large, and an automatic upload would consume storage and bandwidth. New imports use the private Supabase bucket when the cloud session is ready. Existing IndexedDB files remain visible on the current browser and need a separate, deliberate migration flow.
+
+## Acceptance and security checks
+
+Before marking the cloud foundation fully validated:
+
+1. Create two independent Auth users.
+2. Verify each user can create, read, update, and delete their own workspace documents.
+3. Verify user A cannot read, update, or delete user B's document by guessing its ID or module name.
+4. Repeat the isolation test for media metadata and private Storage objects.
+5. Reload in the same browser and sign in on a second device; verify projects, tasks, scripts, calendar, notifications, and other persisted modules load from Supabase.
+6. Simulate a stale revision from a second client and verify the conflict is shown while neither version is silently overwritten.
+7. Verify a signed media URL expires and that an unauthenticated request cannot read a private object.
+
+The browser code intentionally does not create administrator roles. API Manager, owner bootstrap, and privileged API-key controls remain separate transversal-security work tracked by issue #6.
