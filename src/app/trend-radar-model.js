@@ -1,3 +1,4 @@
+import { persistTrackedValue } from "./operations-model.js";
 export const TRENDS_KEY = "nlmn.trend-radar.v1";
 export const TREND_SIGNALS = ["emerging", "rising", "stable", "declining"];
 const clean = (v, max) => String(v ?? "").trim().slice(0, max);
@@ -25,8 +26,7 @@ export function readTrends(storage = globalThis.localStorage) {
   catch { return []; }
 }
 export function persistTrends(items, storage = globalThis.localStorage) {
-  if (!storage) return false;
-  try { storage.setItem(TRENDS_KEY, JSON.stringify(items)); return true; } catch { return false; }
+  return persistTrackedValue(storage, TRENDS_KEY, items, { title: "Enregistrer les observations Trend Radar", category: "trend-radar" });
 }
 export function createTrend(items, input, now = Date.now(), id = makeId()) {
   return [{ id, ...normalize(input), createdAt: now, updatedAt: now }, ...items];
