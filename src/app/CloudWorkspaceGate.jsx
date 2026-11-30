@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import AppShell from "./AppShell.jsx";
 import {
+  getCloudConflicts,
   getCloudSyncState,
   getPendingCloudWrites,
   getPendingLocalImports,
   hydrateCloudWorkspace,
   importPendingLocalData,
   retryPendingCloudWrites,
-  resetCloudWorkspace
+  resetCloudWorkspace,
+  resolveCloudConflict
 } from "../lib/cloud-sync.js";
 import { getSupabaseClient, isSupabaseConfigured } from "../lib/supabase.js";
 import "./cloud-workspace-gate.css";
@@ -29,6 +31,8 @@ export default function CloudWorkspaceGate() {
   const [migrationBusy, setMigrationBusy] = useState(false);
   const [syncRetryBusy, setSyncRetryBusy] = useState(false);
   const [pendingCloudWrites, setPendingCloudWrites] = useState(getPendingCloudWrites());
+  const [cloudConflicts, setCloudConflicts] = useState(getCloudConflicts());
+  const [conflictBusy, setConflictBusy] = useState(null);
   const hydratedUser = useRef(null);
 
   useEffect(() => {
@@ -63,6 +67,7 @@ export default function CloudWorkspaceGate() {
     const update = (event) => {
       setSyncState(event.detail || getCloudSyncState());
       setPendingCloudWrites(getPendingCloudWrites());
+      setCloudConflicts(getCloudConflicts());
     };
     window.addEventListener("nlmn:cloud-sync-status", update);
     return () => window.removeEventListener("nlmn:cloud-sync-status", update);
@@ -128,6 +133,23 @@ export default function CloudWorkspaceGate() {
     if (signOutError) setError(signOutError.message);
     setSession(null);
     setBusy(false);
+  }
+
+  async function resolveConflict(moduleKey, choice) {
+    setConflictBusy(moduleKey + ":" + choice);
+    setError("");
+    try {
+      await resolveCloudConflict(moduleKey, choice);
+      setCloudConflicts(getCloudConflicts());
+      setPendingCloudWrites(getPendingCloudWrites());
+      setMessage(choice === "cloud"
+        ? "Version Supabase restaurée pour " + moduleKey + "."
+        : "Version locale conservée et enregistrée dans Supabase pour " + moduleKey + ".");
+    } catch (conflictError) {
+      setError(conflictError.message || "La résolution du conflit a échoué.");
+    } finally {
+      setConflictBusy(null);
+    }
   }
 
   async function retrySync() {
@@ -239,7 +261,32 @@ export default function CloudWorkspaceGate() {
         <small>{session.user.email}{pendingCloudWrites.length ? " · " + pendingCloudWrites.length + " sauvegarde(s) en attente" : ""}</small>
         <button type="button" onClick={signOut} disabled={busy}>Déconnexion</button>
       </div>
-      {syncState.status === "error" || syncState.status === "conflict" ? <div className="nlmn-gate-sync-warning" role="alert"><span>{syncState.message}</span>{syncState.status === "error" ? <button type="button" onClick={retrySync} disabled={syncRetryBusy}>{syncRetryBusy ? "Nouvel essai…" : "Réessayer la synchronisation"}</button> : <small>Les deux versions sont préservées. La synchronisation est suspendue jusqu’à résolution du conflit.</small>}</div> : null}
+      {syncState.status === "conflict" && cloudConflicts.length > 0 ? (
+        <section className="nlmn-gate-conflict-panel" aria-label="Résolution des conflits de synchronisation">
+          <div>
+            <strong>Choisir quelle version conserver</strong>
+            <p>Les versions locale et cloud sont sauvegardées. Aucune n’est remplacée sans ton choix.</p>
+          </div>
+          {cloudConflicts.map((item) => (
+            <article className="nlmn-gate-conflict-item" key={item.moduleKey}>
+              <div>
+                <strong>{item.label.replaceAll("_", " ")}</strong>
+                <small>Version locale : {item.localCount} élément(s) · Version cloud : {item.remoteDeleted ? "document supprimé" : item.remoteCount + " élément(s)"} · révision distante {item.remoteRevision}</small>
+              </div>
+              <div className="nlmn-gate-conflict-actions">
+                <button type="button" onClick={() => resolveConflict(item.moduleKey, "cloud")} disabled={Boolean(conflictBusy)}>
+                  {conflictBusy === item.moduleKey + ":cloud" ? "Application…" : "Utiliser la version cloud"}
+                </button>
+                <button type="button" onClick={() => resolveConflict(item.moduleKey, "local")} disabled={Boolean(conflictBusy)}>
+                  {conflictBusy === item.moduleKey + ":local" ? "Enregistrement…" : "Garder ma version locale"}
+                </button>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : null}
+      {syncState.status === "conflict" && cloudConflicts.length === 0 ? <div className="nlmn-gate-sync-warning" role="alert"><span>{syncState.message}</span><small>Les versions locales en attente sont préservées. Recharge l’espace pour récupérer les informations de la version distante avant de choisir.</small></div> : null}
+      {syncState.status === "error" ? <div className="nlmn-gate-sync-warning" role="alert"><span>{syncState.message}</span><button type="button" onClick={retrySync} disabled={syncRetryBusy}>{syncRetryBusy ? "Nouvel essai…" : "Réessayer la synchronisation"}</button></div> : null}
       {message && <div className="nlmn-gate-sync-message" role="status">{message}</div>}
       <AppShell />
     </div>
