@@ -271,3 +271,14 @@ test("full user journey creates local work, adds media, and verifies it in Comma
   await search.fill("nlmn-parcours-validation");
   await expect(page.locator(".nlmn-search-popover")).toContainText("nlmn-parcours-validation.png");
 });
+
+test("Command Center reports a media storage read failure without hiding the rest of the dashboard", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", { configurable: true, get: () => undefined });
+  });
+  await page.goto("/dashboard");
+  await expect(page.getByTestId("dashboard-workspace")).toBeVisible();
+  await expect(page.getByText("La bibliothèque média n'a pas pu être lue dans ce navigateur.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Priorités à traiter" })).toBeVisible();
+  await expect(page.getByTestId("dashboard-connections")).toContainText("Non connecté");
+});
