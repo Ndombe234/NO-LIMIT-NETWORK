@@ -44,3 +44,12 @@ Cet audit est documentaire. Il ne constitue pas un audit complet du code applica
 ## 6. Statut de PR
 
 La PR #2 reste non fusionnée et doit être considérée comme **version documentaire précédente à remplacer après revue**. La nouvelle PR de cette branche est proposée pour revue; elle ne doit pas être fusionnée avant lecture et validation du propriétaire.
+
+
+## 7. Addendum d'architecture — 30 novembre 2026
+
+Le rapport initial ci-dessus est un audit documentaire daté et conserve fidèlement les décisions qui étaient connues à cette date. Après cet audit, le propriétaire a clarifié que le projet Supabase actuellement nommé `NO LIMIT NETWORK` (`lhucctcndriwonpxewqa`, `eu-west-1`) est le backend voulu pour NLMN et que l'appellation historique « NEXA » était erronée. Le propriétaire a ensuite validé l'intégration.
+
+La décision approuvée ADR-0001 fait donc évoluer la plateforme de données : Supabase PostgreSQL/Auth/Storage devient la source de vérité distante; Cloudflare Workers reste la couche d'hébergement et d'exécution. Les formulations antérieures « Supabase NEXA distinct » et « D1/R2 comme sources primaires » sont supersédées pour ce périmètre seulement. Aucun système D1/R2 parallèle n'est créé pour les mêmes données.
+
+L'intégration M01 est suivie séparément dans la PR brouillon #7. La validation CI et les builds preview réussis ne constituent pas des preuves d'isolation RLS multi-comptes ou d'un parcours Auth/Storage réel; ces vérifications restent ouvertes. Voir [ADR-0001](ADR-0001-SUPABASE-PRIMARY-DATA-PLATFORM.md).
