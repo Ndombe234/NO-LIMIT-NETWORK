@@ -23,7 +23,7 @@ test("rejects a non-http source URL", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Topic Explorer" }).click();
   await page.getByRole("button", { name: "Nouveau sujet" }).click();
-  await page.getByLabel("Sujet").fill("Sujet de test");
+  await page.getByLabel("Sujet", { exact: true }).fill("Sujet de test");
   await page.getByLabel("URL de la source").fill("ftp://example.org/file");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByRole("alert")).toContainText("http et https");
