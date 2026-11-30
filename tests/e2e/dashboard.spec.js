@@ -208,7 +208,7 @@ test("Command Center shows verified local integration limits and tracked inciden
   await expect(operations).toContainText("Échec");
   await expect(operations).toContainText("Importer · couverture.png");
   await expect(operations).toContainText("Réussi");
-  await expect(operations).toContainText("Les autres traitements ne sont pas encore suivis");
+  await expect(operations).toContainText("Les rendus et traitements multimédias avancés ne sont pas encore suivis");
 });
 
 
