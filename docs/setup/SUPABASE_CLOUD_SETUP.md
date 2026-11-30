@@ -8,12 +8,12 @@
 - Database: PostgreSQL
 - Bucket: `nlmn-media` (private)
 
-The browser client uses only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Never put a Supabase secret key or `service_role` key in Vite variables, source code, GitHub, or the browser.
+The browser client uses only the project's public `sb_publishable_...` key. Production Vite builds have the approved NLMN project URL and publishable key as public defaults, so Cloudflare preview builds can connect without private credentials. `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` override those defaults when supplied. The publishable key is designed for public clients; RLS protects rows and Storage objects. Never put a Supabase secret key or `service_role` key in Vite variables, source code, GitHub, or the browser.
 
 ## Local setup
 
-1. Copy `.env.example` to `.env.local`.
-2. Keep the project URL as shown and paste the project's active `sb_publishable_...` key into `VITE_SUPABASE_PUBLISHABLE_KEY`.
+1. Copy `.env.example` to `.env.local` only when you want local development to connect to Supabase. Production Vite builds already use the approved public project configuration.
+2. Keep the project URL and paste the project's active `sb_publishable_...` key into `VITE_SUPABASE_PUBLISHABLE_KEY`.
 3. Install dependencies and run `npm run dev`.
 4. Create or sign in to a Supabase Auth account. If email confirmation is enabled, confirm the address first.
 5. On the first sign-in, NLMN checks for existing local records. It displays the modules that contain data and imports them only after the user explicitly chooses **Importer ces données dans mon compte**.
@@ -22,12 +22,12 @@ Without the two Vite variables, the app remains in clearly labelled local-develo
 
 ## Cloudflare build configuration
 
-Set these two variables in the build environment for the NLMN Cloudflare application before building:
+Production Vite builds already have the current public Supabase defaults. Set these variables only to override them (for example, when rotating the publishable key):
 
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-Vite replaces these variables at build time. A runtime Worker secret alone does not inject a value into a prebuilt Vite bundle. The publishable key is designed for public clients; database and Storage security must therefore remain enforced by RLS. Never add a service-role key.
+Vite replaces these variables at build time. A runtime Worker secret alone does not inject a value into a prebuilt Vite bundle. The sign-up flow redirects email confirmation to the current origin; add the deployed production domain and any Cloudflare Workers Preview domain pattern to Supabase Auth's allowed redirect URLs. The publishable key is designed for public clients; database and Storage security must therefore remain enforced by RLS. Never add a service-role key.
 
 Do not deploy a production build until the preview has been tested with two separate Auth users and the isolation checks below pass.
 
