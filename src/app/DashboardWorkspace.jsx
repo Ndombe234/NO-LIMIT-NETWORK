@@ -169,8 +169,11 @@ export default function DashboardWorkspace({ onNavigate, settings = {} }) {
           </div>
           <div className="nlmn-dashboard-connection-list">
             <div><span><strong>Fournisseurs IA et API</strong><small>Aucune connexion externe vérifiable depuis ce workspace.</small></span><b className="is-disconnected">Non connecté</b></div>
+            <div><span><strong>Agents IA</strong><small>Aucune activité d'agent connectée ou vérifiée dans cette interface.</small></span><b className="is-disconnected">Inactifs ici</b></div>
+            <div><span><strong>Quotas & consommation API</strong><small>Aucun appel fournisseur ou quota distant mesuré.</small></span><b className="is-disconnected">Non mesurés</b></div>
             <div><span><strong>Publication sociale</strong><small>Préparation des contenus et publication manuelle en V1.</small></span><b className="is-manual">Manuelle</b></div>
             <div><span><strong>Bibliothèque média</strong><small>Stockage IndexedDB dans ce navigateur.</small></span><b className="is-local">Local</b></div>
+            <div><span><strong>Traitements multimédias</strong><small>Import et suppression suivis; pas de conversion ou rendu distant.</small></span><b className="is-local">Partiels</b></div>
             <div><span><strong>Synchronisation cloud</strong><small>Aucune synchronisation distante active dans cette interface.</small></span><b className="is-disconnected">Indisponible</b></div>
           </div>
           <p className="nlmn-dashboard-footnote">Ces indicateurs décrivent les capacités visibles de la version actuelle. Ils ne remplacent pas un test réseau, un état de fournisseur ou le futur API Manager. Aucune clé secrète n'est exposée ici.</p>
