@@ -20,6 +20,10 @@ import ClaimsSourcesWorkspace from "./ClaimsSourcesWorkspace.jsx";
 import TrendRadarWorkspace from "./TrendRadarWorkspace.jsx";
 import TopicExplorerWorkspace from "./TopicExplorerWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
+import { readProjects } from "./projects-model.js";
+import { readTasks } from "./inbox-model.js";
+import { readScripts } from "./scripts-model.js";
+import { readCalendarItems } from "./calendar-model.js";
 import "./media-library.css";
 import "./projects.css";
 import "./command-palette.css";
@@ -111,12 +115,34 @@ export default function AppShell() {
 
   const route = ROUTES.find((item) => item.path === path) || ROUTES[0];
   const isDashboard = path === "/dashboard";
-  const filteredRoutes = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return ROUTES.slice(0, 7);
-    return ROUTES.filter((item) =>
-      (item.label + " " + item.groupLabel + " " + item.path).toLowerCase().includes(query)
-    ).slice(0, 9);
+  const searchResults = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("fr");
+    const routes = ROUTES.map((item) => ({
+      id: `route:${item.path}`, label: item.label, detail: item.groupLabel,
+      path: item.path, kind: "Espace", haystack: `${item.label} ${item.groupLabel} ${item.path}`
+    }));
+    if (!query) return routes.slice(0, 7);
+    const localRecords = [
+      ...readProjects().filter((item) => !item.archived).map((item) => ({
+        id: `project:${item.id}`, label: item.name, detail: `Projet · ${item.type || "Autre"}`, path: "/projects", kind: "Projet",
+        haystack: `${item.name} ${item.type || ""} ${item.description || ""}`
+      })),
+      ...readTasks().map((item) => ({
+        id: `task:${item.id}`, label: item.title, detail: `Tâche · ${item.status === "done" ? "Terminée" : "Inbox"}`, path: "/inbox", kind: "Tâche",
+        haystack: `${item.title} ${item.description || ""}`
+      })),
+      ...readScripts().map((item) => ({
+        id: `script:${item.id}`, label: item.title, detail: `Script · ${item.format || "Contenu"}`, path: "/scripts/editor", kind: "Script",
+        haystack: `${item.title} ${item.format || ""} ${item.objective || ""} ${item.audience || ""} ${item.hook || ""} ${item.body || ""}`
+      })),
+      ...readCalendarItems().map((item) => ({
+        id: `calendar:${item.id}`, label: item.title, detail: `Publication · ${item.platform || "Autre"} · ${item.date}`, path: "/publishing/calendar", kind: "Publication",
+        haystack: `${item.title} ${item.platform || ""} ${item.notes || ""} ${item.date}`
+      }))
+    ];
+    return [...localRecords, ...routes].filter((item) =>
+      item.haystack.toLocaleLowerCase("fr").includes(query)
+    ).slice(0, 10);
   }, [search]);
 
   const commandItems = useMemo(() => {
@@ -182,7 +208,7 @@ export default function AppShell() {
             onChange={(event) => { setSearch(event.target.value); setSearchOpen(true); setUtilityPanel(null); }}
             onFocus={() => setSearchOpen(true)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && filteredRoutes[0]) navigate(filteredRoutes[0].path);
+              if (event.key === "Enter" && searchResults[0]) navigate(searchResults[0].path);
             }}
             placeholder="Rechercher un espace ou un outil…"
             aria-label="Recherche globale des espaces"
@@ -192,12 +218,13 @@ export default function AppShell() {
           {searchOpen && (
             <div className="nlmn-search-popover">
               <div className="nlmn-popover-caption">{search.trim() ? "Résultats" : "Accès rapide"}</div>
-              {filteredRoutes.length ? filteredRoutes.map((item) => (
-                <button className="nlmn-search-result" key={item.path} type="button" onClick={() => navigate(item.path)}>
-                  <span><strong>{item.label}</strong><small>{item.groupLabel}</small></span>
+              {searchResults.length ? searchResults.map((item) => (
+                <button className="nlmn-search-result" key={item.id} type="button" onClick={() => navigate(item.path)}>
+                  <span><strong>{item.label}</strong><small>{item.detail}</small></span>
                   <ChevronRight size={15} />
                 </button>
-              )) : <p className="nlmn-popover-empty">Aucun espace ne correspond à cette recherche.</p>}
+              )) : <p className="nlmn-popover-empty">Aucun résultat local ou espace ne correspond à cette recherche.</p>}
+              {search.trim() && <div className="nlmn-popover-caption">Recherche limitée aux données locales de cet appareil et aux espaces disponibles.</div>}
             </div>
           )}
         </div>
