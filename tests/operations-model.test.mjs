@@ -58,3 +58,24 @@ test("retains only the most recent operation history", () => {
   assert.equal(readOperations(storage).length, 30);
   assert.equal(readOperations(storage)[0].id, "39");
 });
+
+
+test("tracks successful writes only when the browser localStorage is the target", async () => {
+  const { persistTrackedValue } = await import("../src/app/operations-model.js");
+  const browserStorage = memoryStorage();
+  const original = globalThis.localStorage;
+  globalThis.localStorage = browserStorage;
+  try {
+    assert.equal(persistTrackedValue(browserStorage, "nlmn.test-data", { saved: true }, { title: "Enregistrer le test", category: "test" }), true);
+    assert.deepEqual(JSON.parse(browserStorage.getItem("nlmn.test-data")), { saved: true });
+    assert.equal(readOperations()[0].status, "succeeded");
+    assert.equal(readOperations()[0].title, "Enregistrer le test");
+
+    const isolatedStorage = memoryStorage();
+    assert.equal(persistTrackedValue(isolatedStorage, "isolated", { saved: true }, { title: "Ne pas tracer", category: "test" }), true);
+    assert.equal(readOperations().length, 1);
+  } finally {
+    if (original === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = original;
+  }
+});
