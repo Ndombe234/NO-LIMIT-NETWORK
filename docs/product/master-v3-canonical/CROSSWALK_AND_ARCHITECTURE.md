@@ -364,7 +364,7 @@ Il faudra également prévoir :
 5. Aucun module ne peut déclarer un statut `ACTIVE` sans configuration et test réels avec preuve.
 
 
-## 3.5 Amendement de la plateforme de données — ADR-0001
+## 6. Amendement de la plateforme de données — ADR-0001
 
 La décision approuvée du 30 novembre 2026 désigne le projet Supabase `NO LIMIT NETWORK` (`lhucctcndriwonpxewqa`, `eu-west-1`) comme plateforme de données principale de NLMN : PostgreSQL, Auth et Storage privé. Le nom « NEXA » présent dans l'ancien Master était une erreur de dénomination clarifiée par le propriétaire.
 
