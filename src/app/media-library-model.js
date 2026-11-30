@@ -158,7 +158,11 @@ export async function saveMediaAsset(file, notes = "") {
     const { data: signed, error: signedError } = await supabase.storage
       .from(MEDIA_BUCKET)
       .createSignedUrl(objectPath, 3600);
-    if (signedError) throw signedError;
+    if (signedError) {
+      await supabase.from("workspace_media_assets").delete().eq("id", id);
+      await supabase.storage.from(MEDIA_BUCKET).remove([objectPath]);
+      throw signedError;
+    }
 
     return {
       id,
@@ -228,4 +232,89 @@ export async function readMediaBlob(id) {
     }
   }
   return withStore("readonly", (store) => store.get(id));
+}
+
+
+export async function migrateLocalMediaAssets(onProgress = () => {}) {
+  const supabase = getSupabaseClient();
+  if (!supabase || !isCloudWorkspaceReady()) {
+    throw new Error("Connecte-toi à Supabase avant de migrer les médias locaux.");
+  }
+
+  const localAssets = await listLocalMediaAssets();
+  const report = {
+    total: localAssets.length,
+    uploaded: 0,
+    removedFromLocal: 0,
+    retainedLocally: 0,
+    failed: []
+  };
+
+  for (let index = 0; index < localAssets.length; index += 1) {
+    const summary = localAssets[index];
+    onProgress({
+      current: index + 1,
+      total: localAssets.length,
+      name: summary.name,
+      status: "uploading"
+    });
+
+    try {
+      const stored = await withStore("readonly", (store) => store.get(summary.id));
+      if (!stored?.blob) {
+        throw new Error("Le fichier d’origine est introuvable dans IndexedDB.");
+      }
+
+      const mimeType = stored.type || stored.blob.type || "";
+      const file = new File([stored.blob], stored.name, {
+        type: mimeType,
+        lastModified: Number(stored.createdAt) || Date.now()
+      });
+      const cloudAsset = await saveMediaAsset(file, stored.notes || "");
+      if (cloudAsset.storageKind !== "supabase") {
+        throw new Error("Supabase n’a pas confirmé le stockage distant.");
+      }
+
+      report.uploaded += 1;
+      try {
+        await withStore("readwrite", (store) => store.delete(stored.id));
+        report.removedFromLocal += 1;
+        onProgress({
+          current: index + 1,
+          total: localAssets.length,
+          name: summary.name,
+          status: "migrated"
+        });
+      } catch {
+        report.retainedLocally += 1;
+        report.failed.push({
+          id: summary.id,
+          name: summary.name,
+          message: "Copie cloud créée, mais la copie locale n’a pas pu être retirée."
+        });
+        onProgress({
+          current: index + 1,
+          total: localAssets.length,
+          name: summary.name,
+          status: "uploaded-local-copy-retained"
+        });
+      }
+    } catch (error) {
+      report.retainedLocally += 1;
+      report.failed.push({
+        id: summary.id,
+        name: summary.name,
+        message: error.message || "Échec de la migration."
+      });
+      onProgress({
+        current: index + 1,
+        total: localAssets.length,
+        name: summary.name,
+        status: "failed",
+        error: error.message || "Échec de la migration."
+      });
+    }
+  }
+
+  return report;
 }
