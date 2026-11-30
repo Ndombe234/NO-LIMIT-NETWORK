@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AudioLines, FileImage, FileVideo, FolderOpen, Search, Trash2, Upload, X } from "lucide-react";
-import { CLOUD_PREVIEW_REFRESH_INTERVAL_MS, deleteMediaAsset, filterMedia, formatBytes, listMediaAssets, mediaKind, migrateLocalMediaAssets, saveMediaAsset } from "./media-library-model.js";
+import { CLOUD_PREVIEW_REFRESH_INTERVAL_MS, CLOUD_PREVIEW_REFRESH_RETRY_MS, deleteMediaAsset, filterMedia, formatBytes, listMediaAssets, mediaKind, migrateLocalMediaAssets, saveMediaAsset } from "./media-library-model.js";
 import { isCloudWorkspaceReady } from "../lib/cloud-sync.js";
 import { finishOperation, startOperation } from "./operations-model.js";
 import "./media-library.css";
@@ -18,18 +18,23 @@ export default function MediaLibraryWorkspace() {
   const [migrationProgress, setMigrationProgress] = useState(null);
   const inputRef = useRef(null);
   const lastRefreshAtRef = useRef(0);
+  const lastRefreshAttemptAtRef = useRef(0);
+  const refreshFailedRef = useRef(false);
   const refreshInFlightRef = useRef(null);
 
   const refresh = useCallback(async () => {
     if (refreshInFlightRef.current) return refreshInFlightRef.current;
 
+    lastRefreshAttemptAtRef.current = Date.now();
     const request = (async () => {
       try {
         const stored = await listMediaAssets();
         setAssets(stored);
         setError("");
         lastRefreshAtRef.current = Date.now();
+        refreshFailedRef.current = false;
       } catch (err) {
+        refreshFailedRef.current = true;
         setError(err.message || "Impossible de lire la bibliothèque.");
       }
     })();
@@ -47,7 +52,10 @@ export default function MediaLibraryWorkspace() {
   useEffect(() => {
     const refreshExpiredPreviews = () => {
       if (document.visibilityState === "hidden" || !isCloudWorkspaceReady()) return;
-      if (Date.now() - lastRefreshAtRef.current < CLOUD_PREVIEW_REFRESH_INTERVAL_MS) return;
+      const now = Date.now();
+      const refreshDue = now - lastRefreshAtRef.current >= CLOUD_PREVIEW_REFRESH_INTERVAL_MS;
+      const retryDue = now - lastRefreshAttemptAtRef.current >= CLOUD_PREVIEW_REFRESH_RETRY_MS;
+      if (!refreshDue || (refreshFailedRef.current && !retryDue)) return;
       void refresh();
     };
 
