@@ -50,6 +50,8 @@ Existing files in IndexedDB are intentionally not uploaded automatically. Their 
 
 ## Acceptance and security checks
 
+The executable two-account isolation script and instructions are in [SUPABASE_TWO_ACCOUNT_ACCEPTANCE.md](./SUPABASE_TWO_ACCOUNT_ACCEPTANCE.md). It requires two dedicated, independently confirmed Auth users and is intentionally not run in public CI.
+
 Before marking the cloud foundation fully validated:
 
 1. Create two independent Auth users.
