@@ -160,7 +160,7 @@ export default function AppShell() {
   const route = ROUTES.find((item) => item.path === path) || ROUTES[0];
   const isDashboard = path === "/dashboard";
   const searchResults = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("fr");
+    const query = normalizeSearchText(search.trim());
     const routes = ROUTES.map((item) => ({
       id: `route:${item.path}`, label: item.label, detail: item.groupLabel,
       path: item.path, kind: "Espace", haystack: `${item.label} ${item.groupLabel} ${item.path}`
@@ -197,11 +197,11 @@ export default function AppShell() {
       })),
       ...readClaims().map((item) => ({
         id: "claim:" + item.id, label: item.claim, detail: "Claims & Sources · revue humaine", path: "/scripts/claims-sources", kind: "Affirmation",
-        haystack: [item.claim, item.context, item.scriptTitle, item.notes, ...(item.sources || []).flatMap((source) => [source.title, source.publisher, source.excerpt])].join(" ")
+        haystack: [item.claim, item.context, item.scriptTitle, item.notes, ...(Array.isArray(item.sources) ? item.sources : []).flatMap((source) => source && typeof source === "object" ? [source.title, source.publisher, source.excerpt] : [])].join(" ")
       })),
       ...readCampaigns().map((item) => ({
         id: "campaign:" + item.id, label: item.title, detail: "Campaign Factory · campagne locale", path: "/factory/campaign-factory", kind: "Campagne",
-        haystack: [item.title, item.objective, item.audience, item.message, item.platforms, item.notes, ...(item.content || []).map((content) => content.title)].join(" ")
+        haystack: [item.title, item.objective, item.audience, item.message, item.platforms, item.notes, ...(Array.isArray(item.content) ? item.content : []).filter((content) => content && typeof content === "object").map((content) => content.title)].join(" ")
       })),
       ...readProductionBriefs().map((item) => ({
         id: "brief:" + item.id, label: item.title, detail: "Production Brief · brief local", path: "/factory/production-brief", kind: "Brief",
@@ -209,7 +209,7 @@ export default function AppShell() {
       })),
       ...readStoryboards().map((item) => ({
         id: "storyboard:" + item.id, label: item.title, detail: "Storyboard · production locale", path: "/factory/storyboard", kind: "Storyboard",
-        haystack: [item.title, item.platform, item.notes, ...(item.scenes || []).flatMap((scene) => [scene.title, scene.visual, scene.narration, scene.notes])].join(" ")
+        haystack: [item.title, item.platform, item.notes, ...(Array.isArray(item.scenes) ? item.scenes : []).flatMap((scene) => scene && typeof scene === "object" ? [scene.title, scene.visual, scene.narration, scene.notes] : [])].join(" ")
       }))
     ];
     return [...localRecords, ...mediaSearchResults, ...routes]
