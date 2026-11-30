@@ -273,6 +273,14 @@ export default function CloudWorkspaceGate() {
                 <strong>{item.label.replaceAll("_", " ")}</strong>
                 <small>Version locale : {item.localCount} élément(s) · Version cloud : {item.remoteDeleted ? "document supprimé" : item.remoteCount + " élément(s)"} · révision distante {item.remoteRevision}</small>
               </div>
+              <details className="nlmn-gate-conflict-preview">
+                <summary>Comparer les aperçus des deux versions</summary>
+                <div className="nlmn-gate-conflict-preview-grid">
+                  <div><strong>Version locale</strong><pre>{item.localPreview}</pre></div>
+                  <div><strong>Version Supabase</strong><pre>{item.remotePreview}</pre></div>
+                </div>
+                {item.previewTruncated ? <small>Les aperçus sont limités pour préserver la fluidité. Le choix s’applique au document complet.</small> : null}
+              </details>
               <div className="nlmn-gate-conflict-actions">
                 <button type="button" onClick={() => resolveConflict(item.moduleKey, "cloud")} disabled={Boolean(conflictBusy)}>
                   {conflictBusy === item.moduleKey + ":cloud" ? "Application…" : "Utiliser la version cloud"}
