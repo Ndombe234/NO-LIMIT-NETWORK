@@ -25,6 +25,12 @@ import { readTasks } from "./inbox-model.js";
 import { readScripts } from "./scripts-model.js";
 import { readCalendarItems } from "./calendar-model.js";
 import { listMediaAssets } from "./media-library-model.js";
+import { readTrends } from "./trend-radar-model.js";
+import { readTopics } from "./topic-explorer-model.js";
+import { readClaims } from "./claims-sources-model.js";
+import { readCampaigns } from "./campaign-factory-model.js";
+import { readProductionBriefs } from "./production-brief-model.js";
+import { readStoryboards } from "./storyboard-model.js";
 import "./media-library.css";
 import "./projects.css";
 import "./command-palette.css";
@@ -37,6 +43,8 @@ const ICONS = {
 };
 
 const SETTINGS_KEY = "nlmn.workspace-settings.v1";
+const normalizeSearchText = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr");
+
 const DEFAULT_SETTINGS = { language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: true, showDashboardPriorities: true, showDashboardAlerts: true, showDashboardConnections: true, showDashboardOperations: true };
 function readSettings() {
   try { return { ...DEFAULT_SETTINGS, ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || "{}") }; }
@@ -116,7 +124,7 @@ export default function AppShell() {
   }, []);
 
   useEffect(() => {
-    const query = search.trim().toLocaleLowerCase("fr");
+    const query = normalizeSearchText(search.trim());
     if (!query) {
       setMediaSearchResults([]);
       return undefined;
@@ -159,7 +167,7 @@ export default function AppShell() {
     }));
     if (!query) return routes.slice(0, 7);
     const localRecords = [
-      ...readProjects().filter((item) => !item.archived).map((item) => ({
+      ...readProjects().map((item) => ({
         id: `project:${item.id}`, label: item.name, detail: `Projet · ${item.type || "Autre"}`, path: "/projects", kind: "Projet",
         haystack: `${item.name} ${item.type || ""} ${item.description || ""}`
       })),
@@ -172,13 +180,42 @@ export default function AppShell() {
         haystack: `${item.title} ${item.format || ""} ${item.objective || ""} ${item.audience || ""} ${item.hook || ""} ${item.body || ""}`
       })),
       ...readCalendarItems().map((item) => ({
-        id: `calendar:${item.id}`, label: item.title, detail: `Publication · ${item.platform || "Autre"} · ${item.date}`, path: "/publishing/calendar", kind: "Publication",
-        haystack: `${item.title} ${item.platform || ""} ${item.notes || ""} ${item.date}`
+        id: "calendar:" + item.id, label: item.title, detail: "Publication · " + (item.platform || "Autre") + " · " + item.date, path: "/publishing/calendar", kind: "Publication",
+        haystack: [item.title, item.platform, item.notes, item.date].join(" ")
+      })),
+      ...readNotifications().map((item) => ({
+        id: "notification:" + item.id, label: item.title, detail: "Notification locale", path: "/dashboard", kind: "Alerte",
+        haystack: [item.title, item.message, item.type].join(" ")
+      })),
+      ...readTrends().map((item) => ({
+        id: "trend:" + item.id, label: item.topic, detail: "Trend Radar · observation manuelle", path: "/discovery/trend-radar", kind: "Tendance",
+        haystack: [item.topic, item.platform, item.sourceTitle, item.evidence, item.notes].join(" ")
+      })),
+      ...readTopics().map((item) => ({
+        id: "topic:" + item.id, label: item.title, detail: "Topic Explorer · note locale", path: "/discovery/topic-explorer", kind: "Sujet",
+        haystack: [item.title, item.description, item.audience, item.objective, item.keywords, item.questions, item.findings, item.sourceTitle].join(" ")
+      })),
+      ...readClaims().map((item) => ({
+        id: "claim:" + item.id, label: item.claim, detail: "Claims & Sources · revue humaine", path: "/scripts/claims-sources", kind: "Affirmation",
+        haystack: [item.claim, item.context, item.scriptTitle, item.notes, ...(item.sources || []).flatMap((source) => [source.title, source.publisher, source.excerpt])].join(" ")
+      })),
+      ...readCampaigns().map((item) => ({
+        id: "campaign:" + item.id, label: item.title, detail: "Campaign Factory · campagne locale", path: "/factory/campaign-factory", kind: "Campagne",
+        haystack: [item.title, item.objective, item.audience, item.message, item.platforms, item.notes, ...(item.content || []).map((content) => content.title)].join(" ")
+      })),
+      ...readProductionBriefs().map((item) => ({
+        id: "brief:" + item.id, label: item.title, detail: "Production Brief · brief local", path: "/factory/production-brief", kind: "Brief",
+        haystack: [item.title, item.objective, item.audience, item.message, item.deliverables, item.resources, item.schedule, item.risks].join(" ")
+      })),
+      ...readStoryboards().map((item) => ({
+        id: "storyboard:" + item.id, label: item.title, detail: "Storyboard · production locale", path: "/factory/storyboard", kind: "Storyboard",
+        haystack: [item.title, item.platform, item.notes, ...(item.scenes || []).flatMap((scene) => [scene.title, scene.visual, scene.narration, scene.notes])].join(" ")
       }))
     ];
-    return [...localRecords, ...mediaSearchResults, ...routes].filter((item) =>
-      item.haystack.toLocaleLowerCase("fr").includes(query)
-    ).slice(0, 10);
+    return [...localRecords, ...mediaSearchResults, ...routes]
+      .filter((item) => normalizeSearchText(item.haystack).includes(query))
+      .sort((a, b) => Number(normalizeSearchText(b.label).includes(query)) - Number(normalizeSearchText(a.label).includes(query)))
+      .slice(0, 10);
   }, [search, mediaSearchResults]);
 
   const commandItems = useMemo(() => {
