@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import AppShell from "./AppShell.jsx";
 import {
   getCloudSyncState,
+  getPendingCloudWrites,
   getPendingLocalImports,
   hydrateCloudWorkspace,
   importPendingLocalData,
+  retryPendingCloudWrites,
   resetCloudWorkspace
 } from "../lib/cloud-sync.js";
 import { getSupabaseClient, isSupabaseConfigured } from "../lib/supabase.js";
@@ -25,6 +27,8 @@ export default function CloudWorkspaceGate() {
   const [workspaceReady, setWorkspaceReady] = useState(false);
   const [syncState, setSyncState] = useState(getCloudSyncState());
   const [migrationBusy, setMigrationBusy] = useState(false);
+  const [syncRetryBusy, setSyncRetryBusy] = useState(false);
+  const [pendingCloudWrites, setPendingCloudWrites] = useState(getPendingCloudWrites());
   const hydratedUser = useRef(null);
 
   useEffect(() => {
@@ -56,7 +60,10 @@ export default function CloudWorkspaceGate() {
   }, [client]);
 
   useEffect(() => {
-    const update = (event) => setSyncState(event.detail || getCloudSyncState());
+    const update = (event) => {
+      setSyncState(event.detail || getCloudSyncState());
+      setPendingCloudWrites(getPendingCloudWrites());
+    };
     window.addEventListener("nlmn:cloud-sync-status", update);
     return () => window.removeEventListener("nlmn:cloud-sync-status", update);
   }, []);
@@ -121,6 +128,22 @@ export default function CloudWorkspaceGate() {
     if (signOutError) setError(signOutError.message);
     setSession(null);
     setBusy(false);
+  }
+
+  async function retrySync() {
+    setSyncRetryBusy(true);
+    setError("");
+    try {
+      const result = await retryPendingCloudWrites();
+      setPendingCloudWrites(getPendingCloudWrites());
+      setMessage(result.failed
+        ? result.synced + " module(s) synchronisé(s); " + result.failed + " restent en attente."
+        : result.synced + " module(s) synchronisé(s).");
+    } catch (retryError) {
+      setError(retryError.message || "Impossible de relancer la synchronisation.");
+    } finally {
+      setSyncRetryBusy(false);
+    }
   }
 
   async function approveMigration() {
@@ -213,10 +236,10 @@ export default function CloudWorkspaceGate() {
     <div className="nlmn-gate-root">
       <div className={"nlmn-gate-cloud-bar state-" + syncState.status}>
         <span><i />Supabase · {syncState.status === "syncing" ? "Synchronisation…" : syncState.status === "error" ? "Erreur" : syncState.status === "conflict" ? "Conflit à résoudre" : "Connecté"}</span>
-        <small>{session.user.email}</small>
+        <small>{session.user.email}{pendingCloudWrites.length ? " · " + pendingCloudWrites.length + " sauvegarde(s) en attente" : ""}</small>
         <button type="button" onClick={signOut} disabled={busy}>Déconnexion</button>
       </div>
-      {syncState.status === "error" || syncState.status === "conflict" ? <div className="nlmn-gate-sync-warning" role="alert">{syncState.message}</div> : null}
+      {syncState.status === "error" || syncState.status === "conflict" ? <div className="nlmn-gate-sync-warning" role="alert"><span>{syncState.message}</span>{syncState.status === "error" ? <button type="button" onClick={retrySync} disabled={syncRetryBusy}>{syncRetryBusy ? "Nouvel essai…" : "Réessayer la synchronisation"}</button> : <small>Les deux versions sont préservées. La synchronisation est suspendue jusqu’à résolution du conflit.</small>}</div> : null}
       {message && <div className="nlmn-gate-sync-message" role="status">{message}</div>}
       <AppShell />
     </div>
