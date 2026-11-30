@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  CLOUD_MODULE_KEYS,
+  getCloudSyncState,
+  getPendingLocalImports,
+  isCloudWorkspaceReady,
+  scheduleCloudSync
+} from "../src/lib/cloud-sync.js";
+
+test("cloud sync stays inactive when public Supabase configuration is absent", () => {
+  assert.equal(isCloudWorkspaceReady(), false);
+  assert.deepEqual(getPendingLocalImports(), []);
+  assert.equal(scheduleCloudSync("nlmn.projects.v1", []), undefined);
+  assert.equal(getCloudSyncState().status, "offline");
+});
+
+test("cloud storage key mapping covers all persisted workspace modules", () => {
+  assert.equal(CLOUD_MODULE_KEYS.projects, "nlmn.projects.v1");
+  assert.equal(CLOUD_MODULE_KEYS.inbox, "nlmn.inbox.v1");
+  assert.equal(CLOUD_MODULE_KEYS.scripts, "nlmn.scripts.v1");
+  assert.equal(CLOUD_MODULE_KEYS.calendar, "nlmn.content-calendar.v1");
+  assert.equal(CLOUD_MODULE_KEYS.storyboards, "nlmn.storyboards.v1");
+  assert.equal(CLOUD_MODULE_KEYS.production_briefs, "nlmn.production-briefs.v1");
+  assert.equal(CLOUD_MODULE_KEYS.campaigns, "nlmn.campaigns.v1");
+  assert.equal(CLOUD_MODULE_KEYS.claims_sources, "nlmn.claims-sources.v1");
+  assert.equal(CLOUD_MODULE_KEYS.trend_radar, "nlmn.trend-radar.v1");
+  assert.equal(CLOUD_MODULE_KEYS.topic_explorer, "nlmn.topic-explorer.v1");
+});
