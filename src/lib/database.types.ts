@@ -46,6 +46,7 @@ export type Database = {
           file_name: string;
           id: string;
           mime_type: string;
+          local_source_id: string | null;
           notes: string;
           object_path: string;
           owner_id: string;
@@ -57,6 +58,7 @@ export type Database = {
           file_name: string;
           id: string;
           mime_type: string;
+          local_source_id?: string | null;
           notes?: string;
           object_path: string;
           owner_id: string;
@@ -68,6 +70,7 @@ export type Database = {
           file_name?: string;
           id?: string;
           mime_type?: string;
+          local_source_id?: string | null;
           notes?: string;
           object_path?: string;
           owner_id?: string;
