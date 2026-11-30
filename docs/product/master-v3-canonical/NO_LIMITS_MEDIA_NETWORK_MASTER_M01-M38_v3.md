@@ -2287,7 +2287,7 @@ Les exigences sont regroupées par système pour le suivi. Les sous-exigences fo
 | REQ-EXT-012 | Ajouter gestion intelligente des assets M37 | Provenance, droits, versions et usages conservés | À FAIRE |
 | REQ-EXT-013 | Ajouter distribution M38 | Packs par plateforme prêts à publier manuellement | À FAIRE |
 | REQ-EXT-014 | Maintenir l'intégration aux 25 modules existants | Cartographie des dépendances approuvée et pas de duplication inutile | À FAIRE |
-| REQ-EXT-015 | Préserver les décisions de sécurité et d'architecture | Pas de Firebase, pas d'auto-publication V1, pas de NEXA/Workers étrangers | À FAIRE |
+| REQ-EXT-015 | Préserver les décisions de sécurité et d'architecture | Pas de Firebase, pas d'auto-publication V1, pas d'autres projets Supabase ni de Workers étrangers | À FAIRE |
 | REQ-EXT-016 | Préserver l'intégrité des données et des droits | Provenance, licences, secrets et permissions contrôlés | À FAIRE |
 | REQ-EXT-017 | Construire la boucle de mesure et d'apprentissage | Données API/manuelles distinguées, comparaisons valides | À FAIRE |
 
