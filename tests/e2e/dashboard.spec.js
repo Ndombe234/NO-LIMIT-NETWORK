@@ -157,6 +157,10 @@ test("Command Center shows verified local integration limits and tracked inciden
   const connections = page.getByTestId("dashboard-connections");
   await expect(connections).toContainText("Fournisseurs IA et API");
   await expect(connections).toContainText("Non connecté");
+  await expect(connections).toContainText("Agents IA");
+  await expect(connections).toContainText("Inactifs ici");
+  await expect(connections).toContainText("Quotas & consommation API");
+  await expect(connections).toContainText("Non mesurés");
   await expect(connections).toContainText("Publication sociale");
   await expect(connections).toContainText("Manuelle");
   await expect(connections).toContainText("IndexedDB");
