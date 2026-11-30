@@ -36,7 +36,7 @@ const ICONS = {
 };
 
 const SETTINGS_KEY = "nlmn.workspace-settings.v1";
-const DEFAULT_SETTINGS = { language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: true };
+const DEFAULT_SETTINGS = { language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: true, showDashboardPriorities: true, showDashboardAlerts: true, showDashboardConnections: true, showDashboardOperations: true };
 function readSettings() {
   try { return { ...DEFAULT_SETTINGS, ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || "{}") }; }
   catch { return DEFAULT_SETTINGS; }
@@ -282,7 +282,7 @@ export default function AppShell() {
               <span>{route.groupLabel}</span><ChevronRight size={13} /><strong>{route.label}</strong>
             </div>
             {isDashboard ? (
-              <DashboardWorkspace onNavigate={navigate} />
+              <DashboardWorkspace onNavigate={navigate} settings={settings} />
             ) : path === "/inbox" ? (
               <InboxWorkspace />
             ) : path === "/projects" ? (
@@ -388,6 +388,12 @@ export default function AppShell() {
               </label>
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.compactNavigation} onChange={(event) => { const value = event.target.checked; setCollapsed(value); saveSettings({ compactNavigation: value }); }} /> Navigation compacte</label>
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showInspector} onChange={(event) => { const value = event.target.checked; setInspectorOpen(value); saveSettings({ showInspector: value }); }} /> Afficher l'inspecteur</label>
+              <div className="nlmn-settings-divider" />
+              <strong className="nlmn-settings-group-title">Personnaliser le Command Center</strong>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardPriorities !== false} onChange={(event) => saveSettings({ showDashboardPriorities: event.target.checked })} /> Afficher les priorités</label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardAlerts !== false} onChange={(event) => saveSettings({ showDashboardAlerts: event.target.checked })} /> Afficher les alertes récentes</label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardConnections !== false} onChange={(event) => saveSettings({ showDashboardConnections: event.target.checked })} /> Afficher l'état des connexions</label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardOperations !== false} onChange={(event) => saveSettings({ showDashboardOperations: event.target.checked })} /> Afficher les traitements et incidents</label>
               <p className="nlmn-settings-note">Préférences stockées localement sur cet appareil. Aucun compte ni serveur distant n'est connecté.</p>
             </div>
           ) : utilityPanel === "help" ? (
