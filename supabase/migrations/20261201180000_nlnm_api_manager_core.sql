@@ -122,7 +122,7 @@ create table if not exists private.nlmn_provider_credential_secrets (
   key_version text not null,
   updated_at timestamptz not null default now()
 );
-revoke all on table private.nlmn_provider_credential_secrets from public, anon, authenticated;
+revoke all on table private.nlmn_provider_credential_secrets from public, anon, authenticated, service_role;
 grant select, insert, update, delete on table private.nlmn_provider_credential_secrets to service_role;
 
 create or replace function public.nlnm_store_provider_credential_secret(
@@ -139,7 +139,7 @@ security definer
 set search_path = pg_catalog, private
 as $$
 begin
-  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+  if coalesce((select auth.jwt() ->> 'role'), current_setting('request.jwt.claim.role', true)) is distinct from 'service_role' then
     raise exception 'Not authorized' using errcode = '42501';
   end if;
 
@@ -174,7 +174,7 @@ security definer
 set search_path = pg_catalog, private
 as $$
 begin
-  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+  if coalesce((select auth.jwt() ->> 'role'), current_setting('request.jwt.claim.role', true)) is distinct from 'service_role' then
     raise exception 'Not authorized' using errcode = '42501';
   end if;
   delete from private.nlmn_provider_credential_secrets where credential_id = p_credential_id;
