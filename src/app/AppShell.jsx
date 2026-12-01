@@ -42,7 +42,7 @@ const ICONS = {
   home: Home, compass: Compass, target: Target, file: FileText, layers: Layers3,
   image: Image, video: Video, audio: AudioLines, repeat: Repeat2, globe: Globe2,
   message: MessageSquare, flask: FlaskConical, chart: ChartNoAxesCombined,
-  library: Library, download: Download, calendar: CalendarDays
+  library: Library, download: Download, calendar: CalendarDays, settings: Settings2
 };
 
 const SETTINGS_KEY = "nlmn.workspace-settings.v1";
