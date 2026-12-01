@@ -13,6 +13,7 @@ import ContentCalendarWorkspace from "./ContentCalendarWorkspace.jsx";
 import ScriptStudioWorkspace from "./ScriptStudioWorkspace.jsx";
 import InboxWorkspace from "./InboxWorkspace.jsx";
 import DashboardWorkspace from "./DashboardWorkspace.jsx";
+import AdminApiWorkspace from "./AdminApiWorkspace.jsx";
 import StoryboardWorkspace from "./StoryboardWorkspace.jsx";
 import ProductionBriefWorkspace from "./ProductionBriefWorkspace.jsx";
 import CampaignFactoryWorkspace from "./CampaignFactoryWorkspace.jsx";
@@ -33,6 +34,7 @@ import { readCampaigns } from "./campaign-factory-model.js";
 import { readProductionBriefs } from "./production-brief-model.js";
 import { readStoryboards } from "./storyboard-model.js";
 import "./media-library.css";
+import "./admin-api.css";
 import "./projects.css";
 import "./command-palette.css";
 
