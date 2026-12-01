@@ -10,6 +10,7 @@ La version de référence proposée pour revue est désormais **Master canonique
 - [Baseline d’exécution propre](master-v3-canonical/BASELINE_EXECUTION_BLUEPRINT_CLEAN.md)
 - [Cartographie et architecture](master-v3-canonical/CROSSWALK_AND_ARCHITECTURE.md)
 - [ADR-0001 — Supabase comme plateforme de données principale](master-v3-canonical/ADR-0001-SUPABASE-PRIMARY-DATA-PLATFORM.md)
+- [ADR-0002 — API Manager propriétaire et fournisseurs interchangeables](master-v3-canonical/ADR-0002-OWNER-API-MANAGER-AND-PROVIDER-PLATFORM.md)
 
 ## Taxonomie
 
@@ -25,6 +26,7 @@ La version de référence proposée pour revue est désormais **Master canonique
 - Zéro dépense obligatoire au démarrage; aucun fournisseur payant sans autorisation.
 - Aucun statut « développé », « testé » ou « actif » sans preuve.
 - La clarification du propriétaire sur le projet Supabase `NO LIMIT NETWORK` est documentée dans l'ADR-0001 du Master v3.
+- L'API Manager, le contrôle propriétaire et le registre d'identifiants à grande échelle sont spécifiés dans l'ADR-0002 et suivis par l'issue #6. Ils restent à construire et à tester.
 
 ## Historique
 
