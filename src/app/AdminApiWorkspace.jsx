@@ -151,6 +151,7 @@ export default function AdminApiWorkspace() {
           setLoading(false);
           return;
         }
+        accessTokenRef.current = token;
         setAccessToken(token);
         await loadWorkspace(token, "all", 0, false);
       } catch (initError) {
