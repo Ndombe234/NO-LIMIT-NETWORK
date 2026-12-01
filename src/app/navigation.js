@@ -144,6 +144,12 @@ export const NAV_GROUPS = [
     ]
   },
   {
+    id: "administration", label: "Administration", icon: "settings",
+    items: [
+      { path: "/admin/api", label: "API Manager", description: "Registre sécurisé des fournisseurs, identifiants et capacités." }
+    ]
+  },
+  {
     id: "exports", label: "Export Center", icon: "download",
     items: [
       { path: "/exports/publication-packs", label: "Publication Packs" },

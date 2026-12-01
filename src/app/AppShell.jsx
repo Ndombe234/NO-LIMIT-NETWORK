@@ -13,6 +13,7 @@ import ContentCalendarWorkspace from "./ContentCalendarWorkspace.jsx";
 import ScriptStudioWorkspace from "./ScriptStudioWorkspace.jsx";
 import InboxWorkspace from "./InboxWorkspace.jsx";
 import DashboardWorkspace from "./DashboardWorkspace.jsx";
+import AdminApiWorkspace from "./AdminApiWorkspace.jsx";
 import StoryboardWorkspace from "./StoryboardWorkspace.jsx";
 import ProductionBriefWorkspace from "./ProductionBriefWorkspace.jsx";
 import CampaignFactoryWorkspace from "./CampaignFactoryWorkspace.jsx";
@@ -20,6 +21,7 @@ import ClaimsSourcesWorkspace from "./ClaimsSourcesWorkspace.jsx";
 import TrendRadarWorkspace from "./TrendRadarWorkspace.jsx";
 import TopicExplorerWorkspace from "./TopicExplorerWorkspace.jsx";
 import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
+import { isCloudWorkspaceReady, scheduleCloudSync } from "../lib/cloud-sync.js";
 import { readProjects } from "./projects-model.js";
 import { readTasks } from "./inbox-model.js";
 import { readScripts } from "./scripts-model.js";
@@ -32,6 +34,7 @@ import { readCampaigns } from "./campaign-factory-model.js";
 import { readProductionBriefs } from "./production-brief-model.js";
 import { readStoryboards } from "./storyboard-model.js";
 import "./media-library.css";
+import "./admin-api.css";
 import "./projects.css";
 import "./command-palette.css";
 
@@ -39,7 +42,7 @@ const ICONS = {
   home: Home, compass: Compass, target: Target, file: FileText, layers: Layers3,
   image: Image, video: Video, audio: AudioLines, repeat: Repeat2, globe: Globe2,
   message: MessageSquare, flask: FlaskConical, chart: ChartNoAxesCombined,
-  library: Library, download: Download, calendar: CalendarDays
+  library: Library, download: Download, calendar: CalendarDays, settings: Settings2
 };
 
 const SETTINGS_KEY = "nlmn.workspace-settings.v1";
@@ -245,7 +248,7 @@ export default function AppShell() {
   function saveSettings(patch) {
     setSettings((current) => {
       const next = { ...current, ...patch };
-      try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch { /* local storage may be unavailable */ }
+      try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); scheduleCloudSync(SETTINGS_KEY, next); } catch { /* local storage may be unavailable */ }
       return next;
     });
   }
@@ -467,7 +470,7 @@ export default function AppShell() {
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardAlerts !== false} onChange={(event) => saveSettings({ showDashboardAlerts: event.target.checked })} /> Afficher les alertes récentes</label>
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardConnections !== false} onChange={(event) => saveSettings({ showDashboardConnections: event.target.checked })} /> Afficher l'état des connexions</label>
               <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showDashboardOperations !== false} onChange={(event) => saveSettings({ showDashboardOperations: event.target.checked })} /> Afficher les traitements et incidents</label>
-              <p className="nlmn-settings-note">Préférences stockées localement sur cet appareil. Aucun compte ni serveur distant n'est connecté.</p>
+              <p className="nlmn-settings-note">{isCloudWorkspaceReady() ? "Préférences synchronisées avec Supabase; le navigateur conserve un cache local." : "Préférences stockées localement sur cet appareil; aucune synchronisation cloud active."}</p>
             </div>
           ) : utilityPanel === "help" ? (
             <div className="nlmn-help-center">

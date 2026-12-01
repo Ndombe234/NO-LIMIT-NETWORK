@@ -1,3 +1,5 @@
+import { scheduleCloudSync } from "../lib/cloud-sync.js";
+
 export const OPERATIONS_STORAGE_KEY = "nlmn.operations.v1";
 export const OPERATION_STATUSES = ["running", "succeeded", "failed", "blocked"];
 export const MAX_OPERATION_RECORDS = 30;
@@ -36,8 +38,10 @@ export function readOperations(storage = globalThis.localStorage) {
 
 export function persistOperations(items, storage = globalThis.localStorage) {
   if (!storage) return false;
+  const bounded = items.slice(0, MAX_OPERATION_RECORDS);
   try {
-    storage.setItem(OPERATIONS_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_OPERATION_RECORDS)));
+    storage.setItem(OPERATIONS_STORAGE_KEY, JSON.stringify(bounded));
+    if (storage === globalThis.localStorage) scheduleCloudSync(OPERATIONS_STORAGE_KEY, bounded);
     return true;
   } catch {
     return false;
@@ -90,7 +94,8 @@ export function persistTrackedValue(storage, key, value, details) {
       });
     }
     storage.setItem(key, JSON.stringify(value));
-    if (operation) finishOperation(operation.id, "succeeded", "Données enregistrées localement.");
+    if (storage === globalThis.localStorage) scheduleCloudSync(key, value);
+    if (operation) finishOperation(operation.id, "succeeded", "Données enregistrées dans le navigateur.");
     return true;
   } catch {
     if (operation) finishOperation(operation.id, "failed", "Échec de l'enregistrement local.");
