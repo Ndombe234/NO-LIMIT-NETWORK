@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle, CheckCircle2, ChevronDown, CircleHelp, Database, KeyRound,
   LoaderCircle, Plus, RefreshCw, ShieldCheck, X
@@ -67,6 +67,7 @@ function CapabilityChecks({ capabilities, selected, onChange }) {
 
 export default function AdminApiWorkspace() {
   const [accessToken, setAccessToken] = useState("");
+  const accessTokenRef = useRef("");
   const [capabilities, setCapabilities] = useState([]);
   const [providers, setProviders] = useState([]);
   const [credentials, setCredentials] = useState([]);
@@ -98,7 +99,7 @@ export default function AdminApiWorkspace() {
     return data?.session?.access_token || "";
   }, []);
 
-  const apiRequest = useCallback(async (path, options = {}, token = accessToken) => {
+  const apiRequest = useCallback(async (path, options = {}, token = accessTokenRef.current) => {
     if (!token) throw new Error("Connecte-toi à l’espace cloud avant d’ouvrir l’administration.");
     const response = await fetch(`/api/admin/${path}`, {
       ...options,
@@ -112,9 +113,9 @@ export default function AdminApiWorkspace() {
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(body.error || `Requête refusée (${response.status}).`);
     return body;
-  }, [accessToken]);
+  }, []);
 
-  const loadWorkspace = useCallback(async (token, selectedCapability = capabilityFilter, nextOffset = 0, append = false) => {
+  const loadWorkspace = useCallback(async (token, selectedCapability = "all", nextOffset = 0, append = false) => {
     setLoading(true);
     setError("");
     try {
@@ -136,7 +137,7 @@ export default function AdminApiWorkspace() {
     } finally {
       setLoading(false);
     }
-  }, [apiRequest, capabilityFilter]);
+  }, [apiRequest]);
 
   useEffect(() => {
     let active = true;
@@ -164,7 +165,7 @@ export default function AdminApiWorkspace() {
 
   async function refresh() {
     const token = accessToken || await getToken();
-    if (token && !accessToken) setAccessToken(token);
+    if (token && !accessToken) { accessTokenRef.current = token; setAccessToken(token); }
     await loadWorkspace(token, capabilityFilter, 0, false);
   }
 
