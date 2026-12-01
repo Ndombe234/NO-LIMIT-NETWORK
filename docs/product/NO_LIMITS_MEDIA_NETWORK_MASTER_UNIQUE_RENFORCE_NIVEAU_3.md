@@ -884,3 +884,62 @@ Les décisions produit et les exigences sont consolidées. Les éléments déjà
 **Règle de clôture :** NLMN ne sera considéré comme prêt que lorsque les fonctions annoncées seront réellement disponibles, que les données seront conservées à distance, que les permissions seront vérifiées, que les fournisseurs fonctionneront dans leurs limites autorisées et que les parcours utilisateurs auront été testés avec des preuves.
 
 **FIN DU DOCUMENT MAÎTRE UNIQUE — NO LIMITS MEDIA NETWORK**
+
+
+---
+
+# 20. INVENTAIRE DES SOURCES NLMN EXAMINÉES POUR CETTE CONSOLIDATION
+
+Cet inventaire permet de retrouver les documents qui ont nourri le présent référentiel. Plusieurs éléments existent en double parce qu'ils ont été enregistrés à différentes étapes. Un doublon n'est pas une nouvelle exigence et ne doit pas être traité comme une version plus récente sans comparaison.
+
+## 20.1 Bibliothèque ChatGPT — documents de référence
+
+- `NO_LIMITS_MEDIA_NETWORK_MASTER_UNIQUE_A_Z.md` — document composite de référence historique, avec annexes et éléments de consolidation antérieurs.
+- `NO_LIMITS_MEDIA_NETWORK_MASTER_INTEGRAL_A_Z.docx` — document maître intégral et annexes.
+- `NO_LIMITS_MEDIA_NETWORK_VISION_COMPLETE_A_Z.docx` — vision du propriétaire expliquée de A à Z.
+- `NO_LIMITS_MEDIA_NETWORK_MASTER_PRODUCT_SPEC_v3.md` — exigences produit, interface, navigation et interactions.
+- `NO_LIMITS_MEDIA_NETWORK_MASTER_BUILD_SPEC_v2.md` — ancien brief de construction pour Google AI Studio et architecture de départ.
+- `NO_LIMITS_MEDIA_NETWORK_V4_COMPLETE_FUNCTIONAL_BLUEPRINT.md` — blueprint fonctionnel et technique, écrans, données, règles et critères d'acceptation.
+- `NO_LIMITS_MEDIA_NETWORK_CAHIER_OPERATIONNEL_ACTUEL.md` — fonctionnement de production locale, organisation des contenus, langues, destinations et continuité.
+- `NO_LIMITS_MEDIA_NETWORK_EXECUTION_PROTOCOL.md` — protocole obligatoire de suivi, tests, preuves et sécurité.
+- `NO_LIMITS_MEDIA_NETWORK_FREE_API_MCP_CATALOG.md` — catalogue des services, API, MCP et outils gratuits ou à quota.
+- `NO_LIMITS_MEDIA_NETWORK_MEDIA_API_MCP_CATALOG_V1.md` — catalogue spécialisé images, vidéo, audio, montage et fournisseurs multimédias.
+- `NO_LIMITS_MEDIA_NETWORK_API_MCP_REGISTER_2026-11-29.csv` — registre structuré des fournisseurs, accès, quotas, coûts et conditions.
+- `NO_LIMITS_MEDIA_NETWORK_VIRAL_CONTENT_EXTENSION_M26-M38_v1.md` et sa version DOCX — extension des systèmes M26 à M38.
+- `Texte collé(9).txt` — vision finale des 25 modules M01 à M25.
+- `Texte collé(1).txt` à `Texte collé(8).txt`, ainsi que `Texte collé.txt` — échanges et matériaux successifs ayant nourri l'évolution de la vision.
+- `README_OPENPOST_NO_LIMITS_MEDIA_NETWORK.txt` et `NO_LIMITS_MEDIA_NETWORK_INSTALL_OPENPOST.bat` — éléments opérationnels liés à l'ancienne piste de distribution ; ils ne définissent pas l'architecture de données du site.
+
+La Bibliothèque contient également des copies portant le suffixe `(1)` de plusieurs documents. Elles doivent être comparées avant d'être considérées comme des versions différentes. Les deux catalogues API, les protocoles, les documents maître et les registres ont notamment des copies.
+
+## 20.2 Décisions et documents du dépôt GitHub
+
+Le dépôt `Ndombe234/NO-LIMIT-NETWORK` a plusieurs branches de travail. Les éléments suivants ont été repérés et rapprochés :
+
+- `README.md` — point d'entrée du dépôt, mis à jour pour renvoyer vers le présent document maître.
+- `CHATGPT_EXECUTION_PROTOCOL.md` — règles d'exécution, de test, de preuve et de compte rendu.
+- `NO_LIMITS_MEDIA_NETWORK_MASTER_UNIQUE_A_Z.md` — référence historique antérieure.
+- `docs/architecture/ADR-0001-supabase-primary-data-platform.md` ou sa copie canonique — décision Supabase comme plateforme principale de données.
+- `docs/product/master-v3-canonical/ADR-0002-OWNER-API-MANAGER-AND-PROVIDER-PLATFORM.md` — décision sur le contrôle propriétaire, les vingt capacités, la cible de 100 000 références par capacité et les fournisseurs interchangeables.
+- `docs/product/master-v3-canonical/NO_LIMITS_MEDIA_NETWORK_MASTER_M01-M38_v3.md` — consolidation détaillée antérieure des 38 systèmes.
+- `docs/product/master-v3-canonical/AUDIT_REPORT.md` — audit documentaire et résolution des anciennes contradictions.
+- `docs/setup/NLMN_API_MANAGER_SETUP.md` — préparation de l'administration des fournisseurs et des secrets.
+- `docs/setup/SUPABASE_CLOUD_SETUP.md` et `docs/setup/SUPABASE_TWO_ACCOUNT_ACCEPTANCE.md` — préparation et tests attendus de Supabase.
+- `docs/modules/projects.md`, `docs/modules/media-library.md` et `docs/modules/content-calendar.md` — exigences des premiers espaces de travail.
+- `src/app/AdminApiWorkspace.jsx` et `src/app/admin-api.css` — première interface d'administration API repérée dans la branche de fondation.
+- `src/app/AppShell.jsx`, `DashboardWorkspace.jsx`, `ProjectsWorkspace.jsx`, `MediaLibraryWorkspace.jsx`, `ContentCalendarWorkspace.jsx`, `ScriptStudioWorkspace.jsx`, `StoryboardWorkspace.jsx`, `TrendRadarWorkspace.jsx`, `TopicExplorerWorkspace.jsx`, `ProductionBriefWorkspace.jsx`, `ClaimsSourcesWorkspace.jsx`, `InboxWorkspace.jsx` et leurs fichiers associés — espaces de travail déjà présents dans la branche de fondation.
+- `tests/` et `tests/e2e/` — tests des modèles et parcours de l'interface.
+- `.github/workflows/` — contrôles automatiques de construction, de validation et de prévisualisation.
+- `package.json`, `package-lock.json`, configurations Playwright et fichiers de configuration — environnement de construction et de test.
+
+## 20.3 Contradictions historiques repérées et décision retenue
+
+Les documents les plus anciens proposaient deux bases de données distinctes, puis Firebase pour certaines fonctions, Supabase pour d'autres, ou encore D1/R2 comme plateforme principale. Ces choix ne doivent pas être combinés.
+
+La décision actuelle est unique : Supabase PostgreSQL/Auth/Storage est la source de vérité de NLMN ; Cloudflare Workers et les ressources statiques hébergent et exécutent le site ; le stockage local est secondaire ; Firebase est interdit ; aucune base concurrente ne doit conserver les mêmes données métier.
+
+Les anciens documents peuvent rester dans l'historique pour expliquer l'évolution du projet. Ils ne doivent pas être utilisés comme consignes de construction lorsqu'ils contredisent les décisions actuelles.
+
+## 20.4 Limite de cet inventaire
+
+L'inventaire et le rapprochement documentaire ne remplacent pas l'audit technique complet. Le code de chaque fichier doit encore être contrôlé avant sa modification, et chaque fonction doit être testée dans son environnement réel. Les fichiers binaires, archives, installations locales et anciens scripts opérationnels ne sont pas réputés validés par leur simple présence dans la Bibliothèque.
