@@ -28,16 +28,17 @@ Ce document fusionne les exigences de la vision complète, du cahier opérationn
 2. Il est construit comme une véritable application professionnelle de production multimédia, et non comme un site vitrine, une simple interface de chatbot, une maquette ou un tableau de bord décoratif.
 3. **Firebase est interdit dans ce projet** : pas de Firebase Authentication, pas de Firestore, pas de SDK Firebase, pas de fonctions Firebase, pas de duplication de données Firebase.
 4. L'application est construite de zéro dans le dépôt retenu, après audit du contenu existant. Aucun fichier existant n'est écrasé ou supprimé sans nécessité identifiée et autorisation.
-5. **Stack cible retenue après suppression de Firebase :**
+5. **Stack cible retenue après suppression de Firebase et amendée le 30 novembre 2026 (ADR-0001) :**
    - Frontend : React + TypeScript + Vite.
    - Hébergement et backend HTTP : Cloudflare Workers + Static Assets.
-   - Base relationnelle principale : Cloudflare D1 (SQLite).
-   - Stockage des médias et exports : Cloudflare R2.
+   - Base relationnelle principale et source de vérité distante : Supabase PostgreSQL.
+   - Identités et sessions : Supabase Auth; autorisations au niveau des lignes via RLS.
+   - Stockage des médias et exports : Supabase Storage, buckets privés.
    - Traitements différés : Cloudflare Queues si le besoin et les quotas le justifient.
-   - Secrets : Cloudflare Worker Secrets / variables sécurisées, jamais dans le navigateur ni dans Git.
+   - Secrets : Cloudflare Worker Secrets / variables sécurisées, jamais dans le navigateur ni dans Git; aucune clé service_role dans le frontend.
    - Code source : GitHub.
-   - Traitements multimédias lourds : Worker Windows local, restreint au poste local, avec FFmpeg/FFprobe et Faster-Whisper si installés et vérifiés.
-6. Supabase NEXA est un projet distinct. Il ne devient pas la base métier de NO LIMITS MEDIA NETWORK et ne doit pas être modifié.
+   - Traitements multimédias lourds : Worker Windows local, restreint au poste local, avec FFmpeg/FFprobe et Faster-Whisper si installés et vérifiés; les fichiers distants sont conservés dans Supabase Storage.
+6. Le projet Supabase NO LIMIT NETWORK (lhucctcndriwonpxewqa) est le backend approuvé de NLMN. L'appellation historique « Supabase NEXA » était une erreur de dénomination clarifiée par le propriétaire. Les autres projets Supabase restent hors périmètre.
 7. Cloudflare Workers existants (otakuworld, otakuworld1, otakuworldconnect) sont des ressources distinctes. Aucun changement sans autorisation explicite.
 8. La publication sociale est **manuelle dans la première version**. L'application prépare des packs complets ; l'utilisateur publie lui-même. Pas d'auto-publication, pas d'OAuth social obligatoire dans le MVP.
 9. ChatGPT classique est l'assistant de développement demandé. Ne pas basculer le travail vers Kilo ou Codex.
@@ -130,8 +131,9 @@ Cloudflare Worker (API/backend)
   ├── tâches courtes
   └── accès contrôlé aux services Cloudflare
         |
-        ├── D1 : données métier et relationnelles
-        ├── R2 : médias, pièces jointes et exports
+        ├── Supabase PostgreSQL : données métier et relationnelles
+        ├── Supabase Auth + RLS : identités, sessions et isolation
+        ├── Supabase Storage privé : médias, pièces jointes et exports
         ├── Queues : tâches asynchrones si activées
         └── Worker Secrets : secrets fournisseurs
               |
@@ -141,7 +143,7 @@ Windows Local Worker (facultatif, sécurisé)
   ├── Faster-Whisper
   ├── traitements audio/vidéo locaux
   ├── fichiers dans un répertoire autorisé
-  └── transfert contrôlé vers R2
+  └── transfert contrôlé vers Supabase Storage
 ```
 
 ## 2.2 Responsabilités des composants
@@ -156,25 +158,24 @@ Windows Local Worker (facultatif, sécurisé)
 
 ### Cloudflare Workers
 - Exposer les routes API.
-- Authentifier les sessions.
-- Appliquer les autorisations côté serveur.
+- Valider les jetons Supabase Auth.
+- Appliquer les autorisations côté serveur et préserver les politiques RLS.
 - Valider et normaliser les entrées.
-- Communiquer avec D1, R2, Queues et fournisseurs autorisés.
+- Communiquer avec Supabase via l'identité de l'utilisateur et les politiques RLS, avec Queues et les fournisseurs autorisés. Les opérations privilégiées restent exclusivement côté serveur et sont limitées au besoin.
 - Limiter le débit, la taille des requêtes et les coûts.
 - Retourner des erreurs structurées.
 - Ne pas exécuter de montage long dans une requête HTTP ordinaire.
 
-### Cloudflare D1
-Base relationnelle principale. Elle conserve les données métier structurées : utilisateurs, sessions, espaces, projets, briefs, idées, scripts, scènes, ressources, campagnes, publications manuelles, mesures, tâches, fournisseurs, paramètres et historiques.
-- Schéma versionné par migrations SQL.
-- Clés étrangères et index.
-- Contraintes et transactions adaptées.
-- Tests de migrations.
-- Stratégie d'export/sauvegarde documentée.
-- Pas de secrets API.
-- Ne pas stocker les gros binaires média dans D1.
+### Supabase PostgreSQL + Auth
+Plateforme de données principale et source de vérité distante. PostgreSQL conserve les documents métier et les relations; Supabase Auth gère les identités et sessions.
+- Schéma versionné par migrations SQL reproductibles.
+- RLS activé et testé sur chaque table exposée; chaque ligne utilisateur est liée à auth.uid() ou à une appartenance d'espace vérifiée.
+- Contraintes, index et transactions adaptés.
+- Tests positifs et négatifs avec au moins deux comptes indépendants.
+- Sauvegarde, export et restauration documentés.
+- Aucune clé privilégiée dans le navigateur.
 
-### Cloudflare R2
+### Supabase Storage privé
 Stockage des fichiers binaires :
 - Images sources et générées.
 - Vidéos et proxies.
@@ -183,7 +184,7 @@ Stockage des fichiers binaires :
 - Miniatures.
 - Fichiers de projets et archives ZIP.
 - Exports finaux.
-Les objets doivent être privés par défaut. Les liens temporaires/signés doivent être utilisés lorsque c'est pertinent. Contrôler taille, type, extension, propriétaire, droits et durée de conservation.
+Les objets doivent être privés par défaut. Les politiques Storage doivent vérifier le propriétaire dans le chemin et les autorisations associées. Les liens signés temporaires doivent être utilisés lorsque c'est pertinent. Contrôler taille, type, extension, propriétaire, droits et durée de conservation.
 
 ### Cloudflare Queues (si utilisées)
 - Traitements longs et différés.
@@ -220,21 +221,19 @@ Les objets doivent être privés par défaut. Les liens temporaires/signés doiv
 - CI/build/tests avant déploiement.
 - Ne pas écraser le dépôt sans audit.
 
-## 2.3 Authentification et sécurité de zéro
+## 2.3 Authentification et sécurité avec Supabase
 
-L'authentification doit être conçue et implémentée côté serveur, sans Firebase :
-- Inscription/connexion si nécessaire au périmètre de l'application.
-- Hashage de mots de passe avec algorithme moderne et paramètres sûrs, jamais stockage en clair.
-- Sessions aléatoires, cookies `HttpOnly`, `Secure` en production, `SameSite` approprié.
-- Rotation et révocation de session.
-- Protection CSRF selon le modèle retenu.
-- Limitation des tentatives et mécanisme anti-abus.
-- Réinitialisation sécurisée du mot de passe seulement après conception du flux de récupération.
-- Permissions vérifiées à chaque route API.
-- Tests négatifs : accès anonyme, identifiant d'un autre utilisateur, session expirée, rôle insuffisant.
-- Ne pas créer de système d'authentification artisanal fragile sous prétexte de « construire de zéro » : utiliser des primitives cryptographiques éprouvées et des bibliothèques maintenues après vérification.
+Supabase Auth est l'autorité d'identité et de session pour NLMN; aucun système de mot de passe ou de session artisanal ne doit être créé en parallèle :
+- Inscription, connexion, confirmation e-mail, récupération et déconnexion via les flux Supabase Auth configurés.
+- Utiliser les jetons de session Supabase et leur cycle de vie documenté; ne jamais exposer de clé `service_role` dans le navigateur.
+- Appliquer RLS sur chaque table accessible via l'API; vérifier l'identité et les droits sur chaque opération.
+- Les Workers Cloudflare valident les jetons et les autorisations avant toute action privilégiée; ne pas faire confiance à un identifiant de propriétaire envoyé par le client.
+- Protection contre les abus, limites de débit et validation stricte des entrées.
+- Les URLs de redirection Auth doivent être explicitement autorisées pour les previews et la production.
+- Tests négatifs : accès anonyme, identifiant d'un autre utilisateur, session expirée, rôle insuffisant et accès Storage au dossier d'un autre utilisateur.
+- Ne pas créer un second système de sessions ou un stockage local présenté comme authentification.
 
-## 2.4 D1 — modèle de données initial à concevoir
+## 2.4 Supabase PostgreSQL — modèle de données initial à concevoir
 
 Le schéma doit être affiné pendant la phase architecture, puis matérialisé en migrations numérotées. Entités candidates :
 
@@ -352,7 +351,7 @@ Le découpage ci-dessous est l'ordre de construction. Chaque module sera traité
 ### Module 0.3 — Audit Cloudflare
 - Vérifier compte, permissions et ressources.
 - Distinguer les Workers existants des ressources du nouveau produit.
-- Vérifier la disponibilité des fonctions Workers, D1, R2, Queues et Builds selon compte et plan.
+- Vérifier la disponibilité des fonctions Workers, Queues et Builds selon compte et plan; vérifier le projet Supabase NLMN, Auth, PostgreSQL, Storage, quotas et politiques RLS.
 - Ne rien supprimer ou modifier dans les Workers existants.
 
 ### Module 0.4 — Architecture applicative
@@ -362,10 +361,10 @@ Le découpage ci-dessous est l'ordre de construction. Chaque module sera traité
 - Définir limites de taille et sécurité.
 
 ### Module 0.5 — Architecture des données
-- Définir le modèle relationnel D1.
+- Définir le modèle relationnel Supabase PostgreSQL.
 - Définir clés, relations, index et contraintes.
 - Définir migrations, seed de test, export et restauration.
-- Séparer données structurées et fichiers binaires R2.
+- Séparer données structurées PostgreSQL et fichiers binaires Supabase Storage.
 
 ### Module 0.6 — Plan de livraison et risques
 - Découper les lots.
@@ -469,7 +468,7 @@ Le découpage ci-dessous est l'ordre de construction. Chaque module sera traité
 
 **Critères Phase 1 :** toutes les routes attendues s'ouvrent, navigation fonctionnelle, layout professionnel, responsive, états vides réels, build et tests réussis.
 
-## PHASE 2 — BACKEND, D1, AUTHENTIFICATION ET PERSISTANCE
+## PHASE 2 — BACKEND, SUPABASE, AUTHENTIFICATION ET PERSISTANCE
 **But : établir les fondations métier indépendantes de Firebase.**
 
 ### Module 2.1 — Worker API
@@ -479,7 +478,7 @@ Le découpage ci-dessous est l'ordre de construction. Chaque module sera traité
 - Réponses JSON cohérentes.
 - Versionnement `/api/v1`.
 
-### Module 2.2 — Base D1
+### Module 2.2 — Base Supabase PostgreSQL
 - Création de la base après confirmation du périmètre Cloudflare.
 - Migrations versionnées.
 - Schéma initial.
@@ -533,7 +532,7 @@ Le découpage ci-dessous est l'ordre de construction. Chaque module sera traité
 - Tests IDOR et permissions.
 - Création, lecture, modification, suppression/archivage et rechargement des données.
 
-**Critères Phase 2 :** authentification vérifiée, D1 persiste réellement, isolation réussie, migrations reproductibles, aucune dépendance Firebase.
+**Critères Phase 2 :** authentification Supabase vérifiée, PostgreSQL persiste réellement, isolation RLS réussie avec deux comptes, migrations reproductibles, aucune dépendance Firebase.
 
 ## PHASE 3 — WORKSPACE, PROJETS ET BRIEFS
 ### Module 3.1 — Dashboard réel
@@ -1285,7 +1284,7 @@ Statuts tarifaires : `FREE_LOCAL`, `FREE_NO_KEY`, `FREE_QUOTA`, `TRIAL_ONLY`, `C
 - État des mises à jour.
 
 ### Module 15.8 — Storage Manager
-- D1 et R2.
+- Supabase PostgreSQL, Auth et Storage.
 - Taille et usage.
 - Nettoyage contrôlé.
 - Rétention.
@@ -1314,7 +1313,7 @@ Statuts tarifaires : `FREE_LOCAL`, `FREE_NO_KEY`, `FREE_QUOTA`, `TRIAL_ONLY`, `C
 - Build reproductible.
 - Variables d'environnement.
 - Secrets côté Worker.
-- Bindings D1/R2/Queues selon modules activés.
+- Variables Supabase publiques côté client et secrets limités côté Worker; bindings Queues uniquement si activées.
 - Déploiement test avant production.
 - URL de production après validation.
 
@@ -1461,8 +1460,8 @@ NO-LIMITS-MEDIA-NETWORK/
 │   ├── OPERATIONS.md
 │   └── decisions/
 │       ├── ADR-0001-no-firebase.md
-│       ├── ADR-0002-cloudflare-d1.md
-│       ├── ADR-0003-r2-media-storage.md
+│       ├── ADR-0002-supabase-postgresql-auth.md
+│       ├── ADR-0003-supabase-private-storage.md
 │       ├── ADR-0004-manual-publishing.md
 │       └── ADR-0005-local-media-worker.md
 │
@@ -1764,7 +1763,7 @@ NO-LIMITS-MEDIA-NETWORK/
 │   ├── dev-check.mjs
 │   ├── validate-env.mjs
 │   ├── generate-types.mjs
-│   └── backup-d1.mjs
+│   └── backup-supabase.mjs
 │
 ├── tests/
 │   ├── e2e/
@@ -1788,7 +1787,7 @@ Pour chaque module `X`, créer uniquement les fichiers réellement nécessaires,
 - `module.types.ts` : types.
 - `worker/routes/module.routes.ts` : routes backend.
 - `worker/services/module.service.ts` : logique métier.
-- `worker/repositories/module.repository.ts` : accès D1/R2.
+- `worker/repositories/module.repository.ts` : accès Supabase PostgreSQL/Storage, soumis à l'identité et aux politiques d'accès.
 - `tests/unit/`, `tests/api/`, `tests/e2e/` : tests appropriés.
 - `database/migrations/NNNN_module.sql` : changement de schéma, si nécessaire.
 - `docs/modules/module.md` : comportement, limites, statut et tests.
@@ -1856,7 +1855,7 @@ Ne pas créer des fichiers vides uniquement pour donner l'impression que le proj
 
 1. Développement local ou environnement de prévisualisation.
 2. Lint, typecheck, tests unitaires et build.
-3. Migrations D1 sur environnement de test.
+3. Migrations Supabase sur le projet/environnement de test approuvé.
 4. Tests API et navigateur.
 5. Vérification des secrets et bindings.
 6. Déploiement Cloudflare de préproduction.
@@ -1879,7 +1878,7 @@ Aucun déploiement ne doit être annoncé comme réussi sans URL accessible et t
 4. Fichiers supprimés (normalement aucun sans autorisation).
 5. Dépendances ajoutées et raison.
 6. Routes/pages disponibles.
-7. Tables et migrations D1.
+7. Tables et migrations Supabase.
 8. Bindings Cloudflare configurés.
 9. Secrets requis (noms seulement, jamais valeurs).
 10. Tests exécutés et résultats réels.
@@ -1897,7 +1896,7 @@ Aucun déploiement ne doit être annoncé comme réussi sans URL accessible et t
 
 - Lot 0 : audit et architecture.
 - Lot 1 : application shell et routes.
-- Lot 2 : backend, D1, authentification et sécurité.
+- Lot 2 : backend, Supabase, authentification et sécurité.
 - Lot 3 : projets, briefs et pipeline.
 - Lot 4 : recherche et sources.
 - Lot 5 : Viral Lab et stratégie.
@@ -1922,16 +1921,14 @@ Les documents sources plus anciens mentionnent parfois Firebase, Supabase comme 
 
 **Décisions actuelles prioritaires :**
 - Aucun Firebase.
-- Cloudflare D1 comme base principale.
-- Cloudflare R2 pour les fichiers médias.
-- Cloudflare Workers pour le backend.
-- Supabase NEXA reste séparé et intact.
+- Supabase PostgreSQL/Auth/Storage comme plateforme de données principale de NLMN.
+- Cloudflare Workers + Static Assets pour l'hébergement et l'orchestration.
+- Le projet Supabase NO LIMIT NETWORK est approuvé; l'ancien nom NEXA était erroné.
+- Aucun autre projet Supabase ni Worker Cloudflare préexistant ne doit être modifié sans autorisation.
 - Aucun Kilo/Codex.
 - Publication manuelle au départ.
-- Aucun changement des Workers Cloudflare existants sans autorisation.
 - Construction par modules, phases et tests.
 - Pas de fausses fonctionnalités ni de fournisseurs prétendument actifs.
-
 Si un détail d'une annexe contredit ces décisions, appliquer cette section et la section 0.
 
 ---
@@ -1954,3 +1951,20 @@ Les annexes ci-dessous sont les contenus récupérés depuis la Bibliothèque Ch
 - **NO_LIMITS_MEDIA_NETWORK_MASTER_INTEGRAL_A_Z.docx** — 683,211 caractères récupérés.
 
 ---
+
+
+---
+
+# AMENDEMENT D'ARCHITECTURE — 30 NOVEMBRE 2026
+
+Cette décision postérieure complète et remplace les formulations D1/R2 et « Supabase NEXA distinct » de la portion historique conservée ci-dessus, uniquement pour la plateforme de données, l'identité et le stockage de NLMN.
+
+- Le propriétaire a clarifié que le projet Supabase nommé **NO LIMIT NETWORK** (`lhucctcndriwonpxewqa`, région `eu-west-1`) est bien destiné à NLMN; la mention historique NEXA était une erreur de dénomination.
+- Supabase PostgreSQL devient la source de vérité pour les données relationnelles et les documents persistants.
+- Supabase Auth gère les identités et sessions; Supabase Storage conserve les médias dans des buckets privés.
+- Cloudflare Workers + Static Assets restent la couche d'hébergement, d'API et d'orchestration serveur.
+- Le navigateur reste un cache et une file d'attente hors ligne; il ne remplace pas le backend distant.
+- Cloudflare D1/R2 ne doivent pas être déployés comme seconde source de vérité pour les mêmes données. Un usage futur distinct exige une ADR qui définit propriété, synchronisation, coûts, rétention et tests.
+- Les anciens médias locaux ne sont migrés qu'après validation explicite; la migration doit être idempotente et ne retirer la copie locale qu'après confirmation distante.
+
+Référence normative : [ADR-0001 — Supabase comme plateforme de données principale](ADR-0001-SUPABASE-PRIMARY-DATA-PLATFORM.md). En cas de conflit, cette ADR et l'amendement du Master v3 prévalent sur les passages historiques D1/R2 du présent extrait. Les autres règles du blueprint restent applicables.

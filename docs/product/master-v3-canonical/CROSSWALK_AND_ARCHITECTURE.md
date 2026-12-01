@@ -304,8 +304,8 @@ Je recommande de conserver les décisions actuelles compatibles avec le projet :
 |---|---|
 | React + TypeScript + Vite | Interface et espaces de travail |
 | Cloudflare Workers | API et logique serveur |
-| Cloudflare D1 | Données relationnelles |
-| Cloudflare R2 | Stockage des médias |
+| Supabase PostgreSQL | Données relationnelles et documents persistants — source de vérité |
+| Supabase Storage | Stockage privé des médias et fichiers utilisateurs |
 | Cloudflare Queues | Traitements différés si nécessaires |
 | Windows Local Worker | Traitements multimédias locaux |
 | FFmpeg / FFprobe | Montage, conversion et validation |
@@ -362,3 +362,10 @@ Il faudra également prévoir :
 3. Les exigences M26–M38 sont conservées, mais leurs liens vers les modules parents sont corrigés pour la taxonomie M01–M25 actuelle.
 4. Une donnée, un agent, une route, une table, un endpoint ou une intégration indiqué comme candidat doit rester `PROPOSED` / `PLANNED` jusqu’à preuve.
 5. Aucun module ne peut déclarer un statut `ACTIVE` sans configuration et test réels avec preuve.
+
+
+## 6. Amendement de la plateforme de données — ADR-0001
+
+La décision approuvée du 30 novembre 2026 désigne le projet Supabase `NO LIMIT NETWORK` (`lhucctcndriwonpxewqa`, `eu-west-1`) comme plateforme de données principale de NLMN : PostgreSQL, Auth et Storage privé. Le nom « NEXA » présent dans l'ancien Master était une erreur de dénomination clarifiée par le propriétaire.
+
+Cloudflare Workers + Static Assets restent responsables de l'hébergement et de l'exécution serveur. Le navigateur n'est qu'un cache/file d'attente contrôlée. D1 et R2 ne sont pas des sources de vérité parallèles; tout usage futur spécifique doit être isolé, documenté et validé par une ADR. Voir [ADR-0001](ADR-0001-SUPABASE-PRIMARY-DATA-PLATFORM.md).
