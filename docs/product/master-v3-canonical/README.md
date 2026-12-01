@@ -9,6 +9,7 @@ Cette arborescence contient la reconstruction propre du référentiel produit **
 - [Baseline d’exécution propre](BASELINE_EXECUTION_BLUEPRINT_CLEAN.md) — extrait des lignes 1–1 947 du Master source, sans annexes contaminées/historiques.
 - [Cartographie et architecture intégrée](CROSSWALK_AND_ARCHITECTURE.md) — correspondance actualisée entre M26–M38 et M01–M25, graphes/dépendances et systèmes communs.
 - [ADR-0001 — Supabase comme plateforme de données principale](ADR-0001-SUPABASE-PRIMARY-DATA-PLATFORM.md) — amendement approuvé le 30 novembre 2026.
+- [ADR-0002 — API Manager propriétaire et fournisseurs interchangeables](ADR-0002-OWNER-API-MANAGER-AND-PROVIDER-PLATFORM.md) — cible d'administration intégrée au site, 20 capacités initiales, sécurité des clés, routage fournisseur et objectif de capacité 100 000 entrées par capacité.
 
 ## Règles
 
@@ -18,6 +19,7 @@ Cette arborescence contient la reconstruction propre du référentiel produit **
 - Publication sociale manuelle en V1.
 - Zéro dépense obligatoire au démarrage; pas d’API payante activée sans accord.
 - Aucun élément n’est déclaré développé ou actif sans preuve.
+- ADR-0002 définit les exigences du futur API Manager; sa création documentaire ne signifie pas que le tableau de bord, le coffre, les connecteurs ou la capacité de charge sont déjà implémentés.
 
 ## État
 
