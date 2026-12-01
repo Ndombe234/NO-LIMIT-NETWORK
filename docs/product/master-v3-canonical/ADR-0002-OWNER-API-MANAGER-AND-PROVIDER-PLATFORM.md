@@ -224,3 +224,11 @@ Aucune de ces capacités de charge n'est réputée testée à la création de ce
 Ce document enregistre la cible d'architecture et les tests nécessaires. Il ne déclare pas l'API Manager, le coffre, les 20 catégories, le routeur, les adaptateurs, le support à deux millions d'affectations ni le contrôle propriétaire comme implémentés ou validés.
 
 La réalisation est progressive. Le socle M01/Auth/Storage déjà en cours n'est pas considéré comme preuve que l'Issue #6 est terminée. Aucun secret réel n'est demandé dans une conversation ou un ticket ; le propriétaire saisira ses propres secrets directement dans l'interface sécurisée lorsqu'elle existera.
+
+## 13. Éligibilité des fournisseurs et restrictions d'âge
+
+L'adaptateur d'un fournisseur doit conserver les conditions d'éligibilité, régions, restrictions d'âge, types d'application, permissions et droits commerciaux dans son dossier de conformité. Un connecteur ne peut être activé sur la seule base de la présence d'une clé.
+
+**Google AI Studio / Gemini API : statut RESTRICTED dans le contexte de ce projet.** Les conditions supplémentaires Google en vigueur le 23 mars 2026 exigent que l'utilisateur des API ait au moins 18 ans et interdisent l'utilisation de ces services comme partie d'une application destinée aux moins de 18 ans ou susceptible d'être utilisée par eux. NLMN ne doit donc pas contourner cette restriction, ni traiter une clé valide comme preuve d'éligibilité. Tant que le périmètre et les conditions applicables ne permettent pas clairement cet usage, les adaptateurs Gemini restent désactivés et non requis par les workflows.
+
+Chaque fournisseur ajouté doit passer une revue d'éligibilité indépendante, notamment pour l'âge, la région Cameroun, le type de compte, les quotas, la licence commerciale et les règles applicables aux contenus générés. Les conditions peuvent évoluer et doivent être revérifiées à la date d'activation.
