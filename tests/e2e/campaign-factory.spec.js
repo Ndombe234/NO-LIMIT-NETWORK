@@ -1,0 +1,32 @@
+import {test,expect} from "@playwright/test";
+test("creates, edits, persists and exports a campaign plan",async({page})=>{
+ await page.goto("/factory/campaign-factory");
+ await expect(page.getByText("Implémenté · stockage local")).toBeVisible();
+ await page.getByRole("button",{name:"Nouvelle campagne"}).click();
+ await page.getByLabel("Nom de la campagne").fill("Lancement NO LIMITS");
+ await page.getByLabel("Objectif").fill("Développer la présence de la marque.");
+ await page.getByLabel("Plateformes ciblées").fill("YouTube, TikTok");
+ await page.getByLabel("Titre du contenu").fill("Vidéo de présentation");
+ await page.getByLabel("Format du contenu").fill("Vidéo longue");
+ await page.getByRole("button",{name:"Ajouter au plan"}).click();
+ await page.getByRole("button",{name:"Enregistrer"}).click();
+ await expect(page.getByRole("status")).toContainText("Campagne enregistrée");
+ await expect(page.getByRole("button",{name:/Lancement NO LIMITS/})).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole("button",{name:/Lancement NO LIMITS/})).toBeVisible();
+ await page.getByRole("button",{name:/Lancement NO LIMITS/}).click();
+ await expect(page.getByText("Vidéo de présentation")).toBeVisible();
+ await page.getByLabel("Nom de la campagne").fill("Lancement NO LIMITS — révisé");
+ await page.getByRole("button",{name:"Enregistrer"}).click();
+ await expect(page.getByRole("status")).toContainText("Campagne enregistrée");
+ await expect(page.getByRole("button",{name:"Exporter TXT"})).toBeVisible();
+});
+test("rejects invalid campaign dates",async({page})=>{
+ await page.goto("/factory/campaign-factory");
+ await page.getByRole("button",{name:"Nouvelle campagne"}).click();
+ await page.getByLabel("Nom de la campagne").fill("Dates invalides");
+ await page.getByLabel("Date de début").fill("2026-12-20");
+ await page.getByLabel("Date de fin").fill("2026-12-01");
+ await page.getByRole("button",{name:"Enregistrer"}).click();
+ await expect(page.getByRole("alert")).toContainText("date de fin");
+});

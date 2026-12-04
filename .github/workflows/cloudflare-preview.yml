@@ -1,0 +1,94 @@
+name: Phase 1 — Build validation
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - phase-1/module-1-1-clean-start
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: no-limits-media-network-build-validation
+  cancel-in-progress: true
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout isolated development branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate design tokens
+        run: npm run test:tokens
+
+      - name: Validate navigation
+        run: npm run test:navigation
+
+      - name: Test project data model
+        run: npm run test:projects
+
+      - name: Test media library data model
+        run: npm run test:media
+
+      - name: Test content calendar data model
+        run: npm run test:calendar
+
+      - name: Test Script Studio data model
+        run: npm run test:scripts
+      - name: Test storyboard data model
+        run: npm run test:storyboard
+
+      - name: Test production brief data model
+        run: npm run test:production-brief
+
+      - name: Test campaign factory data model
+        run: npm run test:campaigns
+
+      - name: Test claims and sources data model
+        run: npm run test:claims
+
+      - name: Test Trend Radar data model
+        run: npm run test:trends
+
+      - name: Test Topic Explorer data model
+        run: npm run test:topics
+
+      - name: Test Inbox task data model
+        run: npm run test:inbox
+
+      - name: Test notifications data model
+        run: npm run test:notifications
+
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run real-browser end-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload browser test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Build application
+        run: npm run build
+
+      - name: Validate Wrangler configuration
+        run: npx wrangler deploy --dry-run

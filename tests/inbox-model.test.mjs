@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { INBOX_STORAGE_KEY, readTasks, persistTasks, createTask, updateTask, deleteTask, filterTasks } from "../src/app/inbox-model.js";
+function storage(initial=null){let value=initial;return{getItem(k){assert.equal(k,INBOX_STORAGE_KEY);return value;},setItem(k,v){assert.equal(k,INBOX_STORAGE_KEY);value=v;},value(){return value;}};}
+test("malformed or non-array storage safely returns empty tasks",()=>{assert.deepEqual(readTasks(storage("{")),[]);assert.deepEqual(readTasks(storage("{}")),[]);});
+test("create trims title and applies defaults",()=>{const [t]=createTask([],{title:"  Monter une vidéo  "},10,"t1");assert.equal(t.id,"t1");assert.equal(t.title,"Monter une vidéo");assert.equal(t.status,"todo");assert.equal(t.priority,"normal");assert.equal(t.createdAt,10);});
+test("create rejects blank and oversized titles",()=>{assert.throws(()=>createTask([],{title:"  "}),/obligatoire/);assert.throws(()=>createTask([],{title:"x".repeat(121)}),/120/);});
+test("update validates and changes task while preserving creation time",()=>{const [t]=createTask([],{title:"Tâche"},10,"t1");const [u]=updateTask([t],"t1",{...t,title:"Tâche revue",status:"doing",priority:"high"},20);assert.equal(u.title,"Tâche revue");assert.equal(u.createdAt,10);assert.equal(u.updatedAt,20);assert.throws(()=>updateTask([t],"t1",{...t,title:" "}),/obligatoire/);});
+test("delete removes only matching task",()=>{const list=createTask(createTask([],{title:"A"},1,"a"),{title:"B"},2,"b");assert.deepEqual(deleteTask(list,"a").map(x=>x.id),["b"]);});
+test("filters open/done/all, searches and sorts due dates",()=>{const a=createTask([],{title:"Montage",dueDate:"2026-12-02"},1,"a")[0];const b=createTask([a],{title:"Script",status:"done"},2,"b")[0];const c=createTask([b,a],{title:"Audio",dueDate:"2026-12-01"},3,"c")[0];assert.equal(filterTasks([a,b,c],"open").length,2);assert.equal(filterTasks([a,b,c],"done").length,1);assert.equal(filterTasks([a,b,c],"all","script")[0].id,"b");assert.equal(filterTasks([a,b,c],"open")[0].id,"c");});
+test("tasks persist and reload",()=>{const s=storage();const tasks=createTask([],{title:"Persistée"},10,"t1");assert.equal(persistTasks(tasks,s),true);assert.deepEqual(readTasks(s),tasks);});

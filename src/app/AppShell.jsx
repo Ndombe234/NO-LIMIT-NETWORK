@@ -1,0 +1,375 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Activity, AudioLines, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, Check, CheckCheck, ChevronDown,
+  ChevronLeft, ChevronRight, CircleHelp, Clock3, Compass, Download, FileText,
+  FlaskConical, FolderKanban, Globe2, Home, Image, Layers3, Library, ListTodo,
+  Menu, MessageSquare, PanelRight, Repeat2, Search, Settings2, Sparkles, Target, Trash2,
+  Video, X
+} from "lucide-react";
+import { NAV_GROUPS, ROUTES } from "./navigation.js";
+import ProjectsWorkspace from "./ProjectsWorkspace.jsx";
+import MediaLibraryWorkspace from "./MediaLibraryWorkspace.jsx";
+import ContentCalendarWorkspace from "./ContentCalendarWorkspace.jsx";
+import ScriptStudioWorkspace from "./ScriptStudioWorkspace.jsx";
+import InboxWorkspace from "./InboxWorkspace.jsx";
+import DashboardWorkspace from "./DashboardWorkspace.jsx";
+import StoryboardWorkspace from "./StoryboardWorkspace.jsx";
+import ProductionBriefWorkspace from "./ProductionBriefWorkspace.jsx";
+import CampaignFactoryWorkspace from "./CampaignFactoryWorkspace.jsx";
+import ClaimsSourcesWorkspace from "./ClaimsSourcesWorkspace.jsx";
+import TrendRadarWorkspace from "./TrendRadarWorkspace.jsx";
+import TopicExplorerWorkspace from "./TopicExplorerWorkspace.jsx";
+import { clearNotifications, markAllNotificationsRead, markNotificationRead, persistNotifications, readNotifications, unreadNotificationCount } from "./notifications-model.js";
+import "./media-library.css";
+import "./projects.css";
+
+const ICONS = {
+  home: Home, compass: Compass, target: Target, file: FileText, layers: Layers3,
+  image: Image, video: Video, audio: AudioLines, repeat: Repeat2, globe: Globe2,
+  message: MessageSquare, flask: FlaskConical, chart: ChartNoAxesCombined,
+  library: Library, download: Download, calendar: CalendarDays
+};
+
+const SETTINGS_KEY = "nlmn.workspace-settings.v1";
+const DEFAULT_SETTINGS = { language: "fr", defaultRoute: "/dashboard", compactNavigation: false, showInspector: true };
+function readSettings() {
+  try { return { ...DEFAULT_SETTINGS, ...JSON.parse(window.localStorage.getItem(SETTINGS_KEY) || "{}") }; }
+  catch { return DEFAULT_SETTINGS; }
+}
+function currentPath() {
+  if (window.location.pathname !== "/") return window.location.pathname;
+  const preferred = readSettings().defaultRoute;
+  const destination = ROUTES.some((item) => item.path === preferred) ? preferred : "/dashboard";
+  if (destination !== "/") window.history.replaceState({}, "", destination);
+  return destination;
+}
+
+export default function AppShell() {
+  const [settings, setSettings] = useState(readSettings);
+  const [path, setPath] = useState(currentPath);
+  const [collapsed, setCollapsed] = useState(() => readSettings().compactNavigation);
+  const [inspectorOpen, setInspectorOpen] = useState(() => readSettings().showInspector);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [helpQuery, setHelpQuery] = useState("");
+  const [notifications, setNotifications] = useState(() => readNotifications());
+  const [utilityPanel, setUtilityPanel] = useState(null);
+  const searchRef = useRef(null);
+
+  useEffect(() => {
+    const onPopState = () => setPath(currentPath());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
+    const refresh = () => setNotifications(readNotifications());
+    window.addEventListener("nlmn:notifications-updated", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("nlmn:notifications-updated", refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+
+  function updateNotifications(next) {
+    setNotifications(next);
+    persistNotifications(next);
+    window.dispatchEvent(new CustomEvent("nlmn:notifications-updated"));
+  }
+
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchRef.current?.focus();
+        setSearchOpen(true);
+      }
+      if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
+        event.preventDefault();
+        searchRef.current?.focus();
+        setSearchOpen(true);
+      }
+      if (event.key === "Escape") {
+        setSearchOpen(false);
+        setUtilityPanel(null);
+        setMobileNavOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const route = ROUTES.find((item) => item.path === path) || ROUTES[0];
+  const isDashboard = path === "/dashboard";
+  const filteredRoutes = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return ROUTES.slice(0, 7);
+    return ROUTES.filter((item) =>
+      (item.label + " " + item.groupLabel + " " + item.path).toLowerCase().includes(query)
+    ).slice(0, 9);
+  }, [search]);
+
+  function navigate(nextPath) {
+    if (!ROUTES.some((item) => item.path === nextPath)) return;
+    window.history.pushState({}, "", nextPath);
+    setPath(nextPath);
+    setSearch("");
+    setSearchOpen(false);
+    setUtilityPanel(null);
+    setMobileNavOpen(false);
+  }
+
+  function saveSettings(patch) {
+    setSettings((current) => {
+      const next = { ...current, ...patch };
+      try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch { /* local storage may be unavailable */ }
+      return next;
+    });
+  }
+
+  function toggleUtility(panel) {
+    setUtilityPanel((current) => current === panel ? null : panel);
+    setSearchOpen(false);
+  }
+
+  const ActiveIcon = ICONS[NAV_GROUPS.find((group) => group.id === route.groupId)?.icon] || Home;
+
+  return (
+    <div className="nlmn-app">
+      <header className="nlmn-topbar">
+        <div className="nlmn-brand-area">
+          <button className="nlmn-icon-button nlmn-mobile-menu" type="button" aria-label="Ouvrir la navigation" onClick={() => setMobileNavOpen(true)}>
+            <Menu size={18} />
+          </button>
+          <div className="nlmn-brand-mark" aria-hidden="true"><span>N</span></div>
+          <div className="nlmn-brand-copy">
+            <strong>NO LIMITS</strong>
+            <span>MEDIA NETWORK</span>
+          </div>
+          <span className="nlmn-product-divider" />
+          <span className="nlmn-workspace-label">Creator Workspace</span>
+        </div>
+
+        <div className="nlmn-topbar-search">
+          <Search size={16} />
+          <input
+            ref={searchRef}
+            value={search}
+            onChange={(event) => { setSearch(event.target.value); setSearchOpen(true); setUtilityPanel(null); }}
+            onFocus={() => setSearchOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && filteredRoutes[0]) navigate(filteredRoutes[0].path);
+            }}
+            placeholder="Rechercher un espace ou un outil…"
+            aria-label="Recherche globale des espaces"
+            aria-expanded={searchOpen}
+          />
+          <kbd>Ctrl K</kbd>
+          {searchOpen && (
+            <div className="nlmn-search-popover">
+              <div className="nlmn-popover-caption">{search.trim() ? "Résultats" : "Accès rapide"}</div>
+              {filteredRoutes.length ? filteredRoutes.map((item) => (
+                <button className="nlmn-search-result" key={item.path} type="button" onClick={() => navigate(item.path)}>
+                  <span><strong>{item.label}</strong><small>{item.groupLabel}</small></span>
+                  <ChevronRight size={15} />
+                </button>
+              )) : <p className="nlmn-popover-empty">Aucun espace ne correspond à cette recherche.</p>}
+            </div>
+          )}
+        </div>
+
+        <div className="nlmn-topbar-actions">
+          <button className={"nlmn-icon-button" + (utilityPanel === "tasks" ? " is-active" : "")} type="button" aria-label="Ouvrir les tâches" aria-expanded={utilityPanel === "tasks"} onClick={() => toggleUtility("tasks")}><ListTodo size={18} /></button>
+          <button className={"nlmn-icon-button nlmn-notification-trigger" + (utilityPanel === "notifications" ? " is-active" : "")} type="button" aria-label="Ouvrir les notifications" aria-expanded={utilityPanel === "notifications"} onClick={() => toggleUtility("notifications")}><Bell size={18} />{unreadNotificationCount(notifications) > 0 && <span className="nlmn-notification-badge">{unreadNotificationCount(notifications) > 9 ? "9+" : unreadNotificationCount(notifications)}</span>}</button>
+          <button className={"nlmn-icon-button" + (inspectorOpen ? " is-active" : "")} type="button" aria-label={inspectorOpen ? "Masquer l'inspecteur" : "Afficher l'inspecteur"} aria-pressed={inspectorOpen} onClick={() => setInspectorOpen((value) => !value)}><PanelRight size={18} /></button>
+          <button className="nlmn-icon-button" type="button" aria-label="Aide et informations" onClick={() => toggleUtility("help")}><CircleHelp size={18} /></button>
+        </div>
+      </header>
+
+      <div className="nlmn-body">
+        <aside className={"nlmn-sidebar" + (collapsed ? " is-collapsed" : "") + (mobileNavOpen ? " is-mobile-open" : "")}>
+          <div className="nlmn-sidebar-heading">
+            {!collapsed && <span>ESPACE DE TRAVAIL</span>}
+            <button className="nlmn-icon-button nlmn-collapse-button" type="button" aria-label={collapsed ? "Développer la navigation" : "Réduire la navigation"} onClick={() => setCollapsed((value) => !value)}>
+              {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            </button>
+            <button className="nlmn-icon-button nlmn-close-mobile" type="button" aria-label="Fermer la navigation" onClick={() => setMobileNavOpen(false)}><X size={17} /></button>
+          </div>
+          <nav className="nlmn-nav" aria-label="Navigation principale">
+            {NAV_GROUPS.map((group) => {
+              const GroupIcon = ICONS[group.icon] || Home;
+              return (
+                <section className="nlmn-nav-group" key={group.id}>
+                  {!collapsed && <div className="nlmn-nav-group-title">{group.label}</div>}
+                  {collapsed && <div className="nlmn-nav-group-icon" title={group.label}><GroupIcon size={16} /></div>}
+                  {group.items.map((item) => {
+                    const active = item.path === path;
+                    return (
+                      <button key={item.path} type="button" className={"nlmn-nav-item" + (active ? " is-active" : "")} onClick={() => navigate(item.path)} title={collapsed ? item.label : undefined} aria-current={active ? "page" : undefined}>
+                        {collapsed ? <GroupIcon size={16} /> : <span className="nlmn-nav-item-dot" />}
+                        {!collapsed && <span>{item.label}</span>}
+                      </button>
+                    );
+                  })}
+                </section>
+              );
+            })}
+          </nav>
+          <div className="nlmn-sidebar-footer">
+            <button type="button" className="nlmn-nav-item" onClick={() => toggleUtility("settings")} title={collapsed ? "Paramètres" : undefined}>
+              <Settings2 size={16} />{!collapsed && <span>Paramètres</span>}
+            </button>
+            {!collapsed && <span className="nlmn-sidebar-version">Foundation preview · 0.1</span>}
+          </div>
+        </aside>
+
+        {mobileNavOpen && <button className="nlmn-mobile-scrim" aria-label="Fermer la navigation" onClick={() => setMobileNavOpen(false)} />}
+
+        <main className="nlmn-main">
+          <div className="nlmn-main-scroll">
+            <div className="nlmn-breadcrumbs">
+              <span>{route.groupLabel}</span><ChevronRight size={13} /><strong>{route.label}</strong>
+            </div>
+            {isDashboard ? (
+              <DashboardWorkspace onNavigate={navigate} />
+            ) : path === "/inbox" ? (
+              <InboxWorkspace />
+            ) : path === "/projects" ? (
+              <ProjectsWorkspace />
+            ) : path === "/library/media-assets" ? (
+              <MediaLibraryWorkspace />
+            ) : path === "/publishing/calendar" ? (
+              <ContentCalendarWorkspace />
+            ) : path === "/scripts/editor" ? (
+              <ScriptStudioWorkspace onNavigate={navigate} />
+             ) : path === "/scripts/claims-sources" ? (
+              <ClaimsSourcesWorkspace />
+            ) : path === "/discovery/trend-radar" ? (
+              <TrendRadarWorkspace />
+            ) : path === "/discovery/topic-explorer" ? (
+              <TopicExplorerWorkspace />
+            ) : path === "/factory/production-brief" ? (
+              <ProductionBriefWorkspace />
+            ) : path === "/factory/campaign-factory" ? (
+              <CampaignFactoryWorkspace />
+            ) : path === "/factory/storyboard" || path === "/factory/shot-list" ? (
+              <StoryboardWorkspace mode={path === "/factory/shot-list" ? "shots" : "storyboard"} />
+            ) : (
+              <section className="nlmn-placeholder-page">
+                <div className="nlmn-page-heading">
+                  <div>
+                    <div className="nlmn-eyebrow">{route.groupLabel.toUpperCase()}</div>
+                    <h1>{route.label}</h1>
+                    <p>{route.description || "Cet espace est enregistré dans la navigation du produit."}</p>
+                  </div>
+                  <div className="nlmn-status-pill is-muted"><span /> À construire</div>
+                </div>
+                <div className="nlmn-placeholder-panel">
+                  <div className="nlmn-placeholder-symbol"><ActiveIcon size={24} /></div>
+                  <h2>Module non implémenté</h2>
+                  <p>Cet espace est déjà référencé dans l'architecture, mais sa fonctionnalité n'a pas encore été développée. Aucun résultat, bouton d'action ou indicateur fictif n'est présenté comme opérationnel.</p>
+                  <div className="nlmn-placeholder-divider" />
+                  <div className="nlmn-placeholder-meta"><span>État</span><strong>Non implémenté</strong></div>
+                  <div className="nlmn-placeholder-meta"><span>Groupe</span><strong>{route.groupLabel}</strong></div>
+                </div>
+              </section>
+            )}
+          </div>
+          <footer className="nlmn-statusbar">
+            <span><span className="nlmn-status-dot" /> Interface locale · données non connectées</span>
+            <span>NO LIMITS MEDIA NETWORK <i /> Phase 1</span>
+          </footer>
+        </main>
+
+        {inspectorOpen && (
+          <aside className="nlmn-inspector">
+            <div className="nlmn-inspector-header"><span>INSPECTEUR</span><button className="nlmn-icon-button" type="button" aria-label="Fermer l'inspecteur" onClick={() => setInspectorOpen(false)}><X size={16} /></button></div>
+            <div className="nlmn-inspector-content">
+              <div className="nlmn-inspector-icon"><ActiveIcon size={19} /></div>
+              <div className="nlmn-inspector-label">ESPACE ACTUEL</div>
+              <h2>{route.label}</h2>
+              <p>{route.description || "Espace de travail référencé dans la navigation principale."}</p>
+              <div className="nlmn-inspector-rule" />
+              <div className="nlmn-inspector-row"><span>Section</span><strong>{route.groupLabel}</strong></div>
+              <div className="nlmn-inspector-row"><span>Route</span><code>{route.path}</code></div>
+              <div className="nlmn-inspector-row"><span>Fonctionnalité</span><strong>{["/dashboard","/projects","/inbox","/library/media-assets","/publishing/calendar","/scripts/editor","/factory/storyboard","/factory/shot-list","/factory/production-brief","/factory/campaign-factory","/scripts/claims-sources","/discovery/trend-radar"].includes(path) ? "Implémenté · stockage local" : "À construire"}</strong></div>
+              <div className="nlmn-inspector-note"><Clock3 size={15} /><span>Les modules seront activés après développement et validation.</span></div>
+            </div>
+          </aside>
+        )}
+      </div>
+
+      {utilityPanel && (
+        <div className="nlmn-utility-popover" role="dialog" aria-label="Panneau d'information">
+          <div className="nlmn-utility-header">
+            <strong>{utilityPanel === "tasks" ? "Tâches" : utilityPanel === "notifications" ? "Notifications" : utilityPanel === "help" ? "Aide" : "Paramètres"}</strong>
+            <button className="nlmn-icon-button" type="button" aria-label="Fermer" onClick={() => setUtilityPanel(null)}><X size={16} /></button>
+          </div>
+          {utilityPanel === "settings" ? (
+            <div className="nlmn-settings-form">
+              <label>Langue préférée
+                <select aria-label="Langue préférée" value={settings.language} onChange={(event) => saveSettings({ language: event.target.value })}>
+                  <option value="fr">Français</option><option value="en">English</option>
+                </select>
+              </label>
+              <p className="nlmn-settings-note">Cette préférence est enregistrée. La traduction complète de l'interface reste à réaliser.</p>
+              <label>Page d'ouverture
+                <select aria-label="Page d'ouverture" value={settings.defaultRoute} onChange={(event) => saveSettings({ defaultRoute: event.target.value })}>
+                  <option value="/dashboard">Dashboard</option><option value="/projects">Projects</option><option value="/inbox">Inbox / tâches</option><option value="/scripts/editor">Script Studio</option><option value="/scripts/claims-sources">Claims &amp; Sources Check</option><option value="/discovery/trend-radar">Trend Radar</option><option value="/discovery/topic-explorer">Topic Explorer</option><option value="/publishing/calendar">Content Calendar</option><option value="/factory/production-brief">Production Brief</option><option value="/factory/campaign-factory">Campaign Factory</option>
+                </select>
+              </label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.compactNavigation} onChange={(event) => { const value = event.target.checked; setCollapsed(value); saveSettings({ compactNavigation: value }); }} /> Navigation compacte</label>
+              <label className="nlmn-settings-check"><input type="checkbox" checked={settings.showInspector} onChange={(event) => { const value = event.target.checked; setInspectorOpen(value); saveSettings({ showInspector: value }); }} /> Afficher l'inspecteur</label>
+              <p className="nlmn-settings-note">Préférences stockées localement sur cet appareil. Aucun compte ni serveur distant n'est connecté.</p>
+            </div>
+          ) : utilityPanel === "help" ? (
+            <div className="nlmn-help-center">
+              <label className="nlmn-help-search">Rechercher dans l'aide
+                <input aria-label="Rechercher dans l'aide" value={helpQuery} onChange={(event) => setHelpQuery(event.target.value)} placeholder="Ex. tâches, médias, paramètres…" />
+              </label>
+              {[
+                { title: "Créer et suivre une tâche", tags: "inbox tâches priorité échéance", body: "Ouvrez Inbox / tâches récentes, choisissez Nouvelle tâche, renseignez un titre puis définissez priorité, statut et échéance. Les tâches sont conservées dans le stockage local de ce navigateur." },
+                { title: "Organiser un projet", tags: "projects projet", body: "Dans Projects, créez un projet, ajoutez ses informations et retrouvez-le avec la recherche. Les données du module restent locales à cet appareil." },
+                { title: "Préparer un script", tags: "script studio rédaction", body: "Dans Script Studio, choisissez un format, rédigez le contenu, ajoutez audience, objectif, accroche et conclusion, puis enregistrez votre brouillon." },
+                { title: "Explorer un sujet", tags: "topic explorer sujet recherche questions mots-clés", body: "Dans Discovery Intelligence > Topic Explorer, crée une fiche pour structurer un sujet, son public, son objectif, ses mots-clés, ses questions, tes constats et une source de départ. Les données sont locales et saisies manuellement; aucune recherche web ni validation automatique n’est effectuée." },
+                { title: "Documenter les tendances observées", tags: "trend radar tendances signaux source discovery", body: "Dans Discovery Intelligence > Trend Radar, consigne manuellement un signal, la plateforme, la date d’observation, la source et les éléments constatés. Ce module ne récupère pas de tendances en direct et ne calcule aucun score automatique." },
+                 { title: "Vérifier les affirmations et sources", tags: "claims sources check affirmation vérifier preuve source fact-check", body: "Dans Script Studio > Claims & Sources Check, enregistre une affirmation, associe-la éventuellement à un script, puis ajoute les références consultées, leur URL, leur date et leur relation avec l’affirmation. Les statuts et extraits sont documentés manuellement. L’outil ne vérifie pas automatiquement les faits, la crédibilité des éditeurs ni les sources." },
+                { title: "Organiser une campagne", tags: "campaign factory campagne contenus plateformes échéances", body: "Dans Content Factory > Campaign Factory, définissez l’objectif, le public, les plateformes, les dates et les contenus attendus. Les références de scripts, storyboards ou briefs sont textuelles: aucune liaison automatique entre modules. Les données restent locales et la publication reste manuelle." },
+                { title: "Préparer un brief de production", tags: "production brief préproduction livrables ressources objectif calendrier", body: "Dans Content Factory > Production Brief, définissez le titre, la plateforme, le format, l’objectif, le public, les livrables, les ressources, le calendrier et les risques. Enregistrez le brief localement ou exportez-le en TXT. Il ne lance pas automatiquement les tâches et ne génère pas les médias." },
+                { title: "Gérer les médias", tags: "bibliothèque media assets fichiers", body: "Media Library sert à référencer les fichiers dans l'espace local. Elle ne constitue pas encore un stockage cloud ni un moteur de recherche externe." },
+                { title: "Comprendre les paramètres", tags: "langue navigation inspecteur accueil settings", body: "Les préférences de langue, page d'ouverture, navigation compacte et inspecteur sont stockées localement. Le choix de langue ne traduit pas encore toute l'interface." },
+                { title: "Publication sur les réseaux", tags: "publication calendrier social youtube tiktok", body: "Le calendrier aide à planifier. La publication automatique et les connexions aux comptes sociaux ne sont pas activées : publiez manuellement depuis chaque plateforme." }
+              ].filter((item) => (item.title + " " + item.tags + " " + item.body).toLowerCase().includes(helpQuery.trim().toLowerCase())).map((item) => (
+                <article className="nlmn-help-article" key={item.title}><h3>{item.title}</h3><p>{item.body}</p></article>
+              ))}
+
+            </div>
+          ) : utilityPanel === "notifications" ? (
+            <div className="nlmn-notifications-panel">
+              <div className="nlmn-notifications-actions">
+                <button type="button" onClick={() => updateNotifications(markAllNotificationsRead(notifications))} disabled={!unreadNotificationCount(notifications)}><CheckCheck size={13}/> Tout lire</button>
+                <button type="button" onClick={() => updateNotifications(clearNotifications())} disabled={!notifications.length}><Trash2 size={13}/> Tout effacer</button>
+              </div>
+              {notifications.length ? notifications.map((item) => (
+                <article className={"nlmn-notification-item" + (item.read ? " is-read" : "")} key={item.id}>
+                  <span className="nlmn-notification-indicator" />
+                  <div><strong>{item.title}</strong>{item.message && <p>{item.message}</p>}<time dateTime={new Date(item.createdAt).toISOString()}>{new Date(item.createdAt).toLocaleString("fr-FR")}</time></div>
+                  {!item.read && <button type="button" aria-label={"Marquer comme lue : " + item.title} onClick={() => updateNotifications(markNotificationRead(notifications,item.id))}><Check size={14}/></button>}
+                </article>
+              )) : <div className="nlmn-utility-empty"><span><Bell size={20}/></span><strong>Aucune notification</strong><p>Les créations et les tâches terminées dans Inbox apparaîtront ici. Ces alertes sont locales à ce navigateur.</p></div>}
+            </div>
+          ) : (
+            <div className="nlmn-utility-empty">
+              <span><ListTodo size={20} /></span>
+              <strong>Consultez votre Inbox</strong>
+              <p>Les tâches sont gérées dans Inbox / tâches récentes. Ce raccourci ne duplique pas la liste.</p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

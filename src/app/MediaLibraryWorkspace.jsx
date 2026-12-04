@@ -1,0 +1,133 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AudioLines, FileImage, FileVideo, FolderOpen, Search, Trash2, Upload, X } from "lucide-react";
+import { deleteMediaAsset, filterMedia, formatBytes, listMediaAssets, mediaKind, saveMediaAsset } from "./media-library-model.js";
+import "./media-library.css";
+
+export default function MediaLibraryWorkspace() {
+  const [assets, setAssets] = useState([]);
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [urls, setUrls] = useState({});
+  const inputRef = useRef(null);
+
+  async function refresh() {
+    try {
+      const stored = await listMediaAssets();
+      setAssets(stored);
+      setError("");
+    } catch (err) {
+      setError(err.message || "Impossible de lire la bibliothèque.");
+    }
+  }
+
+  useEffect(() => { refresh(); }, []);
+
+  useEffect(() => {
+    const next = {};
+    for (const asset of assets) {
+      if (asset.blob) next[asset.id] = URL.createObjectURL(asset.blob);
+    }
+    setUrls(next);
+    return () => Object.values(next).forEach((url) => URL.revokeObjectURL(url));
+  }, [assets]);
+
+  const visible = useMemo(() => filterMedia(assets, filter, query), [assets, filter, query]);
+  const counts = useMemo(() => ({
+    all: assets.length,
+    image: assets.filter((item) => mediaKind(item.type) === "image").length,
+    video: assets.filter((item) => mediaKind(item.type) === "video").length,
+    audio: assets.filter((item) => mediaKind(item.type) === "audio").length
+  }), [assets]);
+
+  async function importFiles(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    let added = 0;
+    const failures = [];
+    for (const file of files) {
+      try {
+        await saveMediaAsset(file, notes);
+        added += 1;
+      } catch (err) {
+        failures.push(file.name + ": " + err.message);
+      }
+    }
+    await refresh();
+    setBusy(false);
+    setNotes("");
+    event.target.value = "";
+    if (added) setMessage(added + " fichier(s) ajouté(s) à la bibliothèque locale.");
+    if (failures.length) setError(failures.join(" · "));
+  }
+
+  async function removeAsset(asset) {
+    if (!window.confirm("Supprimer « " + asset.name + " » de cette bibliothèque locale ?")) return;
+    try {
+      await deleteMediaAsset(asset.id);
+      await refresh();
+      setMessage("Fichier supprimé de la bibliothèque locale.");
+      setError("");
+    } catch (err) {
+      setError(err.message || "La suppression a échoué.");
+    }
+  }
+
+  function preview(asset) {
+    const src = urls[asset.id];
+    if (!src) return <div className="nlmn-media-file-icon"><FolderOpen size={23} /></div>;
+    if (mediaKind(asset.type) === "image") return <img src={src} alt={asset.name} loading="lazy" />;
+    if (mediaKind(asset.type) === "video") return <video src={src} controls preload="metadata" aria-label={"Aperçu " + asset.name} />;
+    if (mediaKind(asset.type) === "audio") return <div className="nlmn-media-audio-preview"><AudioLines size={28} /><audio src={src} controls preload="metadata" aria-label={"Lecture " + asset.name} /></div>;
+    return null;
+  }
+
+  return (
+    <section className="nlmn-media-library">
+      <div className="nlmn-media-heading">
+        <div><div className="nlmn-eyebrow">BIBLIOTHÈQUE DE PRODUCTION</div><h1>Media Assets</h1><p>Centralise les images, vidéos et fichiers audio utilisés dans tes productions.</p></div>
+        <button className="nlmn-primary-button" type="button" onClick={() => inputRef.current?.click()} disabled={busy}><Upload size={16} /> {busy ? "Import en cours…" : "Importer des médias"}</button>
+        <input ref={inputRef} className="nlmn-media-hidden-input" type="file" accept="image/*,video/*,audio/*" multiple onChange={importFiles} aria-label="Sélectionner des fichiers médias" />
+      </div>
+
+      <div className="nlmn-media-import-panel">
+        <div className="nlmn-media-import-icon"><Upload size={19} /></div>
+        <div className="nlmn-media-import-copy"><strong>Ajoute tes fichiers à la bibliothèque</strong><span>Images, vidéos et audio · 100 Mo maximum par fichier</span></div>
+        <label className="nlmn-media-notes">Note commune (facultatif)<input value={notes} maxLength={300} onChange={(event) => setNotes(event.target.value)} placeholder="Ex. Campagne de novembre" /></label>
+        <button className="nlmn-secondary-button" type="button" onClick={() => inputRef.current?.click()} disabled={busy}>Choisir les fichiers</button>
+      </div>
+
+      <div className="nlmn-media-counts">
+        <div><strong>{counts.all}</strong><span>Fichiers</span></div>
+        <div><strong>{counts.image}</strong><span>Images</span></div>
+        <div><strong>{counts.video}</strong><span>Vidéos</span></div>
+        <div><strong>{counts.audio}</strong><span>Audio</span></div>
+      </div>
+
+      {message && <p className="nlmn-media-message" role="status">{message}</p>}
+      {error && <p className="nlmn-media-error" role="alert">{error}</p>}
+
+      <div className="nlmn-media-toolbar">
+        <div className="nlmn-media-tabs" role="group" aria-label="Filtrer les médias">
+          {["all", "image", "video", "audio"].map((kind) => <button key={kind} type="button" className={filter === kind ? "is-selected" : ""} onClick={() => setFilter(kind)}>{kind === "all" ? "Tous" : kind === "image" ? "Images" : kind === "video" ? "Vidéos" : "Audio"} ({counts[kind]})</button>)}
+        </div>
+        <label className="nlmn-media-search"><Search size={15} /><input aria-label="Rechercher un média" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher un fichier…" /></label>
+      </div>
+
+      {visible.length ? <div className="nlmn-media-grid">
+        {visible.map((asset) => <article className="nlmn-media-card" key={asset.id}>
+          <div className={"nlmn-media-preview kind-" + mediaKind(asset.type)}>{preview(asset)}</div>
+          <div className="nlmn-media-card-info"><div className="nlmn-media-name" title={asset.name}>{asset.name}</div><div className="nlmn-media-meta"><span>{mediaKind(asset.type).toUpperCase()}</span><span>{formatBytes(asset.size)}</span></div>{asset.notes && <p>{asset.notes}</p>}<div className="nlmn-media-card-actions"><span>{new Date(asset.createdAt).toLocaleDateString("fr-FR")}</span><button className="nlmn-icon-button" type="button" aria-label={"Supprimer " + asset.name} onClick={() => removeAsset(asset)}><Trash2 size={15} /></button></div></div>
+        </article>)}
+      </div> : <div className="nlmn-media-empty"><span><FileImage size={23} /></span><h2>{query ? "Aucun média trouvé" : assets.length ? "Aucun fichier dans cette catégorie" : "Ta bibliothèque est vide"}</h2><p>{query ? "Essaie un autre nom de fichier ou une autre note." : "Importe tes premiers fichiers pour les retrouver et les prévisualiser ici."}</p>{!query && !assets.length && <button className="nlmn-primary-button" type="button" onClick={() => inputRef.current?.click()}><Upload size={15} /> Importer un média</button>}</div>}
+
+      <p className="nlmn-media-storage-note">Stockage IndexedDB local à ce navigateur · Pas de synchronisation cloud ni de partage entre appareils. La suppression retire définitivement le fichier de cette bibliothèque locale.</p>
+    </section>
+  );
+}
